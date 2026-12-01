@@ -35,7 +35,10 @@ fs.writeFileSync(f,publicHtml,'utf8');count++;
 // Padronização pontual da nomenclatura no catálogo de formações adicionais.
 const catalogFile=path.join(root,'educart-base.html');
 let catalogHtml=fs.readFileSync(catalogFile,'utf8');
-for(const [before,after] of [
+if(catalogHtml.includes('"id":"CORPOETICO"')){
+ const match=catalogHtml.match(/const items=(\[[^\n]*\]);/);
+ if(!match||JSON.parse(match[1]).length!==1||JSON.parse(match[1])[0].id!=='CORPOETICO')throw Error('Unexpected CorPoÉtico catalog');
+} else for(const [before,after] of [
   ['"id":"SOL-023","title":"Leitura Dramática"','"id":"SOL-023","title":"Leituras dramatizadas"'],
   ['"summary":"Leitura dramática, circunstâncias, subtexto, objetivos e experimentações em dupla."','"summary":"Leituras dramatizadas, circunstâncias, subtexto, objetivos e experimentações em dupla."']
 ]){
