@@ -38,30 +38,27 @@ let catalogHtml=fs.readFileSync(catalogFile,'utf8');
 if(catalogHtml.includes('"id":"CORPOETICO"')){
  const match=catalogHtml.match(/const items=(\[[^\n]*\]);/);
  if(!match||JSON.parse(match[1]).length!==1||JSON.parse(match[1])[0].id!=='CORPOETICO')throw Error('Unexpected CorPoÉtico catalog');
- const approvedCover='1KuFH0XbS2ZLYvYlqnU7TRsP4PquTaVyX';
- const galleryIds=['1j4NZCnRsb0Zh19sJeJCyM-HHlbxOhdvQ','1zYunDbJLM9CIRywPuHXQrEmBNzJX2H0I'];
+ const mediaBase='/escola/formacoes-adicionais/corpoetico/media/';
+ const cover=mediaBase+'turma.webp';
+ const galleryFiles=['registro-5331.jpg','registro-5359.jpg'];
+ const oldCover='1yyTaeOeHkc5KinW37I9Vz49LNJTinTWX';
  const items=JSON.parse(match[1]);
  const item=items[0];
- const previous='1yyTaeOeHkc5KinW37I9Vz49LNJTinTWX';
- let itemJson=match[1];
- if(itemJson.includes(previous))itemJson=itemJson.split(previous).join(approvedCover);
- else if(!itemJson.includes(approvedCover)){
-   const keys=Object.keys(item).filter(k=>/^(image|imageUrl|cover|coverUrl|photo|photoUrl|thumbnail|thumb|img|poster|image_url|cover_url)$/i.test(k)&&typeof item[k]==='string');
-   if(keys.length!==1)throw Error('Unrecognized CorPoetico card cover field: '+Object.keys(item).join(', '));
-   item[keys[0]]='https://drive.google.com/thumbnail?id='+approvedCover+'&sz=w1200';
-   itemJson=JSON.stringify(items);
- }
- catalogHtml=catalogHtml.replace(match[1],()=>itemJson);
+ const coverFields=Object.keys(item).filter(k=>typeof item[k]==='string'&&item[k].includes(oldCover));
+ if(coverFields.length!==1)throw Error('Unrecognized CorPoEtico cover field: '+Object.keys(item).join(', '));
+ item[coverFields[0]]=cover;
+ catalogHtml=catalogHtml.replace(match[1],()=>JSON.stringify(items));
  const profileFile=path.join(root,'escola/formacoes-adicionais/corpoetico/index.html');
  let profile=fs.readFileSync(profileFile,'utf8');
  const hero=profile.match(/<div class="exp-hero">[\s\S]*?<\/div>/);
- if(!hero||!hero[0].includes(previous))throw Error('Unexpected CorPoetico hero');
- profile=profile.replace(hero[0],()=>hero[0].split(previous).join(approvedCover));
+ if(!hero||!hero[0].includes(oldCover))throw Error('Unexpected CorPoEtico hero');
+ profile=profile.replace(hero[0],()=>'<div class="exp-hero"><img src="'+cover+'" alt="Foto coletiva do acervo CorPoÉtico" loading="eager"></div>');
  const gallery=profile.match(/<div class="u-grid-photos">[\s\S]*?<\/div>/);
- if(!gallery||!gallery[0].includes('1iSrRsJkS3sP8EV9czHMYOVPE7wP0aIhf'))throw Error('Unexpected CorPoetico gallery');
- const figures=galleryIds.map((id,i)=>'<figure class="u-photo"><a class="drive-thumbnail" href="https://drive.google.com/file/d/'+id+'/view" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="Registro pedagógico '+(i+1)+'" src="https://drive.google.com/thumbnail?id='+id+'&amp;sz=w800"></a></figure>').join('');
+ if(!gallery||!gallery[0].includes('1iSrRsJkS3sP8EV9czHMYOVPE7wP0aIhf'))throw Error('Unexpected CorPoEtico gallery');
+ const figures=galleryFiles.map((file,i)=>'<figure class="u-photo"><a href="'+mediaBase+file+'" target="_blank" rel="noopener noreferrer"><img loading="lazy" alt="Registro fotográfico do acervo CorPoÉtico '+(i+1)+'" src="'+mediaBase+file+'"></a></figure>').join('');
  profile=profile.replace(gallery[0],()=>'<div class="u-grid-photos">'+figures+'</div>');
- profile=profile.replace('Seleção editorial preliminar.','');
+ profile=profile.replace('Acervo coletivo EducART &amp; Eloquence; imagens de experiências anteriores, não registros desta edição. Seleção editorial preliminar.','Registros fotográficos do acervo da formação, não registros desta edição.');
+ for(const file of ['turma.webp',...galleryFiles])if(!fs.existsSync(path.join(root,mediaBase.slice(1),file)))throw Error('Missing CorPoEtico photo '+file);
  fs.writeFileSync(profileFile,profile,'utf8');
 } else for(const [before,after] of [
   ['"id":"SOL-023","title":"Leitura Dramática"','"id":"SOL-023","title":"Leituras dramatizadas"'],
