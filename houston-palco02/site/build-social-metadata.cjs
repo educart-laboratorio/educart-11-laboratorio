@@ -47,6 +47,25 @@ if(catalogHtml.includes('"id":"CORPOETICO"')){
  if(typeof item.photo!=='string')throw Error('Unexpected CorPoEtico photo field');
  item.photo=cover;
  catalogHtml=catalogHtml.replace(match[1],()=>JSON.stringify(items));
+ // CorPoÉtico: formação direta na Escola, sem hierarquia pública de áreas.
+ const profileUrl='/escola/formacoes-adicionais/corpoetico/';
+ const replaceOnce=(before,after)=>{if(catalogHtml.split(before).length!==2)throw Error('Unexpected direct formation anchor: '+before.slice(0,100));catalogHtml=catalogHtml.replace(before,()=>after);};
+ replaceOnce('CATÁLOGO EDUCART · ÁREAS E FORMAÇÕES','EDUCART · FORMAÇÕES ADICIONAIS');
+ replaceOnce('Escolha uma formação adicional.','Formações adicionais');
+ const categoryStart=catalogHtml.indexOf('categories.forEach((c,i)=>{const p=items.find(x=>x.category===i);');
+ const categoryEnd=catalogHtml.indexOf("$('#courseCards').replaceChildren();",categoryStart);
+ if(categoryStart<0||categoryEnd<0)throw Error('Missing School formation card render');
+ const directRender="items.forEach(item=>{const b=document.createElement('a');b.className='catBtn';b.href='/escola/formacoes-adicionais/corpoetico/';b.dataset.formationProfile='1';b.style.textDecoration='none';b.setAttribute('aria-label','Conhecer '+item.title);b.innerHTML=\x60<span class=\"catBg\" style=\"--pic:url('\${item.photo}')\"></span><span class=\"catIndex\">FORMAÇÃO ADICIONAL</span><span class=\"catTxt\"><b>\${item.title}</b><span class=\"catDescription\">Caminhos para atuação essencial · Aline Nepomuceno</span><span class=\"catFoot\"><small>13/12/2026 · 4 HORAS</small><span class=\"catArrow\" aria-hidden=\"true\">↗</span></span></span>\x60;$('#categories').append(b)});";
+ catalogHtml=catalogHtml.slice(0,categoryStart)+directRender+catalogHtml.slice(categoryEnd);
+ replaceOnce("const extra=element.closest('[data-houston-additional-open],#exploreExtrasModal,[data-conheca-catalogo],#portalView .catalogLanding .catBtn');","const direct=element.closest('[data-formation-profile]');if(direct){event.preventDefault();event.stopImmediatePropagation();location.assign(direct.href);return;}\n  const extra=element.closest('[data-houston-additional-open],#exploreExtrasModal,[data-conheca-catalogo],#portalView .catalogLanding .catBtn');");
+ replaceOnce("const jumps=[{id:'haStart',label:'Comece por aqui'},...langs.map((lang,i)=>({id:'haArea'+i,label:'Área 0'+(i+1)}))];","const jumps=[{id:'haStart',label:'Comece por aqui'},{id:'haFormacoes',label:'Formações adicionais'}];");
+ const shelfStart=catalogHtml.indexOf('  langs.forEach((lang,i)=>{\n    const selected=all.filter(item=>item.category===i);');
+ const shelfEnd=catalogHtml.indexOf('  updateTabs();',shelfStart);
+ if(shelfStart<0||shelfEnd<0)throw Error('Missing area shelf');
+ catalogHtml=catalogHtml.slice(0,shelfStart)+"  shelves.append(makeShelf('haFormacoes','FORMAÇÕES ADICIONAIS','Formações adicionais','Conheça o perfil de cada formação.',all.map(item=>({item}))));\n"+catalogHtml.slice(shelfEnd);
+ replaceOnce("function showDetail(item,origin){assembleDetail({item,origin});}","function showDetail(item,origin){if(item.id==='CORPOETICO'){location.assign('/escola/formacoes-adicionais/corpoetico/');return;}assembleDetail({item,origin});}");
+ replaceOnce("const photo=id=>id==='corpoetico-acervo'?","const photo=id=>typeof id==='string'&&id.startsWith('/escola/formacoes-adicionais/corpoetico/media/')?id:id==='corpoetico-acervo'?");
+
  const profileFile=path.join(root,'escola/formacoes-adicionais/corpoetico/index.html');
  let profile=fs.readFileSync(profileFile,'utf8');
  const hero=profile.match(/<div class="exp-hero">[\s\S]*?<\/div>/);
