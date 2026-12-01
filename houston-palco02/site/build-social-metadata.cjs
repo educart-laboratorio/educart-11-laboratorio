@@ -55,7 +55,7 @@ if(catalogHtml.includes('"id":"CORPOETICO"')){
  const categoryStart=catalogHtml.indexOf('categories.forEach((c,i)=>{const p=items.find(x=>x.category===i);');
  const categoryEnd=catalogHtml.indexOf("$('#courseCards').replaceChildren();",categoryStart);
  if(categoryStart<0||categoryEnd<0)throw Error('Missing School formation card render');
- const directRender="items.forEach(item=>{const b=document.createElement('a');b.className='catBtn';b.href='/escola/formacoes-adicionais/corpoetico/';b.dataset.formationProfile='1';b.style.textDecoration='none';b.setAttribute('aria-label','Conhecer '+item.title);b.innerHTML=\x60<span class=\"catBg\" style=\"--pic:url('\${item.photo}')\"></span><span class=\"catIndex\">FORMAÇÃO ADICIONAL</span><span class=\"catTxt\"><b>\${item.title}</b><span class=\"catDescription\">Caminhos para atuação essencial · Aline Nepomuceno</span><span class=\"catFoot\"><small>13/12/2026 · 4 HORAS</small><span class=\"catArrow\" aria-hidden=\"true\">↗</span></span></span>\x60;$('#categories').append(b)});";
+ const directRender="items.forEach(item=>{const b=document.createElement('a');b.className='catBtn';b.href='/escola/formacoes-adicionais/corpoetico/';b.dataset.formationProfile='1';b.style.textDecoration='none';b.setAttribute('aria-label','Conhecer '+item.title);b.innerHTML=\x60<span class=\"catBg\" style=\"--pic:url('\${item.photo}')\"></span><span class=\"catIndex\">FORMAÇÃO ADICIONAL</span><span class=\"catTxt\"><b>\${item.title}</b><span class=\"catDescription\">Caminhos para atuação essencial · Aline Nepomuceno</span><span class=\"catFoot\"><small>13/12/2026 · 4 HORAS</small><span class=\"catArrow\">Conhecer formação →</span></span></span>\x60;$('#categories').append(b)});";
  catalogHtml=catalogHtml.slice(0,categoryStart)+directRender+catalogHtml.slice(categoryEnd);
  replaceOnce("const extra=element.closest('[data-houston-additional-open],#exploreExtrasModal,[data-conheca-catalogo],#portalView .catalogLanding .catBtn');","const direct=element.closest('[data-formation-profile]');if(direct){event.preventDefault();event.stopImmediatePropagation();location.assign(direct.href);return;}\n  const extra=element.closest('[data-houston-additional-open],#exploreExtrasModal,[data-conheca-catalogo],#portalView .catalogLanding .catBtn');");
  replaceOnce("const jumps=[{id:'haStart',label:'Comece por aqui'},...langs.map((lang,i)=>({id:'haArea'+i,label:'Área 0'+(i+1)}))];","const jumps=[{id:'haStart',label:'Comece por aqui'},{id:'haFormacoes',label:'Formações adicionais'}];");
@@ -66,6 +66,8 @@ if(catalogHtml.includes('"id":"CORPOETICO"')){
  replaceOnce("function showDetail(item,origin){assembleDetail({item,origin});}","function showDetail(item,origin){if(item.id==='CORPOETICO'){location.assign('/escola/formacoes-adicionais/corpoetico/');return;}assembleDetail({item,origin});}");
  replaceOnce("const photo=id=>id==='corpoetico-acervo'?","const photo=id=>typeof id==='string'&&id.startsWith('/escola/formacoes-adicionais/corpoetico/media/')?id:id==='corpoetico-acervo'?");
 
+ if(!catalogHtml.includes('</head>'))throw Error('Missing catalog head');
+ catalogHtml=catalogHtml.replace('</head>',()=>"<style id=\"formation-card-ux\">#categories [data-formation-profile]{min-height:230px;border-radius:18px!important;overflow:hidden;isolation:isolate;touch-action:manipulation;transition:filter .16s ease,transform .16s ease}#categories [data-formation-profile] .catTxt{display:flex;flex-direction:column;gap:8px}#categories [data-formation-profile] .catDescription{line-height:1.45}#categories [data-formation-profile] .catFoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px}#categories [data-formation-profile] .catArrow{display:inline-flex;align-items:center;justify-content:center;min-height:44px;width:auto;height:auto;padding:9px 13px;border:1px solid #e8c58e99;border-radius:12px;background:#101a29e8;color:#fff4db;font-size:12px;font-weight:800;white-space:normal}#categories [data-formation-profile]:focus-visible{outline:3px solid #f0c787;outline-offset:3px}#categories [data-formation-profile]:active{filter:brightness(1.08)}@media(hover:hover){#categories [data-formation-profile]:hover{filter:brightness(1.08);transform:translateY(-2px)}}@media(prefers-reduced-motion:reduce){#categories [data-formation-profile]{transition:none;transform:none!important}}</style>"+'</head>');
  const profileFile=path.join(root,'escola/formacoes-adicionais/corpoetico/index.html');
  let profile=fs.readFileSync(profileFile,'utf8');
  const hero=profile.match(/<div class="exp-hero">[\s\S]*?<\/div>/);
@@ -77,6 +79,9 @@ if(catalogHtml.includes('"id":"CORPOETICO"')){
  profile=profile.replace(gallery[0],()=>'<div class="u-grid-photos">'+figures+'</div>');
  profile=profile.replace('Acervo coletivo EducART &amp; Eloquence; imagens de experiências anteriores, não registros desta edição. Seleção editorial preliminar.','Registros fotográficos do acervo da formação, não registros desta edição.');
  for(const file of ['turma.webp',...galleryFiles])if(!fs.existsSync(path.join(root,mediaBase.slice(1),file)))throw Error('Missing CorPoEtico photo '+file);
+ const tabCode=profile.match(/<script id="formation-profile-tabs">([\s\S]*?)<\/script>/);
+ if(!tabCode)throw Error('Missing formation navigation');
+ new (require('node:vm').Script)(tabCode[1]);
  fs.writeFileSync(profileFile,profile,'utf8');
 } else for(const [before,after] of [
   ['"id":"SOL-023","title":"Leitura Dramática"','"id":"SOL-023","title":"Leituras dramatizadas"'],
