@@ -44,9 +44,8 @@ if(catalogHtml.includes('"id":"CORPOETICO"')){
  const oldCover='1yyTaeOeHkc5KinW37I9Vz49LNJTinTWX';
  const items=JSON.parse(match[1]);
  const item=items[0];
- const coverFields=Object.keys(item).filter(k=>typeof item[k]==='string'&&item[k].includes(oldCover));
- if(coverFields.length!==1)throw Error('Unrecognized CorPoEtico cover field: '+Object.keys(item).join(', '));
- item[coverFields[0]]=cover;
+ if(typeof item.photo!=='string')throw Error('Unexpected CorPoEtico photo field');
+ item.photo=cover;
  catalogHtml=catalogHtml.replace(match[1],()=>JSON.stringify(items));
  const profileFile=path.join(root,'escola/formacoes-adicionais/corpoetico/index.html');
  let profile=fs.readFileSync(profileFile,'utf8');
