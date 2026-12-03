@@ -60,7 +60,7 @@ if(!/<script\b[^>]*\bsrc=["']\/educart-navigation-v23-1\.js["']/i.test(publicHtm
 }
 if(rel!=='index.html')publicHtml=addGlass(publicHtml);
 // Same design for profile routes only; legacy and current markup share the casting adapter.
-if(/^(?:artistas\/perfil|escola\/docentes)\/[^/]+\/index\.html$/.test(rel)&&!/<meta\b[^>]*http-equiv\s*=\s*["']refresh["']/i.test(publicHtml)){
+if(/^(?:artistas\/perfil|escola\/docentes)\/[^/]+\/index\.html$/.test(rel)&&!/<body\s+class="ps-body"/i.test(publicHtml)&&!/<meta\b[^>]*http-equiv\s*=\s*["']refresh["']/i.test(publicHtml)){
   const assets='/artistas/assets/';
   const headAssets=(!publicHtml.includes('portfolio-casting-v1.css')?'<link rel="stylesheet" href="'+assets+'portfolio-casting-v1.css">':'')+
     (!publicHtml.includes('portfolio-editorial-v1.css')?'<link rel="stylesheet" href="'+assets+'portfolio-editorial-v1.css">':'');

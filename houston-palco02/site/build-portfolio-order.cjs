@@ -50,7 +50,10 @@ function runtime(rank){
  for(const slug of fs.readdirSync(dir).sort()){
   if(docenteSlugs.has(slug))continue; // perfil institucional, não integra o catálogo de casting.
   const file=path.join(dir,slug,'index.html');if(!fs.existsSync(file))continue;
-  const html=fs.readFileSync(file,'utf8'),body=html.slice(html.search(/<body\b/i)).replace(/<script\b[\s\S]*?<\/script>/gi,'').replace(/<style\b[\s\S]*?<\/style>/gi,'');
+  const html=fs.readFileSync(file,'utf8');
+  // Perfis iniciais ficam nos elencos e em links diretos, sem entrar na curadoria da vitrine.
+  if (/<body\s+class="ps-body"/i.test(html)) continue;
+  const body=html.slice(html.search(/<body\b/i)).replace(/<script\b[\s\S]*?<\/script>/gi,'').replace(/<style\b[\s\S]*?<\/style>/gi,'');
   const name=plain(body.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]||slug);
   const avatar=useful(body.match(/<(?:div|span|figure)\b[^>]*class=["'][^"']*\b(?:avatar|portrait)\b[^"']*["'][^>]*>\s*(<img\b[^>]*>)/i)?.[1]||''),photos=new Set();
   if(avatar)photos.add(mediaKey(avatar));
@@ -110,8 +113,10 @@ function runtime(rank){
  const palettes=[['#0c203a','#32658c','#f5ce8c'],['#261629','#903e58','#ffc69e'],['#112b29','#376f63','#f3d59b'],['#292038','#73559d','#f0d9ff'],['#342416','#9c6941','#ffdc9e'],['#142334','#405378','#e8caff']];
  const sources=new Set(),fallbacks=new Set();let reviewed=0,withVideo=0,cards=0,drive=0,youtube=0,editorial=0,replaced=0;
  for(const slug of fs.readdirSync(profiles).sort()){
-  const file=path.join(profiles,slug,'index.html');if(!fs.existsSync(file))continue;reviewed++;
+  const file=path.join(profiles,slug,'index.html');if(!fs.existsSync(file))continue;
   let html=fs.readFileSync(file,'utf8'),n=0;
+  if (/<body\s+class="ps-body"/i.test(html)) continue;
+  reviewed++;
   const name=plain(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]||slug);
   // Nome editorial derivado exclusivamente da categoria já documentada, não do conteúdo presumido.
   const editorialTitle=t=>{
@@ -171,6 +176,7 @@ function runtime(rank){
  for(const slug of fs.readdirSync(dir)){
   const file=path.join(dir,slug,'index.html');if(!fs.existsSync(file))continue;
   let h=fs.readFileSync(file,'utf8'),before=h;
+  if (/<body\s+class="ps-body"/i.test(h)) continue;
   if(!h.includes(css))h=h.replace(/<\/head>/i,'<link rel="stylesheet" href="'+css+'"></head>');
   if(!h.includes(js))h=h.replace(/<\/body>/i,'<script defer src="'+js+'"></script></body>');
   if(!h.includes(css)||!h.includes(js))throw Error('Padrão de portfólio ausente: '+slug);

@@ -523,24 +523,6 @@
       ]
     },
     {
-      "slug": "joao-todt",
-      "name": "João Todt",
-      "portrait": null,
-      "bio": null,
-      "gallery": [],
-      "introVideo": null,
-      "workVideos": [],
-      "trajectory": null,
-      "release": null,
-      "credits": [
-        {
-          "title": "Até que a Confusão nos Separe",
-          "href": "/espetaculos/ate-que-a-confusao-nos-separe/#elenco",
-          "role": "Elenco"
-        }
-      ]
-    },
-    {
       "slug": "jorge-barreto",
       "name": "Jorge Barreto",
       "portrait": null,
@@ -1191,7 +1173,7 @@
       },
       {
         "name": "João Todt",
-        "slug": "joao-todt"
+        "slug": "joao-toti"
       },
       {
         "name": "Mirelly Miqueas",
