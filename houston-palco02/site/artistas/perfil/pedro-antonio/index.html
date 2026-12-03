@@ -93,7 +93,22 @@ body.ped-editorial{background:#10141b;color:#f4ecdf}
 #curtas-dirigidos .u-video button{display:grid;place-items:center;width:48px !important;min-width:48px !important;height:48px !important;min-height:48px !important;color:#221b16 !important;background:#edd0a1 !important;border:1px solid #ffe4bf !important;border-radius:50% !important;box-shadow:0 8px 24px #000a !important}
 #curtas-dirigidos .u-video button svg{display:block;width:18px;height:18px;margin-left:2px}
 #curtas-dirigidos .u-action a{background:none !important;box-shadow:none !important;border:0 !important;color:#ffdb9f !important;padding:5px 0 !important;min-height:44px;align-items:center;display:inline-flex;text-decoration:underline;text-underline-offset:3px}
-</style></head><body class="ped-editorial"><header class="top"><a aria-label="EducART — Núcleo de Formação de Atores" class="brand educart-brand-lockup" href="/">Educ<b>ART</b></a><nav aria-label="Navegação principal" class="topnav"><a href="/">Início</a><a href="/artistas/">Artistas</a><a href="/espetaculos/">Espetáculos</a></nav></header><main class="shell"><section aria-labelledby="name" class="profile ped-editor-hero">
+
+/* O tema comum reduz retratos no celular. Pedro é o único piloto de capa editorial. */
+@media(max-width:620px){
+  #ped-editor-hero{padding:0 !important}
+  #ped-editor-hero > .profile-head{display:grid !important;grid-template-columns:minmax(0,1fr) !important;gap:0 !important;position:static !important;align-items:stretch !important;margin:0 !important}
+  #ped-editor-hero > .profile-head > .avatar{grid-column:auto !important;grid-row:auto !important;align-self:stretch !important;width:100% !important;max-width:none !important;height:clamp(210px,63vw,310px) !important;max-height:none !important;aspect-ratio:auto !important;border:0 !important}
+  #ped-editor-hero > .profile-head > .names{display:flex !important;padding:18px 18px 21px !important}
+  #ped-editor-hero .names .ped-editor-kicker{font-size:10px !important;margin:0 !important;line-height:1.4 !important}
+  #ped-editor-hero .names h1{font-size:clamp(37px,11.5vw,59px) !important;line-height:.98 !important;margin:5px 0 9px !important}
+  #ped-editor-hero .names .ped-editor-role{font-size:14px !important;line-height:1.45 !important;margin:0 !important}
+  #ped-editor-hero .names .ped-editor-summary{font-size:14px !important;line-height:1.55 !important;margin:7px 0 0 !important}
+  body.ped-editorial header.top{align-items:center;gap:7px 10px !important;padding:9px 12px !important}
+  body.ped-editorial header.top a.brand.educart-brand-lockup{width:clamp(126px,42vw,180px) !important}
+  body.ped-editorial header.top .topnav{flex:0 1 auto;gap:8px !important;font-size:10px}
+}
+</style></head><body class="ped-editorial"><header class="top"><a aria-label="EducART — Núcleo de Formação de Atores" class="brand educart-brand-lockup" href="/">Educ<b>ART</b></a><nav aria-label="Navegação principal" class="topnav"><a href="/">Início</a><a href="/artistas/">Artistas</a><a href="/espetaculos/">Espetáculos</a></nav></header><main class="shell"><section aria-labelledby="name" class="profile ped-editor-hero" id="ped-editor-hero">
   <div class="profile-head">
     <figure class="avatar ped-editor-portrait"><img alt="Retrato de Pedro Antônio" width="600" height="600" loading="eager" fetchpriority="high" src="/artistas/assets/perfis-enquadrados/pedro-antonio.svg"/></figure>
     <div class="names">
