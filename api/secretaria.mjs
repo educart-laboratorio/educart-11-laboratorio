@@ -80,6 +80,10 @@ export default { async fetch(req) {
        if(!response.ok){const e=await response.json().catch(()=>({}));return json({error:e.code==='40001'?'conflict':e.code==='22023'||e.code==='23514'||e.code==='22007'?'invalid_payment':'data_unavailable'},e.code==='40001'?409:e.code==='22023'||e.code==='23514'||e.code==='22007'?422:502);}
        const result=await response.json();
        if(write?result?.ok!==true:!Number.isSafeInteger(result?.version))return json({error:'invalid_upstream'},502);
+       if(write&&['paid','partial'].includes(body.status)){
+         const r=result.receipt;
+         if(!r||r.student!==body.student||r.competencia!==body.competencia||r.status!==body.status||typeof r.name!=='string'||!['T1','T2','T3','T4','T5'].includes(r.group)||!Number.isFinite(Number(r.received))||Number(r.received)<=0||Number(r.received)!==body.received||!Number.isSafeInteger(r.version)||r.version!==body.version+1||typeof r.registered_at!=='string'||!Number.isFinite(Date.parse(r.registered_at)))return json({error:'receipt_unavailable'},502);
+       }
        return json(result);
      }catch{return json({error:'data_unavailable'},502);}
    }
