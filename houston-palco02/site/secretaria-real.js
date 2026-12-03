@@ -15,10 +15,16 @@ let artistProfiles=[],artistLinks=[],artistsLoaded=false,artistSeq=0,artistStude
 let lessons=[],lessonsLoaded=false,lessonSeq=0,lessonEdit=null,lessonSaving=false;
 const nowParts=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'numeric',timeZone:'America/Bahia'}).formatToParts(new Date());
 const yearNow=Number(nowParts.find(x=>x.type==='year').value), monthNow=Number(nowParts.find(x=>x.type==='month').value);
-$('year').innerHTML=[...new Set([2026,2027,yearNow])].sort().map(y=>'<option>'+y+'</option>').join('');
-$('year').value='2027';
-$('month').innerHTML=months.map((m,i)=>'<option value="'+i+'">'+m+'</option>').join('');
-$('month').value=yearNow===2027?String(monthNow-1):'0';
+$('year').innerHTML=[2026,2027].map(y=>'<option>'+y+'</option>').join('');
+$('year').value=yearNow===2026?'2026':'2027';
+const visibleMonths=()=> $('year').value==='2026'?[11]:months.map((_,i)=>i);
+const editablePayment=term=>/^(2026-12|2027-(0[1-9]|1[0-2]))$/.test(term);
+function syncMonth(preferred){
+ const valid=visibleMonths(),p=Number(preferred);
+ $('month').innerHTML=valid.map(i=>'<option value="'+i+'">'+months[i]+'</option>').join('');
+ $('month').value=String(valid.includes(p)?p:valid[0]);
+}
+syncMonth(yearNow===2026?11:yearNow===2027?monthNow-1:0);
 for(const id of ['paygroup','studentfilter'])$(id).innerHTML=groups.map(g=>'<option>'+g+'</option>').join('');
 function stat(label,value){return '<div class="stat"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></div>'}
 function fail(e){return e.status===401?'Sua sessão expirou. Entre de novo.':e.status===403?'Esta conta não tem acesso de Direção.':'Não consegui consultar a base agora. Tente novamente.';}
@@ -52,11 +58,11 @@ function render(){
  $('summary').innerHTML=stat('Alunos cadastrados',student.length)+stat('Lançamentos no mês',p.length)+stat('Recebido registrado',received)+stat('Custo docente registrado',cost);
  const lookup=new Map(monthly.map(x=>[x.estudante_id+'|'+x.competencia,x]));
  const list=student.filter(s=>s.turma_codigo===$('paygroup').value);
- $('paytable').innerHTML='<thead><tr><th>Aluno</th>'+months.map(m=>'<th scope="col">'+m+'</th>').join('')+'</tr></thead><tbody>'+list.map(s=>'<tr><th scope="row">'+esc(s.nome_exibicao)+'</th>'+months.map((m,i)=>{
-   const entry=lookup.get(s.id+'|'+comp(i)), label=entry?(statusLabel[entry.situacao]||'Registro existente'):'Sem registro';
+ $('paytable').innerHTML='<thead><tr><th>Aluno</th>'+visibleMonths().map(i=>'<th scope="col">'+months[i]+'</th>').join('')+'</tr></thead><tbody>'+list.map(s=>'<tr><th scope="row">'+esc(s.nome_exibicao)+'</th>'+visibleMonths().map(i=>{
+   const m=months[i],entry=lookup.get(s.id+'|'+comp(i)), label=entry?(statusLabel[entry.situacao]||'Registro existente'):'Sem registro';
    const mark=symbols[label]||(entry?'◦':'–'),status=entry&&['paid','pending','partial','waived','late'].includes(entry.situacao)?entry.situacao:'';
    const title=esc(s.nome_exibicao+' · '+m+'/'+$('year').value+' · '+label);
-   return $('year').value==='2027'?'<td><button type="button" class="mark '+status+'" data-payment-student="'+esc(s.id)+'" data-payment-month="'+i+'" aria-label="'+title+'" title="'+title+'"'+(yearLoaded?'':' disabled')+'>'+mark+'</button></td>':'<td><span title="'+title+'" aria-label="'+title+'">'+mark+'</span></td>';
+   return editablePayment(comp(i))?'<td><button type="button" class="mark '+status+'" data-payment-student="'+esc(s.id)+'" data-payment-month="'+i+'" aria-label="'+title+'" title="'+title+'"'+(yearLoaded?'':' disabled')+'>'+mark+'</button></td>':'<td><span title="'+title+'" aria-label="'+title+'">'+mark+'</span></td>';
  }).join('')+'</tr>').join('')+'</tbody>';
  $('studentlist').innerHTML=student.filter(s=>s.turma_codigo===$('studentfilter').value).map(s=>{
    const link=artistLinks.find(v=>v.student===s.id),p=artistProfiles.find(v=>v.slug===link?.slug);
@@ -94,7 +100,7 @@ $('access').addEventListener('submit',async e=>{
  finally{$('pass').value='';$('enter').disabled=false;busy=false;}
 });
 $('lock').addEventListener('click',()=>{reset();req('/api/secretaria',{method:'POST',body:JSON.stringify({action:'logout'})}).catch(()=>{});});
-$('year').addEventListener('change',loadYear);
+$('year').addEventListener('change',()=>{syncMonth($('year').value==='2026'?11:yearNow===2027?monthNow-1:0);loadYear()});
 for(const id of ['month','paygroup','studentfilter'])$(id).addEventListener('change',render);
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
 
@@ -108,10 +114,10 @@ function paymentHint(){
 }
 statusInput.addEventListener('change',paymentHint);
 async function openPayment(id,i){
- if(!token||!yearLoaded||$('year').value!=='2027'||savingPayment||dialog.open)return;
+ if(!token||!yearLoaded||!editablePayment(comp(i))||savingPayment||dialog.open)return;
  const s=student.find(x=>x.id===id);if(!s||!Number.isInteger(i)||i<0||i>11)return;
  const seq=++paymentSeq,term=comp(i);
- payment=null;fields.disabled=true;message.textContent='Carregando lançamento…';$('payment-person').textContent=s.nome_exibicao+' · '+s.turma_codigo+' · '+months[i]+'/2027';
+ payment=null;fields.disabled=true;message.textContent='Carregando lançamento…';$('payment-person').textContent=s.nome_exibicao+' · '+s.turma_codigo+' · '+months[i]+'/'+$('year').value;
  dialog.showModal();
  try{
    const data=await req('/api/secretaria',{method:'POST',body:JSON.stringify({action:'payment_read',student:id,competencia:term})});
