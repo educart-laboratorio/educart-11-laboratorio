@@ -11,6 +11,7 @@ const statusLabel={pago:'Pago',pendente:'Pendente',parcial:'Parcial',bolsa:'Bols
 const symbols={Pago:'✓',Pendente:'!',Parcial:'◐',Bolsa:'B',Isento:'B','Em atraso':'!'};
 statusLabel.late='Em atraso';statusLabel.waived='Bolsa';
 let token='',student=[],teachers=[],monthly=[],hours=[], authTimer, loadSeq=0, busy=false, payment=null, paymentSeq=0, savingPayment=false, yearLoaded=false;
+let artistProfiles=[],artistLinks=[],artistsLoaded=false,artistSeq=0,artistStudent=null,artistChoice=null,artistSaving=false;
 const nowParts=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'numeric',timeZone:'America/Bahia'}).formatToParts(new Date());
 const yearNow=Number(nowParts.find(x=>x.type==='year').value), monthNow=Number(nowParts.find(x=>x.type==='month').value);
 $('year').innerHTML=[...new Set([2026,2027,yearNow])].sort().map(y=>'<option>'+y+'</option>').join('');
@@ -31,7 +32,7 @@ function tab(id){
  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===id)));
 }
 function reset(message=''){
- ++loadSeq;++paymentSeq;payment=null;yearLoaded=false;if($('payment-dialog').open)$('payment-dialog').close();token='';clearTimeout(authTimer);student=[];teachers=[];monthly=[];hours=[];
+ ++loadSeq;++paymentSeq;++artistSeq;artistProfiles=[];artistLinks=[];artistsLoaded=false;artistStudent=null;artistChoice=null;if($('artist-dialog').open)$('artist-dialog').close();$('artist-options').replaceChildren();$('artist-list-state').textContent='';payment=null;yearLoaded=false;if($('payment-dialog').open)$('payment-dialog').close();token='';clearTimeout(authTimer);student=[];teachers=[];monthly=[];hours=[];
  for(const id of ['summary','paytable','studentlist','teacherlist','reportdate','reportbody','load-state'])$(id).replaceChildren();
  $('app').hidden=true;$('lock').hidden=true;$('login').hidden=false;$('err').textContent=message;
 }
@@ -50,7 +51,11 @@ function render(){
    const title=esc(s.nome_exibicao+' · '+m+'/'+$('year').value+' · '+label);
    return $('year').value==='2027'?'<td><button type="button" class="mark '+status+'" data-payment-student="'+esc(s.id)+'" data-payment-month="'+i+'" aria-label="'+title+'" title="'+title+'"'+(yearLoaded?'':' disabled')+'>'+mark+'</button></td>':'<td><span title="'+title+'" aria-label="'+title+'">'+mark+'</span></td>';
  }).join('')+'</tr>').join('')+'</tbody>';
- $('studentlist').innerHTML=student.filter(s=>s.turma_codigo===$('studentfilter').value).map(s=>'<div class="person"><strong>'+esc(s.nome_exibicao)+'</strong><small>'+esc(s.turma_codigo)+'</small></div>').join('')||'<p class="muted">Nenhum aluno nesta turma.</p>';
+ $('studentlist').innerHTML=student.filter(s=>s.turma_codigo===$('studentfilter').value).map(s=>{
+   const link=artistLinks.find(v=>v.student===s.id),p=artistProfiles.find(v=>v.slug===link?.slug);
+   const detail=link?.slug?'<small class="artist-linked">✓ Perfil vinculado</small><br><a href="/artistas/perfil/'+esc(link.slug)+'/" target="_blank" rel="noopener noreferrer">'+esc(p?.name||link.slug)+' ↗</a>':'<small>'+esc(s.turma_codigo)+' · Sem vínculo</small>';
+   return '<div class="person student-artist"><div><strong>'+esc(s.nome_exibicao)+'</strong>'+detail+'</div><button type="button" class="gold" data-artist-student="'+esc(s.id)+'"'+(yearLoaded&&artistsLoaded?'':' disabled')+'>'+ (link?.slug?'Alterar vínculo':'Vincular perfil')+'</button></div>';
+ }).join('')||'<p class="muted">Nenhum aluno nesta turma.</p>';
  const hoursBy=new Map(h.map(x=>[x.docente_codigo,x]));
  $('teacherlist').innerHTML=teachers.map(t=>{
    const entry=hoursBy.get(t.codigo);
@@ -66,7 +71,7 @@ async function loadYear(){
    const data=await req('/api/secretaria?year='+encodeURIComponent(y));
    if(seq!==loadSeq||!token)return;
    student=rows(data.student);teachers=rows(data.teachers);monthly=rows(data.monthly);hours=rows(data.hours);
-   yearLoaded=true;$('load-state').textContent='';render();
+   yearLoaded=true;$('load-state').textContent='';render();if(!artistsLoaded)await loadArtists();
  }catch(e){if(seq!==loadSeq)return;if(e.status===401||e.status===403){reset(fail(e));return;}$('load-state').textContent='Não consegui carregar os lançamentos desta competência.';}
 }
 $('access').addEventListener('submit',async e=>{
@@ -130,6 +135,76 @@ $('payment-form').addEventListener('submit',async e=>{
    if(dialog.open)message.textContent=error.status===409?'Este lançamento foi alterado. Feche e abra novamente antes de salvar.':error.status===422?'Confira os valores, situação e data.':'Não consegui confirmar a gravação. Feche e consulte o registro antes de tentar novamente.';
  }finally{savingPayment=false;$('payment-close').disabled=false;if(dialog.open&&payment)fields.disabled=false}
 });
+
+
+const artistDialog=$('artist-dialog'),artistMessage=$('artist-msg'),artistSearch=$('artist-search');
+const normArtist=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const safeSlug=s=>typeof s==='string'&&/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s);
+async function loadArtists(){
+ const seq=++artistSeq;$('artist-list-state').textContent='Consultando vínculos…';
+ try{
+   const data=await req('/api/secretaria',{method:'POST',body:JSON.stringify({action:'artist_list'})});
+   if(seq!==artistSeq||!token)return false;
+   if(!Array.isArray(data.profiles)||!Array.isArray(data.links)||!data.profiles.every(p=>safeSlug(p.slug)&&typeof p.name==='string')||!data.links.every(v=>typeof v.student==='string'&&(v.slug===null||safeSlug(v.slug))&&Number.isSafeInteger(v.version)))throw Error('Invalid response');
+   artistProfiles=data.profiles;artistLinks=data.links;artistsLoaded=true;$('artist-list-state').textContent='';render();return true;
+ }catch(e){
+   if(seq!==artistSeq||!token)return false;
+   if(e.status===401||e.status===403){reset(fail(e));return false}
+   artistsLoaded=false;$('artist-list-state').textContent='Não consegui carregar os vínculos. Reabra a Secretaria para tentar novamente.';render();return false;
+ }
+}
+function drawArtistOptions(){
+ if(!artistStudent)return;
+ const taken=new Set(artistLinks.filter(v=>v.slug&&v.student!==artistStudent.id).map(v=>v.slug));
+ const q=normArtist(artistSearch.value),available=artistProfiles.filter(p=>!taken.has(p.slug)),filtered=available.filter(p=>!q||normArtist(p.name).includes(q));
+ $('artist-count').textContent=available.length+' perfis disponíveis'+(q?' · '+filtered.length+' encontrados':'');
+ $('artist-options').innerHTML=filtered.map(p=>{
+   const initials=p.name.trim().split(/\s+/).slice(0,2).map(n=>n[0]).join('').toUpperCase();
+   const avatar=p.avatar&&/^\/artistas\/[a-zA-Z0-9/_.-]+$/.test(p.avatar)?'<img loading="lazy" src="'+esc(p.avatar)+'" alt="">':'<span class="avatar-placeholder" aria-hidden="true">'+esc(initials)+'</span>';
+   return '<button type="button" class="artist-choice" data-artist-choice="'+esc(p.slug)+'" aria-pressed="'+(artistChoice===p.slug)+'"'+(artistSaving?' disabled':'')+'>'+avatar+'<span>'+esc(p.name)+'</span></button>';
+ }).join('')||'<p class="muted">Nenhum perfil disponível com esse nome.</p>';
+ const p=artistProfiles.find(x=>x.slug===artistChoice);
+ $('artist-selected').textContent=p?'Selecionado: '+p.name:'Selecione um perfil para confirmar.';
+ $('artist-save').disabled=artistSaving||!p||taken.has(p.slug)||p.slug===artistStudent.previous;
+ $('artist-unlink').hidden=!artistStudent.previous;$('artist-unlink').disabled=artistSaving;
+}
+$('studentlist').addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-artist-student]');if(!b||artistDialog.open||!token||!artistsLoaded)return;
+ const s=student.find(x=>x.id===b.dataset.artistStudent);if(!s)return;
+ artistStudent={id:s.id,version:0,previous:null};artistChoice=null;
+ $('artist-person').textContent=s.nome_exibicao+' · '+s.turma_codigo;$('artist-current').textContent='';artistSearch.value='';artistSearch.disabled=true;$('artist-options').replaceChildren();$('artist-count').textContent='';$('artist-selected').textContent='';$('artist-save').disabled=true;$('artist-unlink').hidden=true;artistMessage.textContent='Consultando perfis disponíveis…';artistDialog.showModal();
+ if(!await loadArtists()||!artistDialog.open||!token){if(artistDialog.open)artistMessage.textContent='Não consegui consultar os perfis. Feche e tente novamente.';return}
+ const v=artistLinks.find(x=>x.student===s.id);artistStudent={id:s.id,version:v?.version??0,previous:v?.slug??null};
+ const current=artistProfiles.find(x=>x.slug===v?.slug);
+ $('artist-current').textContent=v?.slug?'Vínculo atual: '+(current?.name||v.slug):'Nenhum perfil vinculado.';
+ artistChoice=v?.slug??null;artistSearch.disabled=false;artistMessage.textContent='';drawArtistOptions();artistSearch.focus();
+});
+artistSearch.addEventListener('input',drawArtistOptions);
+$('artist-options').addEventListener('click',e=>{
+ const b=e.target.closest('[data-artist-choice]');if(!b||artistSaving)return;
+ artistChoice=b.dataset.artistChoice;const top=$('artist-options').scrollTop;drawArtistOptions();$('artist-options').scrollTop=top;
+ $('artist-options').querySelector('[data-artist-choice="'+artistChoice+'"]')?.focus({preventScroll:true});
+});
+$('artist-close').addEventListener('click',()=>{if(!artistSaving)artistDialog.close()});
+artistDialog.addEventListener('cancel',e=>{if(artistSaving)e.preventDefault()});
+artistDialog.addEventListener('close',()=>{artistStudent=null;artistChoice=null;$('artist-options').replaceChildren()});
+async function saveArtist(slug){
+ if(!token||!artistStudent||artistSaving||!artistsLoaded)return;
+ if(slug===null&&!confirm('Desvincular o perfil deste aluno? O perfil público não será apagado.'))return;
+ if(slug!==null&&!artistProfiles.some(p=>p.slug===slug))return;
+ const target={...artistStudent};artistSaving=true;artistSearch.disabled=true;$('artist-close').disabled=true;drawArtistOptions();artistMessage.textContent='Salvando vínculo…';
+ try{
+   const result=await req('/api/secretaria',{method:'POST',body:JSON.stringify({action:'artist_save',student:target.id,slug,version:target.version})});
+   if(result.ok!==true)throw Error('Invalid response');
+   artistDialog.close();
+   if(token){const ok=await loadArtists();$('artist-list-state').textContent=ok?(slug?'Perfil vinculado com sucesso.':'Perfil desvinculado.'):'Vínculo salvo. Reabra a Secretaria para conferir.';}
+ }catch(e){
+   if(e.status===401||e.status===403){reset(fail(e));return}
+   artistMessage.textContent=e.status===409?'O vínculo mudou ou esse perfil já foi usado. Feche e abra novamente para atualizar.':'Não consegui confirmar a gravação. Feche e consulte antes de tentar novamente.';
+ }finally{artistSaving=false;artistSearch.disabled=false;$('artist-close').disabled=false;if(artistDialog.open&&artistStudent)drawArtistOptions()}
+}
+$('artist-save').addEventListener('click',()=>saveArtist(artistChoice));
+$('artist-unlink').addEventListener('click',()=>saveArtist(null));
 
 $('print').addEventListener('click',()=>window.print());
 window.addEventListener('pageshow',e=>{if(e.persisted)reset()});
