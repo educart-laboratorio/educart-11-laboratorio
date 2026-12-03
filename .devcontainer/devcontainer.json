@@ -1,0 +1,17 @@
+{
+  "name": "EducART Houston — Candidata única",
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "forwardPorts": [
+    8000
+  ],
+  "portsAttributes": {
+    "8000": {
+      "label": "EducART — Prévia navegável",
+      "onAutoForward": "openBrowser",
+      "visibility": "private"
+    }
+  },
+  "postCreateCommand": "npm install --prefix houston-palco02/social-render --no-audit --no-fund --ignore-scripts && node houston-palco02/social-render/render.cjs && node houston-palco02/site/assets/prepare-drive-gallery.cjs && node houston-palco02/site/build-social-metadata.cjs",
+  "postStartCommand": "bash -lc 'nohup python3 -m http.server 8000 --bind 0.0.0.0 --directory houston-palco02/site >/tmp/educart-preview.log 2>&1 </dev/null &'",
+  "waitFor": "postCreateCommand"
+}
