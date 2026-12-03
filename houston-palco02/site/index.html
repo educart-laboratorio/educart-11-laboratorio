@@ -105,7 +105,9 @@
 `;
     const secretariaPreviewHost=location.hostname==='educart-houston-v95-staging.vercel.app'||(location.hostname.startsWith('educart-houston-v95-staging-')&&location.hostname.endsWith('.vercel.app'));
     const secretariaPreviewLink='<a href="/secretaria.html" aria-label="Acessar o novo painel privado da Secretaria EducART" style="display:inline-flex;align-items:center;justify-content:center;gap:7px;margin:10px auto 0;padding:9px 19px;border:1px solid rgba(238,201,135,.55);border-radius:13px;background:linear-gradient(150deg,rgba(132,105,62,.65),rgba(39,49,68,.88));color:#f8d48a;box-shadow:inset 0 1px 2px rgba(255,255,255,.2),0 5px 14px rgba(0,0,0,.3);font-size:13px;font-weight:700;text-decoration:none;min-height:40px">▣ Secretaria</a>';
-    page=page.replace(cta,secretariaPreviewHost?portalChoices.replace('</nav>','</nav>'+secretariaPreviewLink):portalChoices);
+    const secretariaPublicHost=['educart.pro','www.educart.pro','educart-houston-v95-palco02-publico.vercel.app'].includes(location.hostname);
+    const secretariaLink=secretariaPublicHost?secretariaPreviewLink.replace('href="/secretaria.html"','href="https://educart-houston-v95-staging.vercel.app/secretaria.html"'):secretariaPreviewLink;
+    page=page.replace(cta,(secretariaPreviewHost||secretariaPublicHost)?portalChoices.replace('</nav>','</nav>'+secretariaLink):portalChoices);
     const doorStyle=`<style id="educart-three-doors-patch">
       /* Marcação enviada pela direção, identidade cênica da home aprovada em 21/11. */
       #educartWelcomeScreen .educart-nav-cards{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:min(100%,430px);margin:12px auto 0;flex-shrink:0}
