@@ -1,9 +1,9 @@
 const docenteSlugs=new Set(['aline-nepomuceno','antonio-marques','deko-alves','eric-flavio','fernando-santana','marcelo-jardim','marcia-gil-braz','taiana-lemos','tassia-gramacho']);
-function updateDirectory(root,entries,rank,fs,path,attr,esc){
+function updateDirectory(root,entries,rank,fs,path,attr,esc,total){
  const main=path.join(root,'artistas','index.html');let s=fs.readFileSync(main,'utf8');
  const countLink=/<a\b[^>]*class=["'][^"']*\bar-all-45-link\b[^"']*["'][^>]*>[\s\S]*?<\/a>/gi;
- let count=0;s=s.replace(countLink,a=>{count++;return a.replace(/(Todos\s+os\s+)\d+(\s+artistas)/i,'$1'+entries.length+'$2')});
- if(count!==1||!s.includes('Todos os '+entries.length+' artistas'))throw Error('Contador do catálogo principal não encontrado');
+ let count=0;s=s.replace(countLink,a=>{count++;return a.replace(/(Todos\s+os\s+)\d+(\s+artistas)/i,'$1'+total+'$2')});
+ if(count!==1||!s.includes('Todos os '+total+' artistas'))throw Error('Contador do catálogo principal não encontrado');
  const marker='<div class="artist-social-rail">',start=s.indexOf(marker),end=s.indexOf('</div>',start+marker.length);
  if(start<0||end<0)throw Error('Trilho de artistas não encontrado');
  const original=s.slice(start+marker.length,end),re=/<a\b[^>]*class=["'][^"']*\bsocial-chip\b[^"']*["'][^>]*>[\s\S]*?<\/a>/gi,chips=original.match(re)||[];
@@ -14,7 +14,7 @@ function updateDirectory(root,entries,rank,fs,path,attr,esc){
  s=s.slice(0,start+marker.length)+rendered+s.slice(end);fs.writeFileSync(main,s,'utf8');
  // Também corrige chamadas globais, sem alterar quantidades de elencos ou de recortes editoriais.
  let updated=1;
- function walk(d){for(const f of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,f.name);if(f.isDirectory())walk(p);else if((f.name==='index.html'||f.name==='educart-base.html')&&p!==main){let old=fs.readFileSync(p,'utf8');let next=old.replace(/((?:Conheça|Todos)\s+os\s+)\d+(\s+(?:artistas|perfis)\b)/gi,(_,a,b)=>a+entries.length+b);if(next!==old){fs.writeFileSync(p,next,'utf8');updated++}}}}walk(root);
+ function walk(d){for(const f of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,f.name);if(f.isDirectory())walk(p);else if((f.name==='index.html'||f.name==='educart-base.html')&&p!==main){let old=fs.readFileSync(p,'utf8');let next=old.replace(/((?:Conheça|Todos)\s+os\s+)\d+(\s+(?:artistas|perfis)\b)/gi,(_,a,b)=>a+total+b);if(next!==old){fs.writeFileSync(p,next,'utf8');updated++}}}}walk(root);
  console.log('EducART contagem automática: '+entries.length+' perfis; trilho principal '+entries.length+' cartões; '+updated+' páginas com contagem global atualizada');
 }
 function runtime(rank){
@@ -45,14 +45,18 @@ function runtime(rank){
  const mediaKey=src=>{src=decode(src);return src.match(/[?&]id=([A-Za-z0-9_-]{15,})/)?.[1]||src.match(/\/file\/d\/([A-Za-z0-9_-]{15,})/)?.[1]||src.match(/\/([A-Za-z0-9_-]{25,})\.(?:webp|jpe?g|png)$/i)?.[1]||src.split('?')[0]};
  const useful=tag=>{const src=decode(attr(tag,'src'));return src&&!/placeholder|default-avatar|avatar-default|i\.ytimg\.com|logo|og-image/i.test(src)&&(/^https:\/\//.test(src)||src.startsWith('/')&&fs.existsSync(path.join(root,src.slice(1))))?src:''};
  const pane=(body,id)=>body.match(new RegExp('<section\\b(?=[^>]*\\bid=["\\x27]u-'+id+'["\\x27])[^>]*>([\\s\\S]*?)<\\/section>','i'))?.[1]||'';
- const entries=[];
+ const entries=[],initial=[];
  function correctName(d){for(const f of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,f.name);if(f.isDirectory())correctName(p);else if(f.name==='index.html'||f.name==='educart-base.html'){const old=fs.readFileSync(p,'utf8'),next=old.replace(/João Toti/g,'João Todt').replace(/Joao Toti/g,'João Todt');if(next!==old)fs.writeFileSync(p,next,'utf8')}}}correctName(root);
  for(const slug of fs.readdirSync(dir).sort()){
   if(docenteSlugs.has(slug))continue; // perfil institucional, não integra o catálogo de casting.
   const file=path.join(dir,slug,'index.html');if(!fs.existsSync(file))continue;
   const html=fs.readFileSync(file,'utf8');
-  // Perfis iniciais ficam nos elencos e em links diretos, sem entrar na curadoria da vitrine.
-  if (/<body\s+class="ps-body"/i.test(html)) continue;
+  // Conte os perfis em construção, sem incluí-los na vitrine de portfólios.
+  if (/<body\s+class="ps-body"/i.test(html)) {
+    const name=plain(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]||slug);
+    initial.push({slug,name});
+    continue;
+  }
   const body=html.slice(html.search(/<body\b/i)).replace(/<script\b[\s\S]*?<\/script>/gi,'').replace(/<style\b[\s\S]*?<\/style>/gi,'');
   const name=plain(body.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]||slug);
   const avatar=useful(body.match(/<(?:div|span|figure)\b[^>]*class=["'][^"']*\b(?:avatar|portrait)\b[^"']*["'][^>]*>\s*(<img\b[^>]*>)/i)?.[1]||''),photos=new Set();
@@ -90,9 +94,15 @@ function runtime(rank){
   const initials=e.name.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase(),avatar=e.avatar?'<img src="'+esc(e.avatar)+'" alt="Registro do acervo de '+esc(e.name)+'" loading="lazy">':esc(initials);
   bySlug[e.slug]='<a class="cast" data-artist-card="'+esc(e.name)+'" data-cast-entry="'+(e.videos?'monologo':'inicial')+'" href="/artistas/perfil/'+esc(e.slug)+'/" title="Abrir perfil de '+esc(e.name)+'"><span class="avatar">'+avatar+'</span><span><strong>'+esc(e.name)+'</strong><small>Ver perfil ↗</small></span></a>';
  }
- html=html.slice(0,start)+'<h2>Todos os '+entries.length+' artistas</h2><p class="lead">Perfis organizados pela quantidade e variedade do acervo disponível.</p><div class="cast-grid">'+entries.map(e=>bySlug[e.slug]).join('')+html.slice(stop);
+ initial.sort((a,b)=>a.name.localeCompare(b.name,"pt-BR"));
+ const total=entries.length+initial.length;
+ const startCards=initial.map(e=>{
+   const initials=e.name.split(/\s+/).filter(Boolean).slice(0,2).map(x=>Array.from(x)[0]).join('').toUpperCase();
+   return '<a class="cast" data-artist-card="'+esc(e.name)+'" data-cast-entry="inicial" href="/artistas/perfil/'+esc(e.slug)+'/" title="Abrir perfil de '+esc(e.name)+'"><span class="avatar" aria-hidden="true">'+esc(initials)+'</span><span><strong>'+esc(e.name)+'</strong><small>Perfil em construção ↗</small></span></a>';
+ }).join('');
+ html=html.slice(0,start)+'<h2>Todos os '+total+' artistas</h2><p class="lead">'+entries.length+' no catálogo de portfólios e '+initial.length+' perfis em construção.</p><div class="cast-grid">'+entries.map(e=>bySlug[e.slug]).join('')+(initial.length?'</div><h3 id="perfis-em-construcao">Perfis em construção ('+initial.length+')</h3><div class="cast-grid" aria-labelledby="perfis-em-construcao">'+startCards:'')+html.slice(stop);
  fs.writeFileSync(catalog,html,'utf8');
- updateDirectory(root,entries,rank,fs,path,attr,esc);
+ updateDirectory(root,entries,rank,fs,path,attr,esc,total);
  const script='('+runtime.toString()+')('+JSON.stringify(contentRank)+');';new vm.Script(script);
  fs.writeFileSync(path.join(root,'artistas','assets','portfolio-content-order.js'),script,'utf8');
  let pages=0;function walk(d){for(const f of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,f.name);if(f.isDirectory())walk(p);else if(f.name==='index.html'){let s=fs.readFileSync(p,'utf8');if(!/href=["'][^"']*\/artistas\/perfil\//i.test(s)||s.includes('/artistas/assets/portfolio-content-order.js'))continue;const i=s.toLowerCase().lastIndexOf('</body>');if(i<0)throw Error('Sem body '+p);s=s.slice(0,i)+'<script defer src="/artistas/assets/portfolio-content-order.js"></script>'+s.slice(i);fs.writeFileSync(p,s,'utf8');pages++}}}walk(root);

@@ -45,3 +45,5 @@ html body .educart-stage-portfolio .ep-nav>button[aria-selected="true"]::after{
 @media(prefers-reduced-motion:reduce){html body .educart-stage-portfolio .ep-nav>button[aria-selected="true"]::after{animation:none!important;background-position:50% 50%}}
 
 
+
+html body .educart-stage-portfolio .ep-nav.ep-nav-compact{display:flex!important;flex-wrap:wrap;gap:7px!important}.ep-nav.ep-nav-compact>button{flex:0 1 auto;min-width:72px!important;padding-inline:10px!important}html body .educart-stage-portfolio .ep-nav.ep-single-tab{display:none!important}.educart-stage-portfolio .ep-pane>[data-ep-anchor],.educart-stage-portfolio .ep-pane section[id]{scroll-margin-top:110px}

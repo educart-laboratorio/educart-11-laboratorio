@@ -18,9 +18,38 @@ const groups=new Map(entries.map(([key,label,target])=>[key,[target]]));
 const add=(key,node)=>{if(node&&main.contains(node)&&!groups.get(key).includes(node))groups.get(key).push(node)};
 add("overview",by("sinopse"));if(slug==="o-rico-avarento"){add("fotos",photoTarget?.nextElementSibling);add("fotos",by("outros-registros"));add("overview",main.querySelector(".content > .ux-obra-resumo"))}if(slug==="o-homem-ajuda-o-homem"){add("fotos",photoTarget?.previousElementSibling);add("fotos",photoTarget?.nextElementSibling);add("overview",main.querySelector(".content > .lead"))}
 if(programa.credits&&fichaTarget?.nextElementSibling?.tagName==="P")add("ficha",fichaTarget.nextElementSibling);
+// Photography is part of Overview, not an extra tab. Credits, history and documents share one tab.
+const galleryNodes=(photoTarget?groups.get("fotos"):[]).filter(n=>n===photoTarget||!entries.some(([key,,target])=>key!=="fotos"&&target===n));
+const overviewNotes=groups.get("overview").slice(1).filter(n=>!galleryNodes.includes(n));
+if(galleryNodes.length)overview.after(...galleryNodes);
+hero.classList.add("ep-compact-hero");
+nav.classList.add("ep-nav-compact");
 const controls=new Map();let current="";
-for(const [key,label,target,available] of entries){if(editorial&&!available)continue;if(!target.id)target.id="ep-"+key;target.dataset.epAnchor="1";target.setAttribute("role","tabpanel");target.setAttribute("aria-labelledby","ep-tab-"+key);const b=document.createElement("button");b.type="button";b.id="ep-tab-"+key;b.dataset.epKey=key;b.textContent=label;b.setAttribute("role","tab");b.setAttribute("aria-controls",target.id);nav.append(b);controls.set(key,b)}
-const show=(key,write=false)=>{if(!controls.has(key))key="overview";for(const [k,nodes] of groups){for(const n of nodes){n.hidden=k!==key;n.classList.add("ep-pane")}}for(const [k,b] of controls){const active=k===key;b.setAttribute("aria-selected",String(active));b.tabIndex=active?0:-1}if(current==="videos"&&key!=="videos"){for(const frame of groups.get("videos").flatMap(n=>Array.from(n.querySelectorAll("iframe")))){const src=frame.getAttribute("src");if(src&&/autoplay=1/.test(src)){frame.setAttribute("src",src.replace(/autoplay=1/g,"autoplay=0"))}else if(src&&/youtube\.com\/embed|drive\.google\.com\/file/.test(src))frame.setAttribute("src",src)}}current=key;if(write)try{history.replaceState(null,"",location.pathname+location.search+"#"+entries.find(e=>e[0]===key)[2].id)}catch(e){}};
+const canonical={fotos:"overview",historico:"ficha",documentos:"ficha"};
+const available=new Map(entries.map(([key,,,has])=>[key,has]));
+const isAvailable=key=>key==="ficha"?["ficha","historico","documentos"].some(k=>available.get(k)):available.get(key);
+const panes=new Map([["overview",[overview,...galleryNodes,...overviewNotes]],["videos",groups.get("videos")],["elenco",groups.get("elenco")]]);
+const technical=["ficha","historico","documentos"].filter(k=>available.get(k)).flatMap(k=>groups.get(k)).filter(n=>!galleryNodes.some(g=>g===n||g.contains(n)||n.contains(g))&&!overviewNotes.includes(n));
+panes.set("ficha",technical);
+const originalNodes=new Set([...groups.values()].flat());
+const representatives=new Map();
+for(const key of ["overview","videos","elenco","ficha"]){
+ if(!isAvailable(key))continue;
+ const nodes=panes.get(key);
+ if(!nodes?.length)continue;
+ // A wrapper keeps photographed and related sections within the overview tab panel.
+ const panel=document.createElement("div");panel.id="ep-pane-"+key;
+ nodes[0].before(panel);
+ for(const n of [...new Set(nodes)])panel.append(n);
+ panel.dataset.epAnchor="1";panel.setAttribute("role","tabpanel");panel.setAttribute("aria-labelledby","ep-tab-"+key);
+ representatives.set(key,panel);
+ const b=document.createElement("button");b.type="button";b.id="ep-tab-"+key;b.dataset.epKey=key;
+ b.textContent=key==="ficha"?"Ficha e acervo":entries.find(e=>e[0]===key)[1];
+ b.setAttribute("role","tab");b.setAttribute("aria-controls",panel.id);nav.append(b);controls.set(key,b);
+}
+for(const n of originalNodes)if(![...representatives.values()].some(p=>p.contains(n)))n.hidden=true;
+nav.classList.toggle("ep-single-tab",controls.size===1);
+const show=(key,write=false)=>{if(!controls.has(key))key="overview";for(const [k,panel] of representatives){panel.hidden=k!==key;panel.classList.add("ep-pane")}for(const [k,b] of controls){const active=k===key;b.setAttribute("aria-selected",String(active));b.tabIndex=active?0:-1}if(current==="videos"&&key!=="videos"){for(const frame of groups.get("videos").flatMap(n=>Array.from(n.querySelectorAll("iframe")))){const src=frame.getAttribute("src");if(src&&/autoplay=1/.test(src)){frame.setAttribute("src",src.replace(/autoplay=1/g,"autoplay=0"))}else if(src&&/youtube\.com\/embed|drive\.google\.com\/file/.test(src))frame.setAttribute("src",src)}}current=key;if(write)try{history.replaceState(null,"",location.pathname+location.search+"#"+entries.find(e=>e[0]===key)[2].id)}catch(e){}};
 for(const [key,b] of controls)b.addEventListener("click",()=>show(key,true));nav.addEventListener("keydown",e=>{const keys=[...controls.keys()];const i=keys.indexOf(e.target?.dataset?.epKey);if(i<0)return;let next;if(e.key==="ArrowRight"||e.key==="ArrowDown")next=(i+1)%keys.length;else if(e.key==="ArrowLeft"||e.key==="ArrowUp")next=(i-1+keys.length)%keys.length;else if(e.key==="Home")next=0;else if(e.key==="End")next=keys.length-1;else return;e.preventDefault();show(keys[next],true);controls.get(keys[next]).focus()});
 const profileActions=document.createElement("div");profileActions.className="ep-profile-actions";const share=document.createElement("button");share.type="button";share.className="ep-share";share.textContent="↗ Compartilhar espetáculo";share.addEventListener("click",async()=>{const url=location.origin+location.pathname;try{if(navigator.share)await navigator.share({title:document.title,url});else if(navigator.clipboard){await navigator.clipboard.writeText(url);share.textContent="✓ Link copiado"}else share.textContent="Copie o endereço da página"}catch(e){if(e.name!=="AbortError")share.textContent="Copie o endereço da página"}});const catalog=document.createElement("a");catalog.className="ep-catalog";catalog.href="/espetaculos/";catalog.textContent="← Outros espetáculos";profileActions.append(share,catalog);if(editorial)(hero.querySelector(".stage-feature-copy")||hero).append(profileActions);else hero.after(profileActions);
 /* Capa real do acervo, sem substituir capas existentes; legendas sem nomes técnicos. */
@@ -30,5 +59,8 @@ function cover(){if(hero.querySelector("img"))return;let url="",original="";if(s
 function cleanLabels(){const labels=main.querySelectorAll("a.photo .media-label,a.drive-thumbnail figcaption");for(const el of labels){if(el.dataset.epClean)continue;const a=el.closest("a");if(!photoLink(a))continue;const raw=el.textContent.trim();if(!filename.test(raw))continue;el.dataset.epClean="1";el.title=raw;const siblings=Array.from(a.parentElement.children).filter(x=>x.matches("a.photo,a.drive-thumbnail")&&photoLink(x));const n=siblings.indexOf(a)+1;el.textContent=n?"Fotografia "+String(n).padStart(2,"0")+" · abrir original ↗":"Fotografia · abrir original ↗"}}
 cover();cleanLabels();const galleryObserver=new MutationObserver(records=>{if(records.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches?.("a.photo,a.drive-thumbnail")||n.querySelector?.("a.photo,a.drive-thumbnail")))))cleanLabels()});galleryObserver.observe(main,{childList:true,subtree:true});
 const oldNav=main.querySelector(".community-tabs");if(oldNav){oldNav.hidden=true;oldNav.setAttribute("aria-hidden","true")}
-const hash=()=>{let id;try{id=decodeURIComponent(location.hash.slice(1))}catch(e){id=""}const el=id?document.getElementById(id):null;const entry=entries.find(e=>e[0]===id||e[2].id===id)||entries.find(e=>el&&groups.get(e[0]).some(n=>n===el||n.contains(el)));show(entry?entry[0]:"overview");};window.addEventListener("hashchange",hash);hash();
+const hash=()=>{let id;try{id=decodeURIComponent(location.hash.slice(1))}catch(e){id=""}const el=id?document.getElementById(id):null;const entry=entries.find(e=>e[0]===id||e[2].id===id)||entries.find(e=>el&&groups.get(e[0]).some(n=>n===el||n.contains(el)));const key=entry?.[0]||(id==="ep-fotos"?"fotos":"overview");show(canonical[key]||key);if(key==="fotos"&&galleryNodes.length)requestAnimationFrame(()=>galleryNodes[0].scrollIntoView({block:"start"}));};
+window.addEventListener("hashchange",hash);
+main.querySelector(".stage-feature-cta[href^='#']")?.addEventListener("click",()=>{if(location.hash==="#preta-fotografias")hash()});
+hash();
 }if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();})();
