@@ -68,7 +68,7 @@ export default { async fetch(req) {
    if(body?.action==='payment_read'||body?.action==='payment_save'){
      if(!getSession(req,signing))return json({error:'authentication_required'},401);
      const write=body.action==='payment_save';
-     if(typeof body.student!=='string'||!/^T[1-5]-[0-9]{2}$/.test(body.student)||body.student==='T5-99'||typeof body.competencia!=='string'||!/^2027-(0[1-9]|1[0-2])$/.test(body.competencia))return json({error:'invalid_request'},400);
+     if(typeof body.student!=='string'||!/^T[1-5]-[0-9]{2}$/.test(body.student)||body.student==='T5-99'||typeof body.competencia!=='string'||!/^(2026-12|2027-(0[1-9]|1[0-2]))$/.test(body.competencia))return json({error:'invalid_request'},400);
      const args={p_secret:bridge,p_action:write?'save':'read',p_student:body.student,p_comp:body.competencia};
      if(write){
        const validAmount=x=>x===null||(typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=1000000&&Math.abs(x*100-Math.round(x*100))<0.000001);
