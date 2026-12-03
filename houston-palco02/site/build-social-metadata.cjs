@@ -8,6 +8,32 @@ const tags=s=>s.match(/<img\b[^>]*>/gi)||[];
 function usable(src,url){if(!src||/^data:/i.test(src))return null;try{const u=new URL(src.replace(/&amp;/g,'&'),url);if(u.protocol!=='https:')return null;if(u.origin===origin&&!fs.existsSync(path.join(root,decodeURIComponent(u.pathname).replace(/^\/+/,''))))return null;return u.href}catch{return null}}
 let count=0,portraits=0,institutional=0,editorialArtists=0,editorialTeaching=0;
 function walk(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const f=path.join(dir,e.name);if(e.isDirectory())walk(f);else if(e.name==='index.html')processPage(f)}}
+// Published credits with manually verified matching portfolios. Other names remain plain text.
+function linkConfirmedCast(html, rel) {
+  const prefix = '/artistas/perfil/';
+  function enhance(before, after) {
+    if (html.includes(after)) return;
+    if (html.split(before).length !== 2) throw Error('Confirmed cast markup changed: '+rel);
+    html = html.replace(before, () => after);
+  }
+  if (rel === 'espetaculos/ate-que-a-confusao-nos-separe/index.html') {
+    const cast = [["Beatriz Trabuco","bia-trabuco"],["Jack Rolim","jack-rolim"],["Rhanna Borges","rhanna-borges"],["Wlamir Mattos","wlamir-mattos"],["Vicky Vargas","vicky-vargas"],["Vinicius Machado","vinicius-machado"]];
+    for (const [name, slug] of cast) {
+      const label = '<strong>'+name+'</strong>';
+      enhance('<div class="cast"><span>'+label+'</span></div>',
+        '<a class="cast" href="'+prefix+slug+'/"><span>'+label+'<small class="has">Ver perfil</small></span></a>');
+    }
+  }
+  if (rel === 'espetaculos/o-homem-ajuda-o-homem/index.html') {
+    const label = '<strong>Participações documentadas:</strong> ';
+    enhance(label+'Michele Santana e Jaci Magal.',
+      label+'<a class="cast-credit-profile" href="'+prefix+'michele-santana/">Michele Santana</a> e Jaci Magal.');
+    if (!html.includes('<style id="cast-credit-profile-style">')) {
+      html = html.replace(/<\/head>/i, '<style id="cast-credit-profile-style">.cast-credit-profile{color:#f8d48a;text-decoration:underline;text-underline-offset:.18em}.cast-credit-profile:focus-visible{outline:2px solid #ffe2a4;outline-offset:3px}</style></head>');
+    }
+  }
+  return html;
+}
 function processPage(f){const rel=path.relative(root,f).split(path.sep).join('/'), url=origin+'/'+rel.replace(/index\.html$/,'');let html=fs.readFileSync(f,'utf8');const head=html.match(/<head\b[^>]*>[\s\S]*?<\/head>/i)?.[0];if(!head||!/<\/html>(?:\s*<script\b[^>]*\bsrc="https:\/\/vercel\.live\/_next-live\/feedback\/feedback\.js"[^>]*><\/script>)*\s*$/i.test(html))throw Error('Invalid HTML '+rel);const brand=s=>String(s).replace(/\beducart\b/gi,m=>m===m.toLowerCase()?m:'EducART');const title=brand(head.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim()||'');if(!title)throw Error('No title '+rel);
 const ms=head.match(/<meta\b[^>]*>/gi)||[], get=(key)=>ms.find(m=>(attr(m,'property')||attr(m,'name')||'').toLowerCase()===key), value=k=>attr(get(k)||'','content');
 const desc=brand(value('og:description')||value('description')||title+' — acervo e portfólio da EducART.');
@@ -23,6 +49,7 @@ let h=head.replace(/<title\b[^>]*>[\s\S]*?<\/title>/i,()=>'<title>'+title+'</tit
 if(/^oportunidades\/[^/]+\/index\.html$/.test(rel)){pairs['og:image:width']='1200';pairs['og:image:height']='630';pairs['og:image:type']='image/png';pairs['og:image:alt']='Oportunidades EducART — casting '+title.split(' | ')[0];}
 h=h.replace(/<\/head>/i,Object.entries(pairs).map(([k,v])=>'<meta property="'+k+'" content="'+esc(v)+'">').join('\n')+'\n<meta name="twitter:card" content="summary_large_image">\n</head>');
 const out=html.replace(head,()=>h);if(out.slice(out.search(/<body\b/i))!==body)throw Error('Body changed '+rel);let publicHtml=out.replace(/<div class="proof">\s*Ficha editorial\s*·\s*NÃO PUBLICADA\s*<\/div>/gi,'');
+publicHtml=linkConfirmedCast(publicHtml,rel);
 // A barra pública é compartilhada por todas as páginas; remove somente docks legados de navegação rápida.
 publicHtml=publicHtml.replace(/<nav\b(?=[^>]*\bclass=["']dock["'])(?=[^>]*\baria-label=["']Navegação rápida["'])[^>]*>[\s\S]*?<\/nav>/gi,'');
 if(!/<script\b[^>]*\bsrc=["']\/educart-navigation-v23-1\.js["']/i.test(publicHtml)){
