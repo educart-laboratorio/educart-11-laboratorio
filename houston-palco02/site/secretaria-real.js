@@ -3,7 +3,6 @@
 const host = location.hostname;
 const $=id=>document.getElementById(id);
 if (host!=='educart-houston-v95-staging.vercel.app' && !(host.startsWith('educart-houston-v95-staging-')&&host.endsWith('.vercel.app'))) { $('access').hidden=true; $('err').textContent='Disponível apenas na Candidata Oficial.'; return; }
-const base="https://gmmrlibtaecpfyfmimia.supabase.co", publicKey="sb_publishable_kvP0VoWt7AtX2qKXTBWymQ_Q5cETqG0";
 const months=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 const groups=['T1','T2','T3','T4','T5'];
 const money=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(v);
@@ -20,12 +19,11 @@ $('month').value=String(monthNow-1);
 for(const id of ['paygroup','studentfilter'])$(id).innerHTML=groups.map(g=>'<option>'+g+'</option>').join('');
 function stat(label,value){return '<div class="stat"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></div>'}
 function fail(e){return e.status===401?'Sua sessão expirou. Entre de novo.':e.status===403?'Esta conta não tem acesso de Direção.':'Não consegui consultar a base agora. Tente novamente.';}
-async function req(path, options={}, secret=token){
- const response=await fetch(base+path,{...options,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',headers:{apikey:publicKey,...(secret?{Authorization:'Bearer '+secret}:{}),...(options.headers||{})}});
+async function req(path, options={}) {
+ const response=await fetch(path,{...options,cache:'no-store',credentials:'same-origin',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json',...(options.headers||{})}});
  if(!response.ok){const e=new Error('Request failed');e.status=response.status;throw e;}
  return response.json();
 }
-function query(table,params,secret=token){return req('/rest/v1/'+table+'?'+new URLSearchParams(params),{headers:{'Accept-Profile':'secretaria_app'}},secret);}
 function rows(a){if(!Array.isArray(a))throw Error('Invalid response');return a;}
 function tab(id){
  document.querySelectorAll('.section').forEach(s=>s.hidden=s.id!==id);
@@ -62,36 +60,23 @@ async function loadYear(){
  const seq=++loadSeq, y=$('year').value;
  $('load-state').textContent='Lendo a competência…';monthly=[];hours=[];render();
  try{
-   const range=['gte.'+y+'-01','lte.'+y+'-12'];
-   const opts=(select)=>[['select',select],...range.map(v=>['competencia',v]),['excluido','eq.false']];
-   const result=await Promise.all([
-     query('sec_lancamentos_mensais',opts('estudante_id,competencia,situacao,valor_recebido')),
-     query('sec_docentes_horas',opts('docente_codigo,competencia,horas,valor_calculado')),
-   ]);
+   const data=await req('/api/secretaria?year='+encodeURIComponent(y));
    if(seq!==loadSeq||!token)return;
-   [monthly,hours]=result.map(rows);$('load-state').textContent='';render();
+   student=rows(data.student);teachers=rows(data.teachers);monthly=rows(data.monthly);hours=rows(data.hours);
+   $('load-state').textContent='';render();
  }catch(e){if(seq!==loadSeq)return;if(e.status===401||e.status===403){reset(fail(e));return;}$('load-state').textContent='Não consegui carregar os lançamentos desta competência.';}
 }
 $('access').addEventListener('submit',async e=>{
  e.preventDefault();if(busy)return;busy=true;$('enter').disabled=true;$('err').textContent='Entrando…';
  try{
-   const login=await req('/auth/v1/token?grant_type=password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value.trim(),password:$('pass').value})},'');
-   $('pass').value='';
-   if(!login.access_token)throw Error('Invalid session');
-   const t=login.access_token;
-   const member=rows(await query('membros_equipe',{select:'papel,ativo',user_id:'eq.'+login.user.id,ativo:'eq.true'},t));
-   if(member.length!==1||member[0].papel!=='direcao'){const e=new Error('Not authorized');e.status=403;throw e;}
-   const result=await Promise.all([
-     query('sec_estudantes',{select:'id,turma_codigo,nome_exibicao',turma_codigo:'in.(T1,T2,T3,T4,T5)',id:'neq.T5-99',order:'turma_codigo,nome_exibicao'},t),
-     query('sec_docentes',{select:'codigo,nome_docente',order:'nome_docente'},t),
-   ]);
-   [student,teachers]=result.map(rows);token=t;
-   clearTimeout(authTimer);authTimer=setTimeout(()=>reset('Sua sessão expirou. Entre de novo.'),Math.min(60*60*1000,Math.max(5000,(Number(login.expires_in)||3600)*1000-5000)));
-   $('login').hidden=true;$('app').hidden=false;$('lock').hidden=false;tab('payments');render();await loadYear();
- }catch(error){reset(error.status===400||error.status===401?'Não foi possível entrar. Confira seu e-mail e senha.':fail(error));}
+   await req('/api/secretaria',{method:'POST',body:JSON.stringify({action:'login',password:$('pass').value.trim()})});
+   $('pass').value='';token=true;
+   clearTimeout(authTimer);authTimer=setTimeout(()=>{reset('Sua sessão expirou. Entre de novo.');},30*60*1000);
+   $('login').hidden=true;$('app').hidden=false;$('lock').hidden=false;tab('payments');await loadYear();
+ }catch(error){reset(error.status===401?'Senha incorreta.':error.status===429?'Muitas tentativas. Aguarde alguns minutos.':fail(error));}
  finally{$('pass').value='';$('enter').disabled=false;busy=false;}
 });
-$('lock').addEventListener('click',()=>{const t=token;reset();if(t)req('/auth/v1/logout?scope=local',{method:'POST'},t).catch(()=>{});});
+$('lock').addEventListener('click',()=>{reset();req('/api/secretaria',{method:'POST',body:JSON.stringify({action:'logout'})}).catch(()=>{});});
 $('year').addEventListener('change',loadYear);
 for(const id of ['month','paygroup','studentfilter'])$(id).addEventListener('change',render);
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
