@@ -1,5 +1,6 @@
 // Generate server-readable social metadata for the full Houston static package.
 const fs=require('node:fs'),path=require('node:path');
+const profileShell=require('./artistas/assets/portfolio-shell.cjs');
 const root=__dirname, origin='https://educart.pro', fallback='/educart-whatsapp-og.jpg';
 if(!fs.existsSync(path.join(root,fallback.slice(1))))throw Error('Missing institutional social cover');
 const attr=(tag,key)=>tag.match(new RegExp('\\b'+key+'\\s*=\\s*(?:"([^"]*)"|\\x27([^\\x27]*)\\x27)','i'))?.slice(1).find(x=>x!==undefined);
@@ -38,7 +39,7 @@ function processPage(f){const rel=path.relative(root,f).split(path.sep).join('/'
 const ms=head.match(/<meta\b[^>]*>/gi)||[], get=(key)=>ms.find(m=>(attr(m,'property')||attr(m,'name')||'').toLowerCase()===key), value=k=>attr(get(k)||'','content');
 const desc=brand(value('og:description')||value('description')||title+' — acervo e portfólio da EducART.');
 const body=html.slice(html.search(/<body\b/i));let image=null;
-if(/^artistas\/perfil\/[^/]+\/index\.html$/.test(rel)){const blocks=body.match(/<(?:div|span|figure)\b[^>]*class=["'][^"']*\b(?:portrait|avatar|profile-avatar|profile-photo)\b[^"']*["'][^>]*>\s*<img\b[^>]*>/gi)||[];for(const b of blocks){image=usable(attr(tags(b)[0]||'','src'),url);if(image)break}if(image)portraits++;}
+if(/^artistas\/perfil\/[^/]+\/index\.html$/.test(rel)){const blocks=body.match(/<(?:div|span|figure)\b[^>]*class=["'][^"']*\b(?:portrait|avatar|profile-avatar|profile-photo)\b[^"']*["'][^>]*>\s*<img\b[^>]*>/gi)||[];for(const b of blocks){image=usable(attr(tags(b)[0]||'','src'),url);if(image)break}if(!image&&/class="ps-body"/.test(body))image=usable(value('og:image'),url);if(image)portraits++;}
 else if(/^oportunidades\/[^/]+\/index\.html$/.test(rel)){image=usable(value('og:image'),url);if(!image||image===origin+fallback)throw Error('Missing opportunity social cover '+rel)}
 else if(/^espetaculos\/[^/]+\/index\.html$/.test(rel)){const blocks=body.match(/<(?:section|div)\b[^>]*class=["'][^"']*\b(?:hero|community-cover|video)\b[^"']*["'][^>]*>[\s\S]{0,500}?<img\b[^>]*>/gi)||[];image=usable(value('og:image'),url);for(const b of blocks){if(image)break;image=usable(attr(tags(b)[0]||'','src'),url)}}
 else if(/\/(?:galeria|acervo)\/index\.html$/.test(rel)){for(const tag of tags(body)){image=usable(attr(tag,'src'),url);if(image)break}}
@@ -49,7 +50,7 @@ let h=head.replace(/<title\b[^>]*>[\s\S]*?<\/title>/i,()=>'<title>'+title+'</tit
 if(/^oportunidades\/[^/]+\/index\.html$/.test(rel)){pairs['og:image:width']='1200';pairs['og:image:height']='630';pairs['og:image:type']='image/png';pairs['og:image:alt']='Oportunidades EducART — casting '+title.split(' | ')[0];}
 h=h.replace(/<\/head>/i,Object.entries(pairs).map(([k,v])=>'<meta property="'+k+'" content="'+esc(v)+'">').join('\n')+'\n<meta name="twitter:card" content="summary_large_image">\n</head>');
 const out=html.replace(head,()=>h);if(out.slice(out.search(/<body\b/i))!==body)throw Error('Body changed '+rel);let publicHtml=out.replace(/<div class="proof">\s*Ficha editorial\s*·\s*NÃO PUBLICADA\s*<\/div>/gi,'');
-publicHtml=linkConfirmedCast(publicHtml,rel);
+publicHtml=profileShell.linkCast(linkConfirmedCast(publicHtml,rel),rel,root);
 // A barra pública é compartilhada por todas as páginas; remove somente docks legados de navegação rápida.
 publicHtml=publicHtml.replace(/<nav\b(?=[^>]*\bclass=["']dock["'])(?=[^>]*\baria-label=["']Navegação rápida["'])[^>]*>[\s\S]*?<\/nav>/gi,'');
 if(!/<script\b[^>]*\bsrc=["']\/educart-navigation-v23-1\.js["']/i.test(publicHtml)){
@@ -173,7 +174,7 @@ if(catalogHtml.includes('id="houston-escola-inversao-candidata"')){
  catalogHtml=addGlass(catalogHtml);
 }
 fs.writeFileSync(catalogFile,catalogHtml,'utf8');
-new (require('node:vm').Script)(fs.readFileSync(path.join(root,'educart-navigation-v23-1.js'),'utf8'));new (require('node:vm').Script)(fs.readFileSync(path.join(root,'artistas/assets/portfolio-editorial-v1.js'),'utf8'));walk(root);console.log('Editorial profiles: '+editorialArtists+' artist routes; '+editorialTeaching+' teaching routes.');console.log('Houston social metadata: '+count+' pages, '+portraits+' artist portraits, '+institutional+' institutional covers');if(count<70)throw Error('Incomplete Houston package');
+new (require('node:vm').Script)(fs.readFileSync(path.join(root,'educart-navigation-v23-1.js'),'utf8'));new (require('node:vm').Script)(fs.readFileSync(path.join(root,'artistas/assets/portfolio-editorial-v1.js'),'utf8'));profileShell.generate(root);walk(root);console.log('Editorial profiles: '+editorialArtists+' artist routes; '+editorialTeaching+' teaching routes.');console.log('Houston social metadata: '+count+' pages, '+portraits+' artist portraits, '+institutional+' institutional covers');if(count<70)throw Error('Incomplete Houston package');
 
 require('./build-portfolio-order.cjs');
 

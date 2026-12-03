@@ -1,0 +1,1388 @@
+{
+  "profiles": [
+    {
+      "slug": "adilson-passos",
+      "name": "Adilson Passos",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Retalhos",
+          "href": "/espetaculos/retalhos/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "aldo-gondim",
+      "name": "Aldo Gondim",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Reunião de Condomínio",
+          "href": "/espetaculos/reuniao-de-condominio/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "alvaro-firmino",
+      "name": "Álvaro Firmino",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "A Falecida",
+          "href": "/espetaculos/a-falecida/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "ana-reis",
+      "name": "Ana Reis",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Mesmo que a Chama se Apague",
+          "href": "/espetaculos/mesmo-que-a-chama-se-apague/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "anna-silva",
+      "name": "Anna Silva",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Reunião de Condomínio",
+          "href": "/espetaculos/reuniao-de-condominio/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "beatriz-montarroyos",
+      "name": "Beatriz Montarroyos",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Até que a Confusão nos Separe",
+          "href": "/espetaculos/ate-que-a-confusao-nos-separe/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "beatriz-sampaio",
+      "name": "Beatriz Sampaio",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Mesmo que a Chama se Apague",
+          "href": "/espetaculos/mesmo-que-a-chama-se-apague/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "bia-brandao",
+      "name": "Bia Brandão",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Mesmo que a Chama se Apague",
+          "href": "/espetaculos/mesmo-que-a-chama-se-apague/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "bruna-almeida",
+      "name": "Bruna Almeida",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Retalhos",
+          "href": "/espetaculos/retalhos/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "caua-marinho",
+      "name": "Cauã Marinho",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Vâmo Pulá – O Musical",
+          "href": "/espetaculos/vamo-pula-o-musical/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "cibele-bandeira",
+      "name": "Cibele Bandeira",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Reunião de Condomínio",
+          "href": "/espetaculos/reuniao-de-condominio/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "cibele-paranhos",
+      "name": "Cibele Paranhos",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "A Falecida",
+          "href": "/espetaculos/a-falecida/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "clarisse-lemos",
+      "name": "Clarisse Lemos",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Até que a Confusão nos Separe",
+          "href": "/espetaculos/ate-que-a-confusao-nos-separe/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "dai-ferreira",
+      "name": "Dai Ferreira",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "A Falecida",
+          "href": "/espetaculos/a-falecida/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "darah",
+      "name": "Darah",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Reunião de Condomínio",
+          "href": "/espetaculos/reuniao-de-condominio/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "dayse-correia",
+      "name": "Dayse Correia",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "A Falecida",
+          "href": "/espetaculos/a-falecida/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "diosnara-silva",
+      "name": "Diosnara Silva",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Reunião de Condomínio",
+          "href": "/espetaculos/reuniao-de-condominio/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "duda-santos",
+      "name": "Duda Santos",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Vâmo Pulá – O Musical",
+          "href": "/espetaculos/vamo-pula-o-musical/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "evinho-araujo",
+      "name": "Evinho Araújo",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Retalhos",
+          "href": "/espetaculos/retalhos/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "gabriel-attano",
+      "name": "Gabriel Attano",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Mesmo que a Chama se Apague",
+          "href": "/espetaculos/mesmo-que-a-chama-se-apague/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "gideao-nogueira",
+      "name": "Gideão Nogueira",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "A Falecida",
+          "href": "/espetaculos/a-falecida/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "hannah-mel",
+      "name": "Hannah Mel",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Retalhos",
+          "href": "/espetaculos/retalhos/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "helena-ramos",
+      "name": "Helena Ramos",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Vâmo Pulá – O Musical",
+          "href": "/espetaculos/vamo-pula-o-musical/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "icarorocai",
+      "name": "Ícaro’rocai",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "A Falecida",
+          "href": "/espetaculos/a-falecida/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "isabel-jordan",
+      "name": "Isabel Jordan",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Retalhos",
+          "href": "/espetaculos/retalhos/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "ivo-gomes",
+      "name": "Ivo Gomes",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Retalhos",
+          "href": "/espetaculos/retalhos/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "jaci-magal",
+      "name": "Jaci Magal",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "O Homem Ajuda o Homem?",
+          "href": "/espetaculos/o-homem-ajuda-o-homem/",
+          "role": "Participação documentada"
+        }
+      ]
+    },
+    {
+      "slug": "jau-jambeiro",
+      "name": "Jau Jambeiro",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "A Falecida",
+          "href": "/espetaculos/a-falecida/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "jennifer-freittas",
+      "name": "Jennifer Freittas",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Mesmo que a Chama se Apague",
+          "href": "/espetaculos/mesmo-que-a-chama-se-apague/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "joao-todt",
+      "name": "João Todt",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Até que a Confusão nos Separe",
+          "href": "/espetaculos/ate-que-a-confusao-nos-separe/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "jorge-barreto",
+      "name": "Jorge Barreto",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Retalhos",
+          "href": "/espetaculos/retalhos/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "kaio-ribeiro",
+      "name": "Kaio Ribeiro",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Vâmo Pulá – O Musical",
+          "href": "/espetaculos/vamo-pula-o-musical/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "larissa-lis",
+      "name": "Larissa Lis",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "A Falecida",
+          "href": "/espetaculos/a-falecida/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "laura-rocha",
+      "name": "Laura Rocha",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Vâmo Pulá – O Musical",
+          "href": "/espetaculos/vamo-pula-o-musical/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "lis-gabrieli",
+      "name": "Lis Gabrieli",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Reunião de Condomínio",
+          "href": "/espetaculos/reuniao-de-condominio/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "lu-franca",
+      "name": "Lu França",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "A Falecida",
+          "href": "/espetaculos/a-falecida/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "maia-calixto",
+      "name": "Maia Calixto",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Vâmo Pulá – O Musical",
+          "href": "/espetaculos/vamo-pula-o-musical/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "maise",
+      "name": "Maíse",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Reunião de Condomínio",
+          "href": "/espetaculos/reuniao-de-condominio/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "maju-calderon",
+      "name": "Maju Calderon",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Reunião de Condomínio",
+          "href": "/espetaculos/reuniao-de-condominio/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "maria-flor",
+      "name": "Maria Flor",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Vâmo Pulá – O Musical",
+          "href": "/espetaculos/vamo-pula-o-musical/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "milene-miranda",
+      "name": "Milene Miranda",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "A Falecida",
+          "href": "/espetaculos/a-falecida/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "mirelly-miqueas",
+      "name": "Mirelly Miqueas",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Até que a Confusão nos Separe",
+          "href": "/espetaculos/ate-que-a-confusao-nos-separe/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "nadson-eca",
+      "name": "Nadson Eça",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "A Falecida",
+          "href": "/espetaculos/a-falecida/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "patricia-schoeller",
+      "name": "Patricia Schoeller",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Mesmo que a Chama se Apague",
+          "href": "/espetaculos/mesmo-que-a-chama-se-apague/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "paula-barbara",
+      "name": "Paula Bárbara",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Retalhos",
+          "href": "/espetaculos/retalhos/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "paulo-guarisco",
+      "name": "Paulo Guarisco",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Até que a Confusão nos Separe",
+          "href": "/espetaculos/ate-que-a-confusao-nos-separe/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "rafael-lima",
+      "name": "Rafael Lima",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "A Falecida",
+          "href": "/espetaculos/a-falecida/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "ramon-velasquez",
+      "name": "Ramón Velásquez",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "A Falecida",
+          "href": "/espetaculos/a-falecida/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "rebeca-neves",
+      "name": "Rebeca Neves",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Retalhos",
+          "href": "/espetaculos/retalhos/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "rivonei-castro",
+      "name": "Rivonei Castro",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Retalhos",
+          "href": "/espetaculos/retalhos/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "ro-barreto",
+      "name": "Rô Barreto",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Reunião de Condomínio",
+          "href": "/espetaculos/reuniao-de-condominio/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "rodrigo-melo",
+      "name": "Rodrigo Melo",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "A Falecida",
+          "href": "/espetaculos/a-falecida/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "silvio-paiva",
+      "name": "Silvio Paiva",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "A Falecida",
+          "href": "/espetaculos/a-falecida/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "suaila-badu",
+      "name": "Suaila Badu",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Vâmo Pulá – O Musical",
+          "href": "/espetaculos/vamo-pula-o-musical/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "tarciso-ivo",
+      "name": "Tarciso Ivo",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Reunião de Condomínio",
+          "href": "/espetaculos/reuniao-de-condominio/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "thais-magalhaes",
+      "name": "Thais Magalhães",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Retalhos",
+          "href": "/espetaculos/retalhos/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "vic-ribeiro",
+      "name": "Vic Ribeiro",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Retalhos",
+          "href": "/espetaculos/retalhos/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "vinicius-barreto",
+      "name": "Vinicius Barreto",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Reunião de Condomínio",
+          "href": "/espetaculos/reuniao-de-condominio/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "vinicius-neris",
+      "name": "Vinicius Neris",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Mesmo que a Chama se Apague",
+          "href": "/espetaculos/mesmo-que-a-chama-se-apague/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "vinicius-ramos",
+      "name": "Vinicius Ramos",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Vâmo Pulá – O Musical",
+          "href": "/espetaculos/vamo-pula-o-musical/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "yaiza-olavo",
+      "name": "Yaiza Olavo",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Retalhos",
+          "href": "/espetaculos/retalhos/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    },
+    {
+      "slug": "yasmin-nascimento",
+      "name": "Yasmin Nascimento",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": [
+        {
+          "title": "Vâmo Pulá – O Musical",
+          "href": "/espetaculos/vamo-pula-o-musical/#elenco",
+          "role": "Elenco"
+        }
+      ]
+    }
+  ],
+  "shows": {
+    "a-falecida": [
+      {
+        "name": "Álvaro Firmino",
+        "slug": "alvaro-firmino"
+      },
+      {
+        "name": "Cibele Paranhos",
+        "slug": "cibele-paranhos"
+      },
+      {
+        "name": "Dai Ferreira",
+        "slug": "dai-ferreira"
+      },
+      {
+        "name": "Dayse Correia",
+        "slug": "dayse-correia"
+      },
+      {
+        "name": "Ícaro’rocai",
+        "slug": "icarorocai"
+      },
+      {
+        "name": "Gideão Nogueira",
+        "slug": "gideao-nogueira"
+      },
+      {
+        "name": "Jau Jambeiro",
+        "slug": "jau-jambeiro"
+      },
+      {
+        "name": "Larissa Lis",
+        "slug": "larissa-lis"
+      },
+      {
+        "name": "Lu França",
+        "slug": "lu-franca"
+      },
+      {
+        "name": "Milene Miranda",
+        "slug": "milene-miranda"
+      },
+      {
+        "name": "Silvio Paiva",
+        "slug": "silvio-paiva"
+      },
+      {
+        "name": "Nadson Eça",
+        "slug": "nadson-eca"
+      },
+      {
+        "name": "Rafael Lima",
+        "slug": "rafael-lima"
+      },
+      {
+        "name": "Ramón Velásquez",
+        "slug": "ramon-velasquez"
+      },
+      {
+        "name": "Rodrigo Melo",
+        "slug": "rodrigo-melo"
+      }
+    ],
+    "ate-que-a-confusao-nos-separe": [
+      {
+        "name": "Beatriz Montarroyos",
+        "slug": "beatriz-montarroyos"
+      },
+      {
+        "name": "Clarisse Lemos",
+        "slug": "clarisse-lemos"
+      },
+      {
+        "name": "João Todt",
+        "slug": "joao-todt"
+      },
+      {
+        "name": "Mirelly Miqueas",
+        "slug": "mirelly-miqueas"
+      },
+      {
+        "name": "Paulo Guarisco",
+        "slug": "paulo-guarisco"
+      }
+    ],
+    "mesmo-que-a-chama-se-apague": [
+      {
+        "name": "Ana Reis",
+        "slug": "ana-reis"
+      },
+      {
+        "name": "Beatriz Sampaio",
+        "slug": "beatriz-sampaio"
+      },
+      {
+        "name": "Bia Brandão",
+        "slug": "bia-brandao"
+      },
+      {
+        "name": "Gabriel Attano",
+        "slug": "gabriel-attano"
+      },
+      {
+        "name": "Jennifer Freittas",
+        "slug": "jennifer-freittas"
+      },
+      {
+        "name": "Patricia Schoeller",
+        "slug": "patricia-schoeller"
+      },
+      {
+        "name": "Vinicius Neris",
+        "slug": "vinicius-neris"
+      }
+    ],
+    "o-homem-ajuda-o-homem": [
+      {
+        "name": "Jaci Magal",
+        "slug": "jaci-magal"
+      }
+    ],
+    "retalhos": [
+      {
+        "name": "Adilson Passos",
+        "slug": "adilson-passos"
+      },
+      {
+        "name": "Bruna Almeida",
+        "slug": "bruna-almeida"
+      },
+      {
+        "name": "Evinho Araújo",
+        "slug": "evinho-araujo"
+      },
+      {
+        "name": "Hannah Mel",
+        "slug": "hannah-mel"
+      },
+      {
+        "name": "Isabel Jordan",
+        "slug": "isabel-jordan"
+      },
+      {
+        "name": "Ivo Gomes",
+        "slug": "ivo-gomes"
+      },
+      {
+        "name": "Jorge Barreto",
+        "slug": "jorge-barreto"
+      },
+      {
+        "name": "Paula Bárbara",
+        "slug": "paula-barbara"
+      },
+      {
+        "name": "Rebeca Neves",
+        "slug": "rebeca-neves"
+      },
+      {
+        "name": "Rivonei Castro",
+        "slug": "rivonei-castro"
+      },
+      {
+        "name": "Thais Magalhães",
+        "slug": "thais-magalhaes"
+      },
+      {
+        "name": "Vic Ribeiro",
+        "slug": "vic-ribeiro"
+      },
+      {
+        "name": "Yaiza Olavo",
+        "slug": "yaiza-olavo"
+      }
+    ],
+    "reuniao-de-condominio": [
+      {
+        "name": "Aldo Gondim",
+        "slug": "aldo-gondim"
+      },
+      {
+        "name": "Anna Silva",
+        "slug": "anna-silva"
+      },
+      {
+        "name": "Cibele Bandeira",
+        "slug": "cibele-bandeira"
+      },
+      {
+        "name": "Darah",
+        "slug": "darah"
+      },
+      {
+        "name": "Diosnara Silva",
+        "slug": "diosnara-silva"
+      },
+      {
+        "name": "Lis Gabrieli",
+        "slug": "lis-gabrieli"
+      },
+      {
+        "name": "Liz Moreira",
+        "slug": "liz-moreira"
+      },
+      {
+        "name": "Maíse",
+        "slug": "maise"
+      },
+      {
+        "name": "Maju Calderon",
+        "slug": "maju-calderon"
+      },
+      {
+        "name": "Rô Barreto",
+        "slug": "ro-barreto"
+      },
+      {
+        "name": "Tarciso Ivo",
+        "slug": "tarciso-ivo"
+      },
+      {
+        "name": "Vinicius Barreto",
+        "slug": "vinicius-barreto"
+      }
+    ],
+    "vamo-pula-o-musical": [
+      {
+        "name": "Cauã Marinho",
+        "slug": "caua-marinho"
+      },
+      {
+        "name": "Duda Santos",
+        "slug": "duda-santos"
+      },
+      {
+        "name": "Helena Ramos",
+        "slug": "helena-ramos"
+      },
+      {
+        "name": "Kaio Ribeiro",
+        "slug": "kaio-ribeiro"
+      },
+      {
+        "name": "Laura Rocha",
+        "slug": "laura-rocha"
+      },
+      {
+        "name": "Maia Calixto",
+        "slug": "maia-calixto"
+      },
+      {
+        "name": "Maria Flor",
+        "slug": "maria-flor"
+      },
+      {
+        "name": "Yasmin Nascimento",
+        "slug": "yasmin-nascimento"
+      },
+      {
+        "name": "Suaila Badu",
+        "slug": "suaila-badu"
+      },
+      {
+        "name": "Vinicius Ramos",
+        "slug": "vinicius-ramos"
+      }
+    ]
+  }
+}
