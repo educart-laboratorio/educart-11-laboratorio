@@ -220,16 +220,24 @@ if(school&&welcome){
     #educart-formadores-modal{border-color:#e8c98675;border-radius:24px;padding:clamp(14px,3vw,28px);background:radial-gradient(ellipse at top,#26334a 0%,#111b2d 40%,#080f1b 100%);box-shadow:0 28px 90px #000c,inset 0 1px 0 #fff3}
     #educart-formadores-modal .formadores-header{margin-bottom:16px;gap:12px}
     #educart-formadores-modal .formadores-close{background:linear-gradient(145deg,#536079,#1b2639);box-shadow:0 5px 12px #0008,inset 0 1px 1px #fff5}
-    #educart-formadores-modal .stories-panel{display:grid;gap:12px;margin:0 0 24px;padding:clamp(12px,2.5vw,22px);border-radius:19px;border:1px solid #eacb8659;background:linear-gradient(145deg,#ffffff12,#0b1323b8);box-shadow:0 9px 26px #0006,inset 0 1px 0 #fff2}
+    #educart-formadores-modal .stories-panel{display:grid;gap:13px;margin:0 0 24px;padding:clamp(10px,2.5vw,20px);border-radius:19px;border:1px solid #eacb8640;background:linear-gradient(155deg,#ffffff0e,#0b1323b8);box-shadow:0 9px 26px #0006,inset 0 1px 0 #fff2}
     #educart-formadores-modal .stories-panel h3,#educart-formadores-modal .stories-team-title{margin:0;color:#f7d893;font:700 clamp(21px,4.5vw,30px)/1.2 system-ui,sans-serif}
-    #educart-formadores-modal .stories-panel p{margin:0;color:#eef1fa;line-height:1.5}
-    #educart-formadores-modal .stories-video{width:100%;aspect-ratio:16/9;border-radius:13px;overflow:hidden;background:#080b13;position:relative;box-shadow:0 7px 16px #0008}
+    #educart-formadores-modal .stories-heading{display:grid;gap:5px}
+    #educart-formadores-modal .stories-kicker{color:#e7cb93;font:700 10px/1.4 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+    #educart-formadores-modal .stories-panel p{margin:0;color:#eef1fa;font-size:clamp(14px,2.8vw,16px);line-height:1.45}
+    #educart-formadores-modal .stories-video{width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#080b13;position:relative;box-shadow:0 7px 18px #0009,0 0 0 1px #f7d89338}
     #educart-formadores-modal .stories-video button{display:grid;place-items:center;width:100%;height:100%;border:0;padding:0;background:#090d16;cursor:pointer;position:relative}
-    #educart-formadores-modal .stories-video img{width:100%;height:100%;object-fit:cover;opacity:.85}
-    #educart-formadores-modal .stories-play{position:absolute;display:grid;place-items:center;width:60px;height:60px;border:1px solid #fff8;border-radius:50%;background:linear-gradient(145deg,#f9df9a,#ad7931);color:#172033;font-size:25px;box-shadow:0 6px 20px #0009}
+    #educart-formadores-modal .stories-video img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    #educart-formadores-modal .stories-video button::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#050a1414 48%,#050a1459);pointer-events:none}
+    #educart-formadores-modal .stories-play{z-index:1;display:grid;place-items:center;width:clamp(44px,11vw,56px);aspect-ratio:1;border:1px solid #fff9;border-radius:50%;background:linear-gradient(145deg,#f9e1a7,#b78740);color:#162032;font-size:20px;text-indent:2px;box-shadow:0 5px 18px #000b}
     #educart-formadores-modal .stories-video iframe{display:block;width:100%;height:100%;border:0}
-    #educart-formadores-modal .stories-credits{font-size:12px;color:#c9cddd;line-height:1.5}
-    #educart-formadores-modal .stories-chapters summary{color:#f7d893;font-weight:700;cursor:pointer;padding:8px 0}
+    #educart-formadores-modal .stories-credits{display:grid;gap:2px;font-size:12px;color:#d3d8e6;line-height:1.4}
+    #educart-formadores-modal .stories-credits strong{color:#eef1fa;font-weight:600}
+    #educart-formadores-modal .stories-actions{display:grid;gap:6px;border-top:1px solid #e5c78e30;padding-top:9px}
+    #educart-formadores-modal .stories-chapters summary,#educart-formadores-modal .stories-external{color:#f7d893;font-size:13px;font-weight:700;cursor:pointer;padding:11px 8px;min-height:44px;line-height:22px;box-sizing:border-box;border-radius:9px}
+    #educart-formadores-modal .stories-external{display:flex;align-items:center;justify-content:space-between;text-decoration:none}
+    #educart-formadores-modal .stories-actions :is(summary,a,button):focus-visible{outline:2px solid #f7d893;outline-offset:2px}
+    #educart-formadores-modal .stories-video button:focus-visible{outline:2px solid #f7d893;outline-offset:-4px}
     #educart-formadores-modal .stories-chapter-list{display:grid;gap:6px;margin-top:6px}
     #educart-formadores-modal .stories-chapter-list button{display:flex;align-items:center;text-align:left;gap:10px;min-height:44px;padding:8px 12px;border:1px solid #e5c78e38;border-radius:11px;background:linear-gradient(145deg,#ffffff14,#ffffff05);color:#f4f6ff;font:inherit;cursor:pointer}
     #educart-formadores-modal .stories-chapter-list time{color:#f7d893;font-variant-numeric:tabular-nums;flex:none}
@@ -242,7 +250,7 @@ if(school&&welcome){
   function createStories(){
     const section=document.createElement('section');
     section.className='stories-panel';section.setAttribute('aria-labelledby','educart-stories-title');
-    section.innerHTML='<h3 id="educart-stories-title">Nossas Histórias</h3><p>Mais do que aulas e ensaios: encontros que transformam pessoas dentro e fora dos palcos.</p><div class="stories-video"><button type="button" aria-label="Assistir ao documentário Nossas Histórias"><img src="https://i.ytimg.com/vi/m5fMsdnDP0s/hqdefault.jpg" alt="" loading="lazy"><span class="stories-play" aria-hidden="true">▶</span></button></div><div class="stories-credits">Documentário institucional · 10 min<br>Coordenação: Aline Nepomuceno<br>Captação e edição: Daiane Dias (EducART)</div><details class="stories-chapters"><summary>Explorar capítulos</summary><div class="stories-chapter-list"></div></details><a class="conhecaFonte" href="https://youtu.be/m5fMsdnDP0s" target="_blank" rel="noopener noreferrer">Assistir no YouTube ↗</a>';
+    section.innerHTML='<div class="stories-heading"><span class="stories-kicker">Documentário institucional · 10 min</span><h3 id="educart-stories-title">Nossas Histórias</h3></div><div class="stories-video"><button type="button" aria-label="Assistir ao documentário Nossas Histórias"><img src="https://i.ytimg.com/vi/m5fMsdnDP0s/mqdefault.jpg" width="320" height="180" alt="" loading="lazy"><span class="stories-play" aria-hidden="true">▶</span></button></div><p>Mais do que aulas e ensaios: encontros que transformam pessoas dentro e fora dos palcos.</p><div class="stories-credits"><span><strong>Coordenação:</strong> Aline Nepomuceno</span><span><strong>Captação e edição:</strong> Daiane Dias (EducART)</span></div><div class="stories-actions"><details class="stories-chapters"><summary>Explorar capítulos</summary><div class="stories-chapter-list"></div></details><a class="stories-external" href="https://youtu.be/m5fMsdnDP0s" target="_blank" rel="noopener noreferrer">Assistir no YouTube <span aria-hidden="true">↗</span></a></div>';
     const video=section.querySelector('.stories-video');
     function play(seconds){
       const frame=document.createElement('iframe');
@@ -263,6 +271,7 @@ if(school&&welcome){
   }
   function populate(){
     const grid=team.cloneNode(true);
+    grid.querySelectorAll('.conhecaNumber').forEach(label=>label.remove());
     grid.querySelectorAll('details').forEach(d=>d.open=false);
     const existing=Array.from(grid.querySelectorAll('.conhecaPerson')).find(card=>card.querySelector('h3')?.textContent.trim()==='Felipe Bispo');
     if(existing){
@@ -270,7 +279,7 @@ if(school&&welcome){
     }else{
       // Retrato, nome, apresentação e perfil reutilizados do portfólio artístico da mesma base.
       const card=document.createElement('article');card.className='conhecaPerson';
-      card.innerHTML='<img class="conhecaFace" src="/artistas/assets/perfis-enquadrados/felipe-bispo.svg" alt="Retrato de Felipe Bispo" loading="lazy" width="106" height="106"><div class="conhecaPersonContent"><span class="conhecaNumber">NOSSA EQUIPE · '+String(grid.querySelectorAll('.conhecaPerson').length+1).padStart(2,'0')+'</span><h3>Felipe Bispo</h3><p class="conhecaRole">Ator, cantor e professor</p><p class="conhecaDesc">Ator, diretor e criador em Salvador (BA), com atuação voltada para investigação expressiva, lucidez cênica e formação de atores.</p><details class="conhecaBio"><summary>Ver perfil artístico</summary><a class="conhecaFonte" href="/artistas/perfil/felipe-bispo/">Conhecer o perfil ↗</a></details></div>';
+      card.innerHTML='<img class="conhecaFace" src="/artistas/assets/perfis-enquadrados/felipe-bispo.svg" alt="Retrato de Felipe Bispo" loading="lazy" width="106" height="106"><div class="conhecaPersonContent"><h3>Felipe Bispo</h3><p class="conhecaRole">Ator, cantor e professor</p><p class="conhecaDesc">Ator, diretor e criador em Salvador (BA), com atuação voltada para investigação expressiva, lucidez cênica e formação de atores.</p><details class="conhecaBio"><summary>Ver perfil artístico</summary><a class="conhecaFonte" href="/artistas/perfil/felipe-bispo/">Conhecer o perfil ↗</a></details></div>';
       grid.append(card);
     }
     const leader=Array.from(grid.querySelectorAll('.conhecaPerson')).find(card=>card.querySelector('h3')?.textContent.trim()==='Aline Nepomuceno');
