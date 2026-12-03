@@ -12,6 +12,7 @@ const symbols={Pago:'✓',Pendente:'!',Parcial:'◐',Bolsa:'B',Isento:'B','Em at
 statusLabel.late='Em atraso';statusLabel.waived='Bolsa';
 let token='',student=[],teachers=[],monthly=[],hours=[], authTimer, loadSeq=0, busy=false, payment=null, paymentSeq=0, savingPayment=false, yearLoaded=false;
 let artistProfiles=[],artistLinks=[],artistsLoaded=false,artistSeq=0,artistStudent=null,artistChoice=null,artistSaving=false;
+let lessons=[],lessonsLoaded=false,lessonSeq=0,lessonEdit=null,lessonSaving=false;
 const nowParts=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'numeric',timeZone:'America/Bahia'}).formatToParts(new Date());
 const yearNow=Number(nowParts.find(x=>x.type==='year').value), monthNow=Number(nowParts.find(x=>x.type==='month').value);
 $('year').innerHTML=[...new Set([2026,2027,yearNow])].sort().map(y=>'<option>'+y+'</option>').join('');
@@ -32,16 +33,22 @@ function tab(id){
  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===id)));
 }
 function reset(message=''){
- ++loadSeq;++paymentSeq;++artistSeq;artistProfiles=[];artistLinks=[];artistsLoaded=false;artistStudent=null;artistChoice=null;if($('artist-dialog').open)$('artist-dialog').close();$('artist-options').replaceChildren();$('artist-list-state').textContent='';payment=null;yearLoaded=false;if($('payment-dialog').open)$('payment-dialog').close();token='';clearTimeout(authTimer);student=[];teachers=[];monthly=[];hours=[];
+ ++loadSeq;++paymentSeq;++artistSeq;++lessonSeq;lessons=[];lessonsLoaded=false;lessonEdit=null;if($('lesson-dialog').open)$('lesson-dialog').close();$('lesson-state').textContent='';artistProfiles=[];artistLinks=[];artistsLoaded=false;artistStudent=null;artistChoice=null;if($('artist-dialog').open)$('artist-dialog').close();$('artist-options').replaceChildren();$('artist-list-state').textContent='';payment=null;yearLoaded=false;if($('payment-dialog').open)$('payment-dialog').close();token='';clearTimeout(authTimer);student=[];teachers=[];monthly=[];hours=[];
  for(const id of ['summary','paytable','studentlist','teacherlist','reportdate','reportbody','load-state'])$(id).replaceChildren();
  $('app').hidden=true;$('lock').hidden=true;$('login').hidden=false;$('err').textContent=message;
 }
 const comp=(i)=>$('year').value+'-'+String(i+1).padStart(2,'0');
+const lessonTotal=items=>Math.round(items.reduce((n,x)=>n+Number(x.horas),0)*100)/100;
+const classHours=(id,term)=>lessonTotal(lessons.filter(x=>x.estudantes_ids.includes(id)&&(!term||x.data_aula.startsWith(term))));
+const showLessonDate=s=>s.split('-').reverse().join('/');
+
 function render(){
  if(!token)return;
- const term=comp(Number($('month').value)), p=monthly.filter(x=>x.competencia===term), h=hours.filter(x=>x.competencia===term);
+ const term=comp(Number($('month').value)), p=monthly.filter(x=>x.competencia===term), h=hours.filter(x=>x.competencia===term), year2027=$('year').value==='2027';
+ const monthLessons=year2027?lessons.filter(x=>x.data_aula.startsWith(term)):[];
+ const newH=lessonTotal(monthLessons),newCost=newH*80;
  const amounts=p.filter(x=>x.valor_recebido!=null).map(x=>Number(x.valor_recebido)), costs=h.filter(x=>x.valor_calculado!=null).map(x=>Number(x.valor_calculado));
- const sum=a=>a.reduce((n,v)=>n+v,0), received=amounts.length?money(sum(amounts)):'Sem registros', cost=costs.length?money(sum(costs)):'Sem registros', hsum=h.length?sum(h.map(x=>Number(x.horas)||0))+' h':'Sem registros';
+ const sum=a=>a.reduce((n,v)=>n+v,0), received=amounts.length?money(sum(amounts)):'Sem registros', cost=year2027&&!lessonsLoaded?'Consultando aulas…':costs.length||monthLessons.length?money(sum(costs)+newCost):'Sem registros', hsum=year2027&&!lessonsLoaded?'Consultando aulas…':h.length||monthLessons.length?(Math.round((sum(h.map(x=>Number(x.horas)||0))+newH)*100)/100)+' h':'Sem registros';
  $('summary').innerHTML=stat('Alunos cadastrados',student.length)+stat('Lançamentos no mês',p.length)+stat('Recebido registrado',received)+stat('Custo docente registrado',cost);
  const lookup=new Map(monthly.map(x=>[x.estudante_id+'|'+x.competencia,x]));
  const list=student.filter(s=>s.turma_codigo===$('paygroup').value);
@@ -54,15 +61,17 @@ function render(){
  $('studentlist').innerHTML=student.filter(s=>s.turma_codigo===$('studentfilter').value).map(s=>{
    const link=artistLinks.find(v=>v.student===s.id),p=artistProfiles.find(v=>v.slug===link?.slug);
    const detail=link?.slug?'<small class="artist-linked">✓ Perfil vinculado</small><br><a href="/artistas/perfil/'+esc(link.slug)+'/" target="_blank" rel="noopener noreferrer">'+esc(p?.name||link.slug)+' ↗</a>':'<small>'+esc(s.turma_codigo)+' · Sem vínculo</small>';
-   return '<div class="person student-artist"><div><strong>'+esc(s.nome_exibicao)+'</strong>'+detail+'</div><button type="button" class="gold" data-artist-student="'+esc(s.id)+'"'+(yearLoaded&&artistsLoaded?'':' disabled')+'>'+ (link?.slug?'Alterar vínculo':'Vincular perfil')+'</button></div>';
+   return '<div class="person student-artist"><div><strong>'+esc(s.nome_exibicao)+'</strong>'+detail+(year2027&&lessonsLoaded?'<br><small class="lesson-hours">'+classHours(s.id,term)+' h neste mês · '+classHours(s.id,null)+' h em 2027</small>':'')+'</div><button type="button" class="gold" data-artist-student="'+esc(s.id)+'"'+(yearLoaded&&artistsLoaded?'':' disabled')+'>'+ (link?.slug?'Alterar vínculo':'Vincular perfil')+'</button></div>';
  }).join('')||'<p class="muted">Nenhum aluno nesta turma.</p>';
  const hoursBy=new Map(h.map(x=>[x.docente_codigo,x]));
  $('teacherlist').innerHTML=teachers.map(t=>{
-   const entry=hoursBy.get(t.codigo);
-   return '<div class="person"><strong>'+esc(t.nome_docente)+'</strong><small>'+esc(entry?(entry.horas??'–')+' h · '+(entry.valor_calculado!=null?money(Number(entry.valor_calculado)):'Sem valor registrado'):'Sem registro nesta competência')+'</small></div>';
+   const entry=hoursBy.get(t.codigo),items=monthLessons.filter(x=>x.docente_codigo===t.codigo),total=lessonTotal(items),oldHours=Number(entry?.horas||0),oldCost=Number(entry?.valor_calculado||0);
+   const subtitle=year2027&&!lessonsLoaded?'Consultando aulas…':entry||items.length?(Math.round((oldHours+total)*100)/100)+' h · '+money(oldCost+total*80):'Sem registro nesta competência';
+   const history=items.map(x=>'<div class="lesson-record"><div class="row"><div><strong>'+esc(showLessonDate(x.data_aula))+' · '+esc(x.turma_codigo)+'</strong><small>'+esc(x.horas)+' h · '+money(Number(x.horas)*80)+' · '+x.estudantes_ids.length+' alunos</small></div><div class="actions"><button type="button" class="ghost" data-lesson-edit="'+esc(x.id)+'">Editar</button><button type="button" class="danger" data-lesson-cancel="'+esc(x.id)+'">Cancelar</button></div></div></div>').join('');
+   return '<div class="person"><div class="teacher-head"><div><strong>'+esc(t.nome_docente)+'</strong><small>'+esc(subtitle)+'</small></div>'+(year2027?'<button type="button" class="green" data-lesson-teacher="'+esc(t.codigo)+'"'+(yearLoaded&&lessonsLoaded?'':' disabled')+'>+ Registrar aula</button>':'')+'</div>'+history+'</div>';
  }).join('')||'<p class="muted">Nenhum docente cadastrado.</p>';
  $('reportdate').textContent=months[Number($('month').value)]+'/'+$('year').value+' · Consulta da base real';
- $('reportbody').innerHTML='<div class="grid">'+stat('Alunos cadastrados',student.length)+stat('Recebido registrado',received)+stat('Horas docentes',hsum)+stat('Custo docente registrado',cost)+'</div><p class="sub">Ausência de registro não comprova pendência, quitação ou ausência de atividade.</p>';
+ $('reportbody').innerHTML='<div class="grid">'+stat('Alunos cadastrados',student.length)+stat('Recebido registrado',received)+stat('Horas docentes',hsum)+stat('Custo docente registrado',cost)+'</div><p class="sub">Ausência de registro não comprova pendência, quitação ou ausência de atividade.</p>'+(year2027&&lessonsLoaded?'<h3>Horas por professor</h3>'+teachers.map(t=>{const x=monthLessons.filter(l=>l.docente_codigo===t.codigo),n=lessonTotal(x),old=hoursBy.get(t.codigo);return '<div class="row person"><strong>'+esc(t.nome_docente)+'</strong><span>'+esc(Math.round((n+Number(old?.horas||0))*100)/100)+' h · '+money(n*80+Number(old?.valor_calculado||0))+'</span></div>'}).join('')+'<h3>Carga horária dos alunos</h3>'+groups.map(g=>'<h3 class="sub">'+g+'</h3>'+student.filter(s=>s.turma_codigo===g).map(s=>'<div class="row person"><span>'+esc(s.nome_exibicao)+'</span><span>'+classHours(s.id,term)+' h no mês · '+classHours(s.id,null)+' h em 2027</span></div>').join('')).join(''):'');
 }
 async function loadYear(){
  const seq=++loadSeq, y=$('year').value;
@@ -71,7 +80,7 @@ async function loadYear(){
    const data=await req('/api/secretaria?year='+encodeURIComponent(y));
    if(seq!==loadSeq||!token)return;
    student=rows(data.student);teachers=rows(data.teachers);monthly=rows(data.monthly);hours=rows(data.hours);
-   yearLoaded=true;$('load-state').textContent='';render();if(!artistsLoaded)await loadArtists();
+   yearLoaded=true;$('load-state').textContent='';render();await Promise.all([!artistsLoaded?loadArtists():Promise.resolve(true),y==='2027'?loadLessons():Promise.resolve(true)]);
  }catch(e){if(seq!==loadSeq)return;if(e.status===401||e.status===403){reset(fail(e));return;}$('load-state').textContent='Não consegui carregar os lançamentos desta competência.';}
 }
 $('access').addEventListener('submit',async e=>{
@@ -205,6 +214,65 @@ async function saveArtist(slug){
 }
 $('artist-save').addEventListener('click',()=>saveArtist(artistChoice));
 $('artist-unlink').addEventListener('click',()=>saveArtist(null));
+
+
+const lessonDialog=$('lesson-dialog'),lessonFields=$('lesson-fields'),lessonMessage=$('lesson-msg');
+async function loadLessons(){
+ const seq=++lessonSeq;lessonsLoaded=false;$('lesson-state').textContent='Consultando aulas…';render();
+ try{
+   const data=await req('/api/secretaria',{method:'POST',body:JSON.stringify({action:'lesson_list'})});
+   if(seq!==lessonSeq||!token)return false;
+   if(!Array.isArray(data.lessons)||!data.lessons.every(x=>typeof x.id==='string'&&typeof x.docente_codigo==='string'&&groups.includes(x.turma_codigo)&&/^2027-\d{2}-\d{2}$/.test(x.data_aula)&&Number(x.horas)>0&&Number(x.horas)<=24&&Array.isArray(x.estudantes_ids)&&Number.isSafeInteger(x.versao)))throw Error('Invalid response');
+   lessons=data.lessons;lessonsLoaded=true;$('lesson-state').textContent='';render();return true;
+ }catch(e){if(seq!==lessonSeq||!token)return false;if(e.status===401||e.status===403){reset(fail(e));return false}$('lesson-state').textContent='Não consegui consultar aulas. Reabra a Secretaria para tentar novamente.';render();return false}
+}
+function drawLesson(){
+ const n=Number($('lesson-hours').value),g=$('lesson-group').value;
+ $('lesson-value').textContent=money(Number.isFinite(n)&&n>0?n*80:0);
+ const prev=lessonEdit?.previous;
+ const count=prev&&prev.turma_codigo===g?prev.estudantes_ids.length:student.filter(s=>s.turma_codigo===g).length;
+ $('lesson-preview').textContent=g?count+' estudantes receberão '+(n>0?n:0)+' h cada. Todos presentes por padrão.':'Selecione a turma para conferir o total de estudantes.';
+}
+function openLesson(code,id){
+ if(!token||!yearLoaded||!lessonsLoaded||$('year').value!=='2027'||lessonSaving||lessonDialog.open)return;
+ const old=id?lessons.find(x=>x.id===id):null,t=teachers.find(x=>x.codigo===(old?.docente_codigo||code));if(!t||(id&&!old))return;
+ lessonEdit={id:old?.id||crypto.randomUUID(),version:old?.versao??0,teacher:t.codigo,previous:old};
+ $('lesson-heading').textContent=old?'Editar aula':'Registrar aula';$('lesson-person').textContent=t.nome_docente;
+ $('lesson-date').value=old?.data_aula||comp(Number($('month').value))+'-01';
+ $('lesson-group').value=old?.turma_codigo||'';$('lesson-hours').value=old?.horas??2;lessonMessage.textContent='';lessonFields.disabled=false;drawLesson();lessonDialog.showModal();
+}
+$('lesson-group').addEventListener('change',drawLesson);$('lesson-hours').addEventListener('input',drawLesson);
+$('lesson-close').addEventListener('click',()=>{if(!lessonSaving)lessonDialog.close()});
+lessonDialog.addEventListener('cancel',e=>{if(lessonSaving)e.preventDefault()});
+lessonDialog.addEventListener('close',()=>{lessonEdit=null;lessonFields.disabled=false;lessonMessage.textContent=''});
+$('teacherlist').addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b||lessonSaving)return;
+ if(b.dataset.lessonTeacher){openLesson(b.dataset.lessonTeacher);return}
+ if(b.dataset.lessonEdit){openLesson(null,b.dataset.lessonEdit);return}
+ if(b.dataset.lessonCancel){
+   const x=lessons.find(l=>l.id===b.dataset.lessonCancel);if(!x||!token||!lessonsLoaded)return;
+   if(!confirm('Cancelar esta aula? As horas e o valor serão descontados do professor e dos alunos, preservando a auditoria.'))return;
+   lessonSaving=true;b.disabled=true;$('lesson-state').textContent='Cancelando…';
+   try{const r=await req('/api/secretaria',{method:'POST',body:JSON.stringify({action:'lesson_cancel',id:x.id,version:x.versao})});if(r.ok!==true)throw Error('Invalid response');if(token){const ok=await loadLessons();$('lesson-state').textContent=ok?'Aula cancelada.':'Cancelamento registrado; reabra para conferir.'}}
+   catch(err){if(err.status===401||err.status===403){reset(fail(err));return}$('lesson-state').textContent='Não consegui confirmar o cancelamento. Reabra para conferir.'}
+   finally{lessonSaving=false;b.disabled=false}
+ }
+});
+$('lesson-form').addEventListener('submit',async e=>{
+ e.preventDefault();if(!token||!lessonEdit||lessonSaving)return;
+ const l=lessonEdit,group=$('lesson-group').value,date=$('lesson-date').value,h=Number($('lesson-hours').value);
+ if(!groups.includes(group)||!/^2027-\d{2}-\d{2}$/.test(date)||!Number.isFinite(h)||h<=0||h>24){lessonMessage.textContent='Confira a data, a turma e as horas.';return}
+ if(l.previous&&l.previous.turma_codigo!==group&&!confirm('Alterar a turma recalcula os alunos beneficiados conforme a lista atual. Confirma?'))return;
+ lessonSaving=true;lessonFields.disabled=true;$('lesson-close').disabled=true;lessonMessage.textContent='Salvando aula…';
+ try{
+   const r=await req('/api/secretaria',{method:'POST',body:JSON.stringify({action:'lesson_save',id:l.id,version:l.version,teacher:l.teacher,group,date,hours:h})});if(r.ok!==true)throw Error('Invalid response');
+   lessonDialog.close();
+   if(token){$('month').value=String(Number(date.slice(5,7))-1);const ok=await loadLessons();$('lesson-state').textContent=ok?'Aula salva. Horas e valores atualizados.':'Aula salva; reabra a Secretaria para conferir.'}
+ }catch(err){
+   if(err.status===401||err.status===403){reset(fail(err));return}
+   if(lessonDialog.open)lessonMessage.textContent=err.status===409?'Registro alterado. Feche e consulte novamente.':err.status===422?'Confira data, turma e duração.':'Não consegui confirmar a gravação. Consulte antes de tentar novamente.';
+ }finally{lessonSaving=false;$('lesson-close').disabled=false;if(lessonDialog.open&&lessonEdit)lessonFields.disabled=false}
+});
 
 $('print').addEventListener('click',()=>window.print());
 window.addEventListener('pageshow',e=>{if(e.persisted)reset()});
