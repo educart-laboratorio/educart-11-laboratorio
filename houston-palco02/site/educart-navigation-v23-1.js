@@ -207,14 +207,55 @@ if(school&&welcome){
     @media(max-width:680px){#educartWelcomeScreen #educart-formadores-button{bottom:calc(72px + env(safe-area-inset-bottom,0px));width:82px;height:82px}}
     @media(prefers-reduced-motion:reduce){#educartWelcomeScreen #educart-formadores-button .formadores-orbit{animation:none}}
   `;
+  style.textContent+=`
+    #educart-formadores-modal .formadores-story{max-width:720px;margin:0 auto 22px;padding:clamp(10px,2.3vw,18px);border:1px solid #c5a36c75;border-radius:16px;background:linear-gradient(150deg,#21304a,#121b2d 68%);box-shadow:0 10px 24px #05091480}
+    #educart-formadores-modal .formadores-story h3,#educart-formadores-modal .formadores-team-title{margin:0 0 5px;color:#ffe2a4;font:700 clamp(19px,4vw,26px)/1.2 Georgia,serif}
+    #educart-formadores-modal .formadores-story-meta{margin:3px 0 12px;color:#e1e9f7;font-size:13px}
+    #educart-formadores-modal .formadores-story-media{position:relative;aspect-ratio:16/9;overflow:hidden;border:1px solid #f9d28b65;border-radius:12px;background:radial-gradient(ellipse at center,#4e3a29,#0c1423 75%)}
+    #educart-formadores-modal .formadores-story-play,#educart-formadores-modal .formadores-story iframe{display:block;position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;border:0;background:transparent}
+    #educart-formadores-modal .formadores-story-play{padding:0;cursor:pointer;touch-action:manipulation}
+    #educart-formadores-modal .formadores-story-play img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;opacity:.77}
+    #educart-formadores-modal .formadores-story-play span{display:grid;place-items:center;position:absolute;inset:0;margin:auto;width:58px;height:58px;box-sizing:border-box;border:1px solid #ffe2a4;border-radius:50%;color:#fff4da;background:linear-gradient(145deg,#72552c,#211f23);box-shadow:0 6px 18px #000a,inset 0 1px 0 #fff5;font-size:24px;padding-left:3px}
+    #educart-formadores-modal .formadores-story-play:focus-visible{outline-offset:-4px}
+    #educart-formadores-modal .formadores-story a{display:inline-block;margin-top:8px;color:#ffe2a4;text-underline-offset:.2em}
+    #educart-formadores-modal .formadores-story a:focus-visible{outline:2px solid #ffe2a4;outline-offset:3px}
+    #educart-formadores-modal .formadores-story-credits{margin:8px 0 0;color:#d4deed;font-size:12px}
+    #educart-formadores-modal .formadores-team-title{margin:0 0 12px}
+    @media(hover:hover){#educart-formadores-modal .formadores-story-play:hover span{background:linear-gradient(150deg,#916c34,#3b2b28)}}
+  `;
   trigger.hidden=true;
   home.append(trigger);
   const dialog=document.createElement('dialog');dialog.id='educart-formadores-modal';
   dialog.setAttribute('aria-labelledby','educart-formadores-title');
-  dialog.innerHTML='<header class="formadores-header"><h2 id="educart-formadores-title">Conheça os artistas formadores</h2><button type="button" class="formadores-close" aria-label="Fechar" autofocus>×</button></header><div class="formadores-content"></div>';
+  dialog.innerHTML='<header class="formadores-header"><h2 id="educart-formadores-title">Quem somos?</h2><button type="button" class="formadores-close" aria-label="Fechar" autofocus>×</button></header><div class="formadores-content"></div>';
   document.body.append(dialog);
   const content=dialog.querySelector('.formadores-content');
   const close=dialog.querySelector('.formadores-close');
+  const storyId='m5fMsdnDP0s';
+  function createStory(){
+    const story=document.createElement('section');story.className='formadores-story';
+    story.setAttribute('aria-labelledby','educart-story-title');
+    story.innerHTML=`<h3 id="educart-story-title">Nossas histórias</h3>
+      <p class="formadores-story-meta">Documentário da Oficina de Atores de Salvador · 10 min</p>
+      <div class="formadores-story-media"><button class="formadores-story-play" type="button" aria-label="Reproduzir Nossas histórias">
+        <img alt="" loading="lazy" decoding="async" width="1280" height="720" src="https://i.ytimg.com/vi/${storyId}/maxresdefault.jpg"><span aria-hidden="true">▶</span>
+      </button></div>
+      <a href="https://www.youtube.com/watch?v=${storyId}" target="_blank" rel="noopener noreferrer">Assistir no YouTube <span aria-hidden="true">↗</span></a>
+      <p class="formadores-story-credits">Coordenação: Aline Nepomuceno · Filmagem e edição: Daiane Dias</p>`;
+    const cover=story.querySelector('img');
+    cover.addEventListener('error',()=>{cover.src='https://i.ytimg.com/vi/'+storyId+'/hqdefault.jpg';},{once:true});
+    story.querySelector('button').addEventListener('click',()=>{
+      const player=document.createElement('iframe');
+      player.title='Nossas histórias: documentário da Oficina de Atores de Salvador';
+      player.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+      player.allowFullscreen=true;
+      player.referrerPolicy='strict-origin-when-cross-origin';
+      player.src='https://www.youtube-nocookie.com/embed/'+storyId+'?autoplay=1&playsinline=1&rel=0';
+      story.querySelector('.formadores-story-media').replaceChildren(player);
+      player.focus();
+    },{once:true});
+    return story;
+  }
   function populate(){
     const grid=team.cloneNode(true);
     grid.querySelectorAll('details').forEach(d=>d.open=false);
@@ -229,11 +270,13 @@ if(school&&welcome){
     }
     const leader=Array.from(grid.querySelectorAll('.conhecaPerson')).find(card=>card.querySelector('h3')?.textContent.trim()==='Aline Nepomuceno');
     if(leader){const name=leader.querySelector('h3');name.textContent='Aline Nepomuceno (Alininha)';grid.prepend(leader);}
-    content.replaceChildren(grid);
+    const teamTitle=document.createElement('h3');teamTitle.className='formadores-team-title';
+    teamTitle.textContent='Conheça os artistas formadores';
+    content.replaceChildren(createStory(),teamTitle,grid);
   }
-  trigger.addEventListener('click',()=>{if(dialog.open)return;populate();dialog.showModal();});
+  trigger.addEventListener('click',()=>{if(dialog.open)return;populate();dialog.showModal();dialog.scrollTop=0;});
   close.addEventListener('click',()=>dialog.close());
-  dialog.addEventListener('close',()=>{if(!home.hidden)trigger.focus();});
+  dialog.addEventListener('close',()=>{if(dialog.open)return;content.replaceChildren();if(!home.hidden)trigger.focus();});
   dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();return;}
     const link=e.target.closest('a[data-conheca-catalogo]');
     if(link){e.preventDefault();dialog.close();document.querySelector('[data-educart-area="escola"]')?.click();team.querySelector('a[data-conheca-catalogo]')?.click();}
