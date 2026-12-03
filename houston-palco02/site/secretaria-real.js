@@ -39,7 +39,7 @@ function tab(id){
  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===id)));
 }
 function reset(message=''){
- ++loadSeq;++paymentSeq;++artistSeq;++lessonSeq;lessons=[];lessonsLoaded=false;lessonEdit=null;if($('lesson-dialog').open)$('lesson-dialog').close();$('lesson-state').textContent='';artistProfiles=[];artistLinks=[];artistsLoaded=false;artistStudent=null;artistChoice=null;if($('artist-dialog').open)$('artist-dialog').close();$('artist-options').replaceChildren();$('artist-list-state').textContent='';payment=null;yearLoaded=false;if($('payment-dialog').open)$('payment-dialog').close();token='';clearTimeout(authTimer);student=[];teachers=[];monthly=[];hours=[];
+ ++loadSeq;++paymentSeq;++artistSeq;++lessonSeq;if($('receipt-dialog').open)$('receipt-dialog').close();clearReceipt();lessons=[];lessonsLoaded=false;lessonEdit=null;if($('lesson-dialog').open)$('lesson-dialog').close();$('lesson-state').textContent='';artistProfiles=[];artistLinks=[];artistsLoaded=false;artistStudent=null;artistChoice=null;if($('artist-dialog').open)$('artist-dialog').close();$('artist-options').replaceChildren();$('artist-list-state').textContent='';payment=null;yearLoaded=false;if($('payment-dialog').open)$('payment-dialog').close();token='';clearTimeout(authTimer);student=[];teachers=[];monthly=[];hours=[];
  for(const id of ['summary','paytable','studentlist','teacherlist','reportdate','reportbody','load-state'])$(id).replaceChildren();
  $('app').hidden=true;$('lock').hidden=true;$('login').hidden=false;$('err').textContent=message;
 }
@@ -105,6 +105,34 @@ for(const id of ['month','paygroup','studentfilter'])$(id).addEventListener('cha
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
 
 const dialog=$('payment-dialog'),fields=$('payment-fields'),message=$('payment-message'),statusInput=$('payment-status'),dueInput=$('payment-due'),receivedInput=$('payment-received'),dateInput=$('payment-date');
+
+const receiptDialog=$('receipt-dialog');
+const receiptFields=['receipt-value','receipt-student','receipt-group','receipt-term','receipt-status','receipt-date','receipt-time','receipt-protocol','receipt-message'];
+let receiptText='';
+function clearReceipt(){receiptText='';for(const id of receiptFields)$(id).textContent='';}
+function showReceipt(r){
+ const ts=new Date(r.registered_at);
+ if(!Number.isFinite(ts.getTime()))throw Error('Invalid receipt timestamp');
+ const term=new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(r.competencia+'-01T12:00:00Z'));
+ const recorded=new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'medium',timeZone:'America/Bahia'}).format(ts);
+ const date=r.date?r.date.split('-').reverse().join('/'):'Não informada';
+ const status=r.status==='partial'?'Pagamento parcial':'Pago';
+ const value=money(Number(r.received)),protocol=r.student+' / '+r.competencia+' / v'+r.version;
+ const fields={'receipt-value':value,'receipt-student':r.name,'receipt-group':r.group,'receipt-term':term,'receipt-status':status,'receipt-date':date,'receipt-time':recorded,'receipt-protocol':protocol};
+ for(const [id,val] of Object.entries(fields))$(id).textContent=val;
+ $('receipt-heading').textContent=r.status==='partial'?'Pagamento parcial registrado!':'Pagamento registrado!';
+ $('receipt-message').textContent='';
+ receiptText=['EducART · Secretaria','Comprovante de lançamento salvo no sistema','Estudante: '+r.name,'Turma: '+r.group,'Referência: '+term,'Situação: '+status,'Total recebido na competência: '+value,'Data do pagamento: '+date,'Registrado em: '+recorded+' (Salvador/BA)','Protocolo interno: '+protocol,'Não substitui comprovante bancário.'].join('\n');
+ receiptDialog.showModal();
+}
+$('receipt-close').addEventListener('click',()=>receiptDialog.close());
+receiptDialog.addEventListener('close',clearReceipt);
+$('receipt-copy').addEventListener('click',async()=>{
+ if(!receiptText)return;
+ try{await navigator.clipboard.writeText(receiptText);if(receiptDialog.open)$('receipt-message').textContent='Comprovante copiado.'}
+ catch{if(receiptDialog.open)$('receipt-message').textContent='Não foi possível copiar. Você pode fazer uma captura de tela.'}
+});
+
 const amount=el=>el.value.trim()===''?null:Number(el.value);
 function paymentHint(){
  const status=statusInput.value,hasReceipt=status==='paid'||status==='partial';
@@ -143,7 +171,12 @@ $('payment-form').addEventListener('submit',async e=>{
  try{
    const result=await req('/api/secretaria',{method:'POST',body:JSON.stringify({action:'payment_save',student:p.id,competencia:p.term,version:p.version,status,due,received,date})});
    if(result.ok!==true)throw Error('Invalid response');
+   if(isReceipt){
+     const r=result.receipt;
+     if(!r||r.student!==p.id||r.competencia!==p.term||r.status!==status||Number(r.received)!==received||!Number.isFinite(Date.parse(r.registered_at)))throw Error('Invalid receipt');
+   }
    dialog.close();
+   if(token&&isReceipt)showReceipt(result.receipt);
    if(token){await loadYear();if(yearLoaded)$('load-state').textContent='Lançamento salvo na base.';else $('load-state').textContent='Lançamento salvo. Atualize a consulta para conferir.'}
  }catch(error){
    if(error.status===401||error.status===403){reset(fail(error));return}
