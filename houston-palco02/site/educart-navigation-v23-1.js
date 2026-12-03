@@ -283,7 +283,7 @@ if(school&&welcome){
       grid.append(card);
     }
     const leader=Array.from(grid.querySelectorAll('.conhecaPerson')).find(card=>card.querySelector('h3')?.textContent.trim()==='Aline Nepomuceno');
-    if(leader){const name=leader.querySelector('h3');name.textContent='Aline Nepomuceno (Alininha)';grid.prepend(leader);}
+    if(leader)grid.prepend(leader);
     const teamTitle=document.createElement('h3');teamTitle.className='stories-team-title';teamTitle.textContent='Conheça os artistas formadores';
     content.replaceChildren(createStories(),teamTitle,grid);
     dialog.scrollTop=0;
