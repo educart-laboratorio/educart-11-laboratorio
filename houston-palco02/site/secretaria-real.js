@@ -13,6 +13,7 @@ statusLabel.late='Em atraso';statusLabel.waived='Bolsa';
 let token='',student=[],teachers=[],monthly=[],hours=[], authTimer, loadSeq=0, busy=false, payment=null, paymentSeq=0, savingPayment=false, yearLoaded=false;
 let artistProfiles=[],artistLinks=[],artistsLoaded=false,artistSeq=0,artistStudent=null,artistChoice=null,artistSaving=false;
 let lessons=[],lessonsLoaded=false,lessonSeq=0,lessonEdit=null,lessonSaving=false;
+let teacherPayments=[],teacherPaymentsLoaded=false,teacherPaymentSeq=0,teacherPayment=null,teacherPaymentSaving=false,teacherReceiptText='';
 const nowParts=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'numeric',timeZone:'America/Bahia'}).formatToParts(new Date());
 const yearNow=Number(nowParts.find(x=>x.type==='year').value), monthNow=Number(nowParts.find(x=>x.type==='month').value);
 $('year').innerHTML=[2026,2027].map(y=>'<option>'+y+'</option>').join('');
@@ -39,7 +40,7 @@ function tab(id){
  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===id)));
 }
 function reset(message=''){
- ++loadSeq;++paymentSeq;++artistSeq;++lessonSeq;if($('receipt-dialog').open)$('receipt-dialog').close();clearReceipt();lessons=[];lessonsLoaded=false;lessonEdit=null;if($('lesson-dialog').open)$('lesson-dialog').close();$('lesson-state').textContent='';artistProfiles=[];artistLinks=[];artistsLoaded=false;artistStudent=null;artistChoice=null;if($('artist-dialog').open)$('artist-dialog').close();$('artist-options').replaceChildren();$('artist-list-state').textContent='';payment=null;yearLoaded=false;if($('payment-dialog').open)$('payment-dialog').close();token='';clearTimeout(authTimer);student=[];teachers=[];monthly=[];hours=[];
+ ++loadSeq;++paymentSeq;++artistSeq;++lessonSeq;++teacherPaymentSeq;teacherPayments=[];teacherPaymentsLoaded=false;teacherPayment=null;teacherReceiptText='';if($('teacher-payment-dialog').open)$('teacher-payment-dialog').close();$('teacher-payment-state').textContent='';if($('receipt-dialog').open)$('receipt-dialog').close();clearReceipt();lessons=[];lessonsLoaded=false;lessonEdit=null;if($('lesson-dialog').open)$('lesson-dialog').close();$('lesson-state').textContent='';artistProfiles=[];artistLinks=[];artistsLoaded=false;artistStudent=null;artistChoice=null;if($('artist-dialog').open)$('artist-dialog').close();$('artist-options').replaceChildren();$('artist-list-state').textContent='';payment=null;yearLoaded=false;if($('payment-dialog').open)$('payment-dialog').close();token='';clearTimeout(authTimer);student=[];teachers=[];monthly=[];hours=[];
  for(const id of ['summary','paytable','studentlist','teacherlist','reportdate','reportbody','load-state'])$(id).replaceChildren();
  $('app').hidden=true;$('lock').hidden=true;$('login').hidden=false;$('err').textContent=message;
 }
@@ -50,11 +51,11 @@ const showLessonDate=s=>s.split('-').reverse().join('/');
 
 function render(){
  if(!token)return;
- const term=comp(Number($('month').value)), p=monthly.filter(x=>x.competencia===term), h=hours.filter(x=>x.competencia===term), year2027=$('year').value==='2027';
- const monthLessons=year2027?lessons.filter(x=>x.data_aula.startsWith(term)):[];
+ const term=comp(Number($('month').value)), p=monthly.filter(x=>x.competencia===term), h=hours.filter(x=>x.competencia===term), selectedYear=$('year').value;
+ const monthLessons=lessons.filter(x=>x.data_aula.startsWith(term));
  const newH=lessonTotal(monthLessons),newCost=newH*80;
  const amounts=p.filter(x=>x.valor_recebido!=null).map(x=>Number(x.valor_recebido)), costs=h.filter(x=>x.valor_calculado!=null).map(x=>Number(x.valor_calculado));
- const sum=a=>a.reduce((n,v)=>n+v,0), received=amounts.length?money(sum(amounts)):'Sem registros', cost=year2027&&!lessonsLoaded?'Consultando aulas…':costs.length||monthLessons.length?money(sum(costs)+newCost):'Sem registros', hsum=year2027&&!lessonsLoaded?'Consultando aulas…':h.length||monthLessons.length?(Math.round((sum(h.map(x=>Number(x.horas)||0))+newH)*100)/100)+' h':'Sem registros';
+ const sum=a=>a.reduce((n,v)=>n+v,0), received=amounts.length?money(sum(amounts)):'Sem registros', cost=!lessonsLoaded?'Consultando aulas…':costs.length||monthLessons.length?money(sum(costs)+newCost):'Sem registros', hsum=!lessonsLoaded?'Consultando aulas…':h.length||monthLessons.length?(Math.round((sum(h.map(x=>Number(x.horas)||0))+newH)*100)/100)+' h':'Sem registros';
  $('summary').innerHTML=stat('Alunos cadastrados',student.length)+stat('Lançamentos no mês',p.length)+stat('Recebido registrado',received)+stat('Custo docente registrado',cost);
  const lookup=new Map(monthly.map(x=>[x.estudante_id+'|'+x.competencia,x]));
  const list=student.filter(s=>s.turma_codigo===$('paygroup').value);
@@ -67,17 +68,20 @@ function render(){
  $('studentlist').innerHTML=student.filter(s=>s.turma_codigo===$('studentfilter').value).map(s=>{
    const link=artistLinks.find(v=>v.student===s.id),p=artistProfiles.find(v=>v.slug===link?.slug);
    const detail=link?.slug?'<small class="artist-linked">✓ Perfil vinculado</small><br><a href="/artistas/perfil/'+esc(link.slug)+'/" target="_blank" rel="noopener noreferrer">'+esc(p?.name||link.slug)+' ↗</a>':'<small>'+esc(s.turma_codigo)+' · Sem vínculo</small>';
-   return '<div class="person student-artist"><div><strong>'+esc(s.nome_exibicao)+'</strong>'+detail+(year2027&&lessonsLoaded?'<br><small class="lesson-hours">'+classHours(s.id,term)+' h neste mês · '+classHours(s.id,null)+' h em 2027</small>':'')+'</div><button type="button" class="gold" data-artist-student="'+esc(s.id)+'"'+(yearLoaded&&artistsLoaded?'':' disabled')+'>'+ (link?.slug?'Alterar vínculo':'Vincular perfil')+'</button></div>';
+   return '<div class="person student-artist"><div><strong>'+esc(s.nome_exibicao)+'</strong>'+detail+(lessonsLoaded?'<br><small class="lesson-hours">'+classHours(s.id,term)+' h neste mês · '+classHours(s.id,selectedYear)+' h em '+selectedYear+'</small>':'')+'</div><button type="button" class="gold" data-artist-student="'+esc(s.id)+'"'+(yearLoaded&&artistsLoaded?'':' disabled')+'>'+ (link?.slug?'Alterar vínculo':'Vincular perfil')+'</button></div>';
  }).join('')||'<p class="muted">Nenhum aluno nesta turma.</p>';
  const hoursBy=new Map(h.map(x=>[x.docente_codigo,x]));
  $('teacherlist').innerHTML=teachers.map(t=>{
    const entry=hoursBy.get(t.codigo),items=monthLessons.filter(x=>x.docente_codigo===t.codigo),total=lessonTotal(items),oldHours=Number(entry?.horas||0),oldCost=Number(entry?.valor_calculado||0);
-   const subtitle=year2027&&!lessonsLoaded?'Consultando aulas…':entry||items.length?(Math.round((oldHours+total)*100)/100)+' h · '+money(oldCost+total*80):'Sem registro nesta competência';
+   const subtitle=!lessonsLoaded?'Consultando aulas…':entry||items.length?(Math.round((oldHours+total)*100)/100)+' h · '+money(oldCost+total*80):'Sem registro nesta competência';
+   const paidItems=teacherPayments.filter(x=>x.docente_codigo===t.codigo&&x.competencia===term),paid=paidItems.reduce((n,x)=>n+Number(x.valor),0),owed=Math.round((oldCost+total*80-paid)*100)/100;
+   const paymentSummary=teacherPaymentsLoaded&&lessonsLoaded?'<small class="lesson-hours">Pago: '+money(paid)+' · '+(owed<0?'Crédito a conciliar: '+money(-owed):'Saldo: '+money(owed))+'</small>':'<small>Consultando pagamentos…</small>';
+   const paymentHistory=paidItems.map(x=>'<div class="lesson-record"><small>Pagamento · '+esc(showLessonDate(x.data_pagamento))+' · '+money(Number(x.valor))+'</small></div>').join('');
    const history=items.map(x=>'<div class="lesson-record"><div class="row"><div><strong>'+esc(showLessonDate(x.data_aula))+' · '+esc(x.turma_codigo)+'</strong><small>'+esc(x.horas)+' h · '+money(Number(x.horas)*80)+' · '+x.estudantes_ids.length+' alunos</small></div><div class="actions"><button type="button" class="ghost" data-lesson-edit="'+esc(x.id)+'">Editar</button><button type="button" class="danger" data-lesson-cancel="'+esc(x.id)+'">Cancelar</button></div></div></div>').join('');
-   return '<div class="person"><div class="teacher-head"><div><strong>'+esc(t.nome_docente)+'</strong><small>'+esc(subtitle)+'</small></div>'+(year2027?'<button type="button" class="green" data-lesson-teacher="'+esc(t.codigo)+'"'+(yearLoaded&&lessonsLoaded?'':' disabled')+'>+ Registrar aula</button>':'')+'</div>'+history+'</div>';
+   return '<div class="person"><div class="teacher-head"><div><strong>'+esc(t.nome_docente)+'</strong><small>'+esc(subtitle)+'</small></div>'+'<button type="button" class="green" data-lesson-teacher="'+esc(t.codigo)+'"'+(yearLoaded&&lessonsLoaded?'':' disabled')+'>+ Registrar aula</button></div>'+paymentSummary+'<div class="actions" style="margin-top:8px"><button type="button" class="gold" data-teacher-payment="'+esc(t.codigo)+'"'+(yearLoaded&&lessonsLoaded&&teacherPaymentsLoaded?'':' disabled')+'>Registrar pagamento</button></div>'+history+paymentHistory+'</div>';
  }).join('')||'<p class="muted">Nenhum docente cadastrado.</p>';
  $('reportdate').textContent=months[Number($('month').value)]+'/'+$('year').value+' · Consulta da base real';
- $('reportbody').innerHTML='<div class="grid">'+stat('Alunos cadastrados',student.length)+stat('Recebido registrado',received)+stat('Horas docentes',hsum)+stat('Custo docente registrado',cost)+'</div><p class="sub">Ausência de registro não comprova pendência, quitação ou ausência de atividade.</p>'+(year2027&&lessonsLoaded?'<h3>Horas por professor</h3>'+teachers.map(t=>{const x=monthLessons.filter(l=>l.docente_codigo===t.codigo),n=lessonTotal(x),old=hoursBy.get(t.codigo);return '<div class="row person"><strong>'+esc(t.nome_docente)+'</strong><span>'+esc(Math.round((n+Number(old?.horas||0))*100)/100)+' h · '+money(n*80+Number(old?.valor_calculado||0))+'</span></div>'}).join('')+'<h3>Carga horária dos alunos</h3>'+groups.map(g=>'<h3 class="sub">'+g+'</h3>'+student.filter(s=>s.turma_codigo===g).map(s=>'<div class="row person"><span>'+esc(s.nome_exibicao)+'</span><span>'+classHours(s.id,term)+' h no mês · '+classHours(s.id,null)+' h em 2027</span></div>').join('')).join(''):'');
+ $('reportbody').innerHTML='<div class="grid">'+stat('Alunos cadastrados',student.length)+stat('Recebido registrado',received)+stat('Horas docentes',hsum)+stat('Custo docente registrado',cost)+'</div><p class="sub">Ausência de registro não comprova pendência, quitação ou ausência de atividade.</p>'+(lessonsLoaded?'<h3>Horas por professor</h3>'+teachers.map(t=>{const x=monthLessons.filter(l=>l.docente_codigo===t.codigo),n=lessonTotal(x),old=hoursBy.get(t.codigo);return '<div class="row person"><strong>'+esc(t.nome_docente)+'</strong><span>'+esc(Math.round((n+Number(old?.horas||0))*100)/100)+' h · '+money(n*80+Number(old?.valor_calculado||0))+'</span></div>'}).join('')+'<h3>Carga horária dos alunos</h3>'+groups.map(g=>'<h3 class="sub">'+g+'</h3>'+student.filter(s=>s.turma_codigo===g).map(s=>'<div class="row person"><span>'+esc(s.nome_exibicao)+'</span><span>'+classHours(s.id,term)+' h no mês · '+classHours(s.id,selectedYear)+' h em '+selectedYear+'</span></div>').join('')).join(''):'');
 }
 async function loadYear(){
  const seq=++loadSeq, y=$('year').value;
@@ -86,7 +90,7 @@ async function loadYear(){
    const data=await req('/api/secretaria?year='+encodeURIComponent(y));
    if(seq!==loadSeq||!token)return;
    student=rows(data.student);teachers=rows(data.teachers);monthly=rows(data.monthly);hours=rows(data.hours);
-   yearLoaded=true;$('load-state').textContent='';render();await Promise.all([!artistsLoaded?loadArtists():Promise.resolve(true),y==='2027'?loadLessons():Promise.resolve(true)]);
+   yearLoaded=true;$('load-state').textContent='';render();await Promise.all([!artistsLoaded?loadArtists():Promise.resolve(true),loadLessons(),loadTeacherPayments()]);
  }catch(e){if(seq!==loadSeq)return;if(e.status===401||e.status===403){reset(fail(e));return;}$('load-state').textContent='Não consegui carregar os lançamentos desta competência.';}
 }
 $('access').addEventListener('submit',async e=>{
@@ -261,7 +265,7 @@ async function loadLessons(){
  try{
    const data=await req('/api/secretaria',{method:'POST',body:JSON.stringify({action:'lesson_list'})});
    if(seq!==lessonSeq||!token)return false;
-   if(!Array.isArray(data.lessons)||!data.lessons.every(x=>typeof x.id==='string'&&typeof x.docente_codigo==='string'&&groups.includes(x.turma_codigo)&&/^2027-\d{2}-\d{2}$/.test(x.data_aula)&&Number(x.horas)>0&&Number(x.horas)<=24&&Array.isArray(x.estudantes_ids)&&Number.isSafeInteger(x.versao)))throw Error('Invalid response');
+   if(!Array.isArray(data.lessons)||!data.lessons.every(x=>typeof x.id==='string'&&typeof x.docente_codigo==='string'&&groups.includes(x.turma_codigo)&&/^(2026-12|2027-(0[1-9]|1[0-2]))-\d{2}$/.test(x.data_aula)&&Number(x.horas)>0&&Number(x.horas)<=24&&Array.isArray(x.estudantes_ids)&&Number.isSafeInteger(x.versao)))throw Error('Invalid response');
    lessons=data.lessons;lessonsLoaded=true;$('lesson-state').textContent='';render();return true;
  }catch(e){if(seq!==lessonSeq||!token)return false;if(e.status===401||e.status===403){reset(fail(e));return false}$('lesson-state').textContent='Não consegui consultar aulas. Reabra a Secretaria para tentar novamente.';render();return false}
 }
@@ -273,11 +277,11 @@ function drawLesson(){
  $('lesson-preview').textContent=g?count+' estudantes receberão '+(n>0?n:0)+' h cada. Todos presentes por padrão.':'Selecione a turma para conferir o total de estudantes.';
 }
 function openLesson(code,id){
- if(!token||!yearLoaded||!lessonsLoaded||$('year').value!=='2027'||lessonSaving||lessonDialog.open)return;
+ if(!token||!yearLoaded||!lessonsLoaded||lessonSaving||lessonDialog.open)return;
  const old=id?lessons.find(x=>x.id===id):null,t=teachers.find(x=>x.codigo===(old?.docente_codigo||code));if(!t||(id&&!old))return;
  lessonEdit={id:old?.id||crypto.randomUUID(),version:old?.versao??0,teacher:t.codigo,previous:old};
  $('lesson-heading').textContent=old?'Editar aula':'Registrar aula';$('lesson-person').textContent=t.nome_docente;
- $('lesson-date').value=old?.data_aula||comp(Number($('month').value))+'-01';
+ $('lesson-date').min=$('year').value==='2026'?'2026-12-01':'2027-01-01';$('lesson-date').max=$('year').value+'-12-31';$('lesson-date').value=old?.data_aula||comp(Number($('month').value))+'-01';
  $('lesson-group').value=old?.turma_codigo||'';$('lesson-hours').value=old?.horas??2;lessonMessage.textContent='';lessonFields.disabled=false;drawLesson();lessonDialog.showModal();
 }
 $('lesson-group').addEventListener('change',drawLesson);$('lesson-hours').addEventListener('input',drawLesson);
@@ -300,7 +304,7 @@ $('teacherlist').addEventListener('click',async e=>{
 $('lesson-form').addEventListener('submit',async e=>{
  e.preventDefault();if(!token||!lessonEdit||lessonSaving)return;
  const l=lessonEdit,group=$('lesson-group').value,date=$('lesson-date').value,h=Number($('lesson-hours').value);
- if(!groups.includes(group)||!/^2027-\d{2}-\d{2}$/.test(date)||!Number.isFinite(h)||h<=0||h>24){lessonMessage.textContent='Confira a data, a turma e as horas.';return}
+ if(!groups.includes(group)||!date.startsWith($('year').value+'-')||!/^(2026-12|2027-(0[1-9]|1[0-2]))-\d{2}$/.test(date)||!Number.isFinite(h)||h<=0||h>24){lessonMessage.textContent='Confira a data, a turma e as horas.';return}
  if(l.previous&&l.previous.turma_codigo!==group&&!confirm('Alterar a turma recalcula os alunos beneficiados conforme a lista atual. Confirma?'))return;
  lessonSaving=true;lessonFields.disabled=true;$('lesson-close').disabled=true;lessonMessage.textContent='Salvando aula…';
  try{
@@ -313,6 +317,44 @@ $('lesson-form').addEventListener('submit',async e=>{
  }finally{lessonSaving=false;$('lesson-close').disabled=false;if(lessonDialog.open&&lessonEdit)lessonFields.disabled=false}
 });
 
+const tpDialog=$('teacher-payment-dialog'),tpForm=$('teacher-payment-form'),tpMsg=$('teacher-payment-msg');
+function validTeacherPayment(x){return x&&typeof x.id==='string'&&typeof x.docente_codigo==='string'&&editablePayment(x.competencia)&&Number.isFinite(Number(x.valor))&&Number(x.valor)>0&&/^\d{4}-\d{2}-\d{2}$/.test(x.data_pagamento)&&Number.isFinite(Date.parse(x.registrado_em))}
+async function loadTeacherPayments(){
+ const seq=++teacherPaymentSeq;teacherPaymentsLoaded=false;$('teacher-payment-state').textContent='Consultando pagamentos docentes…';render();
+ try{const r=await req('/api/secretaria',{method:'POST',body:JSON.stringify({action:'teacher_payment_list'})});if(seq!==teacherPaymentSeq||!token)return false;if(!Array.isArray(r.payments)||!r.payments.every(validTeacherPayment))throw Error('Invalid response');teacherPayments=r.payments;teacherPaymentsLoaded=true;$('teacher-payment-state').textContent='';render();return true}
+ catch(e){if(seq!==teacherPaymentSeq||!token)return false;if(e.status===401||e.status===403){reset(fail(e));return false}$('teacher-payment-state').textContent='Não consegui consultar os pagamentos docentes. Atualize a consulta.';render();return false}
+}
+function localDate(){const p=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'America/Bahia'}).formatToParts(new Date());return ['year','month','day'].map(k=>p.find(x=>x.type===k).value).join('-')}
+$('teacherlist').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-teacher-payment]');if(!b||!token||!yearLoaded||!lessonsLoaded||!teacherPaymentsLoaded||tpDialog.open||teacherPaymentSaving)return;
+ const t=teachers.find(x=>x.codigo===b.dataset.teacherPayment);if(!t)return;
+ const term=comp(Number($('month').value)),entry=hours.find(x=>x.docente_codigo===t.codigo&&x.competencia===term);
+ const due=Number(entry?.valor_calculado||0)+lessonTotal(lessons.filter(x=>x.docente_codigo===t.codigo&&x.data_aula.startsWith(term)))*80;
+ const paid=teacherPayments.filter(x=>x.docente_codigo===t.codigo&&x.competencia===term).reduce((n,x)=>n+Number(x.valor),0),balance=Math.round((due-paid)*100)/100;
+ teacherPayment={id:crypto.randomUUID(),teacher:t.codigo,term,name:t.nome_docente};teacherReceiptText='';
+ $('teacher-payment-heading').textContent='Registrar pagamento';$('teacher-payment-person').textContent=t.nome_docente+' · '+term;
+ $('teacher-payment-summary').textContent='Calculado: '+money(due)+' · Pago: '+money(paid)+' · Saldo: '+money(balance);
+ $('teacher-payment-value').value=balance>0?String(balance):'';$('teacher-payment-date').value=localDate();$('teacher-payment-date').max=localDate();$('teacher-payment-fields').disabled=false;tpForm.hidden=false;$('teacher-payment-copy').hidden=true;tpMsg.textContent='';tpDialog.showModal();
+});
+$('teacher-payment-close').addEventListener('click',()=>{if(!teacherPaymentSaving)tpDialog.close()});
+tpDialog.addEventListener('cancel',e=>{if(teacherPaymentSaving)e.preventDefault()});
+tpDialog.addEventListener('close',()=>{teacherPayment=null;teacherReceiptText='';tpMsg.textContent=''});
+$('teacher-payment-copy').addEventListener('click',async()=>{if(!teacherReceiptText)return;try{await navigator.clipboard.writeText(teacherReceiptText);tpMsg.textContent='Comprovante copiado.'}catch{tpMsg.textContent='Não foi possível copiar. Faça uma captura de tela.'}});
+tpForm.addEventListener('submit',async e=>{
+ e.preventDefault();if(!token||!teacherPayment||teacherPaymentSaving)return;
+ const p=teacherPayment,value=Number($('teacher-payment-value').value),date=$('teacher-payment-date').value;
+ if(!Number.isFinite(value)||value<=0||value>1000000||Math.abs(value*100-Math.round(value*100))>0.000001||!date||date>localDate()){tpMsg.textContent='Confira o valor e a data.';return}
+ if(!confirm('Confirmar registro de '+money(value)+' pago a '+p.name+' na competência '+p.term+'? O registro não realiza transferência bancária.'))return;
+ teacherPaymentSaving=true;$('teacher-payment-fields').disabled=true;$('teacher-payment-close').disabled=true;tpMsg.textContent='Salvando…';
+ try{const result=await req('/api/secretaria',{method:'POST',body:JSON.stringify({action:'teacher_payment_save',id:p.id,teacher:p.teacher,competencia:p.term,value,date})});const r=result.receipt;
+ if(result.ok!==true||!validTeacherPayment(r)||r.id!==p.id||r.docente_codigo!==p.teacher||r.competencia!==p.term||Number(r.valor)!==value||r.data_pagamento!==date)throw Error('Invalid receipt');
+ const recorded=new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'medium',timeZone:'America/Bahia'}).format(new Date(r.registrado_em));
+ teacherReceiptText=['EducART · Secretaria','Pagamento docente registrado',p.name,'Competência: '+p.term,'Valor: '+money(value),'Data: '+showLessonDate(date),'Registrado em: '+recorded,'Protocolo: '+r.id,'Não substitui comprovante bancário.'].join('\n');
+ if(!token||!tpDialog.open)return;
+ $('teacher-payment-heading').textContent='✓ Pagamento registrado!';$('teacher-payment-summary').textContent=money(value)+' · '+showLessonDate(date)+' · Salvo em '+recorded+' · Protocolo '+r.id;tpForm.hidden=true;$('teacher-payment-copy').hidden=false;tpMsg.textContent='Salvo com sucesso no sistema.';await loadTeacherPayments();
+ }catch(err){if(err.status===401||err.status===403){reset(fail(err));return}if(tpDialog.open)tpMsg.textContent=err.status===409?'Registro conflitante. Atualize a consulta.':'Não consegui confirmar a gravação. Confira o histórico antes de repetir.'}
+ finally{teacherPaymentSaving=false;$('teacher-payment-close').disabled=false;if(tpDialog.open&&!tpForm.hidden)$('teacher-payment-fields').disabled=false}
+});
 $('print').addEventListener('click',()=>window.print());
 window.addEventListener('pageshow',e=>{if(e.persisted)reset()});
 })();

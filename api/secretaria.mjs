@@ -40,7 +40,7 @@ export default { async fetch(req) {
        if(typeof body.id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.id)||!Number.isSafeInteger(body.version)||body.version<0)return json({error:'invalid_request'},400);
        Object.assign(args,{p_id:body.id,p_version:body.version});
        if(action==='save'){
-         if(typeof body.teacher!=='string'||!/^DOC-[1-9][0-9]*$/.test(body.teacher)||!['T1','T2','T3','T4','T5'].includes(body.group)||typeof body.date!=='string'||!/^2027-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/.test(body.date)||typeof body.hours!=='number'||!Number.isFinite(body.hours)||body.hours<=0||body.hours>24||Math.abs(body.hours*100-Math.round(body.hours*100))>0.000001)return json({error:'invalid_request'},400);
+         if(typeof body.teacher!=='string'||!/^DOC-[1-9][0-9]*$/.test(body.teacher)||!['T1','T2','T3','T4','T5'].includes(body.group)||typeof body.date!=='string'||!/^(2026-12|2027-(0[1-9]|1[0-2]))-(0[1-9]|[12][0-9]|3[01])$/.test(body.date)||typeof body.hours!=='number'||!Number.isFinite(body.hours)||body.hours<=0||body.hours>24||Math.abs(body.hours*100-Math.round(body.hours*100))>0.000001)return json({error:'invalid_request'},400);
          Object.assign(args,{p_docente:body.teacher,p_turma:body.group,p_data:body.date,p_horas:body.hours});
        }
      }
@@ -49,6 +49,22 @@ export default { async fetch(req) {
        if(!response.ok){const e=await response.json().catch(()=>({}));return json({error:e.code==='40001'?'conflict':e.code==='22023'||e.code==='22007'||e.code==='22008'||e.code==='23514'?'invalid_lesson':'data_unavailable'},e.code==='40001'?409:['22023','22007','22008','23514'].includes(e.code)?422:502);}
        const result=await response.json();return action==='list'?(Array.isArray(result)?json({lessons:result}):json({error:'invalid_upstream'},502)):(result?.ok===true?json({ok:true}):json({error:'invalid_upstream'},502));
      }catch{return json({error:'data_unavailable'},502);}
+   }
+   if(body?.action==='teacher_payment_list'||body?.action==='teacher_payment_save'){
+     if(!getSession(req,signing))return json({error:'authentication_required'},401);
+     const write=body.action==='teacher_payment_save',args={p_secret:bridge,p_action:write?'save':'list'};
+     if(write){
+       if(typeof body.id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.id)||typeof body.teacher!=='string'||!/^DOC-[1-9][0-9]*$/.test(body.teacher)||typeof body.competencia!=='string'||!/^(2026-12|2027-(0[1-9]|1[0-2]))$/.test(body.competencia)||typeof body.value!=='number'||!Number.isFinite(body.value)||body.value<=0||body.value>1000000||Math.abs(body.value*100-Math.round(body.value*100))>0.000001||typeof body.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(body.date))return json({error:'invalid_request'},400);
+       Object.assign(args,{p_id:body.id,p_docente:body.teacher,p_comp:body.competencia,p_valor:body.value,p_data:body.date});
+     }
+     try{
+       const response=await fetch(URL.replace(/educart_secretaria_preview_v1$/,'educart_secretaria_docente_pagamento_v1'),{method:'POST',cache:'no-store',signal:AbortSignal.timeout(10000),headers:{apikey:PUBLIC,'Accept-Profile':'secretaria_app','Content-Profile':'secretaria_app','Content-Type':'application/json'},body:JSON.stringify(args)});
+       if(!response.ok){const e=await response.json().catch(()=>({}));return json({error:'teacher_payment_unavailable'},e.code==='40001'?409:['22023','22007','22008','23514'].includes(e.code)?422:502);}
+       const result=await response.json();
+       if(!write)return Array.isArray(result)?json({payments:result}):json({error:'invalid_upstream'},502);
+       const r=result?.receipt;
+       return result?.ok===true&&r?.id===body.id&&r.docente_codigo===body.teacher&&r.competencia===body.competencia&&Number(r.valor)===body.value&&r.data_pagamento===body.date&&Number.isFinite(Date.parse(r.registrado_em))?json(result):json({error:'invalid_upstream'},502);
+     }catch{return json({error:'data_unavailable'},502)}
    }
    if(body?.action==='artist_list'||body?.action==='artist_save'){
      if(!getSession(req,signing))return json({error:'authentication_required'},401);
