@@ -44,7 +44,7 @@ export default { async fetch(req) {
  const year=u.searchParams.get('year');
  if(!['2026','2027'].includes(year))return json({error:'invalid_year'},400);
  try{
-   const response=await fetch(URL,{method:'POST', cache:'no-store',signal:AbortSignal.timeout(7000),headers:{apikey:PUBLIC,'Accept-Profile':'public','Content-Profile':'public','Content-Type':'application/json'},body:JSON.stringify({p_secret:bridge,p_year:Number(year)})});
+   const response=await fetch(URL,{method:'POST', cache:'no-store',signal:AbortSignal.timeout(7000),headers:{apikey:PUBLIC,'Accept-Profile':'secretaria_app','Content-Profile':'secretaria_app','Content-Type':'application/json'},body:JSON.stringify({p_secret:bridge,p_year:Number(year)})});
    if(!response.ok)return json({error:'data_unavailable'},502);
    const p=await response.json();
    if(!p||!['student','teachers','monthly','hours'].every(k=>Array.isArray(p[k])))return json({error:'invalid_upstream'},502);
