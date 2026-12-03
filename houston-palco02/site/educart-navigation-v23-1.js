@@ -244,6 +244,7 @@ if(school&&welcome){
     #educart-formadores-modal .stories-team-title{margin:0 0 14px}
     #educart-formadores-modal .conhecaPerson{border:1px solid #e5c78e38;border-radius:16px;background:linear-gradient(145deg,#ffffff0d,#ffffff04);box-shadow:0 6px 18px #0005}
     #educart-formadores-modal .conhecaBio summary{color:#f7d893}
+    #educart-formadores-modal .stories-team-catalog{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;color:#f7d893}
     @media(max-width:620px){#educart-formadores-modal{width:calc(100% - 16px);max-height:90dvh;padding:12px;border-radius:19px}#educart-formadores-modal .stories-panel{margin-bottom:20px}}
   `;
   document.head.append(storiesStyle);
@@ -271,7 +272,7 @@ if(school&&welcome){
   }
   function populate(){
     const grid=team.cloneNode(true);
-    grid.querySelectorAll('.conhecaNumber').forEach(label=>label.remove());
+    grid.querySelectorAll('.conhecaNumber,[data-conheca-catalogo]').forEach(item=>item.remove());
     grid.querySelectorAll('details').forEach(d=>d.open=false);
     const existing=Array.from(grid.querySelectorAll('.conhecaPerson')).find(card=>card.querySelector('h3')?.textContent.trim()==='Felipe Bispo');
     if(existing){
@@ -279,13 +280,19 @@ if(school&&welcome){
     }else{
       // Retrato, nome, apresentação e perfil reutilizados do portfólio artístico da mesma base.
       const card=document.createElement('article');card.className='conhecaPerson';
-      card.innerHTML='<img class="conhecaFace" src="/artistas/assets/perfis-enquadrados/felipe-bispo.svg" alt="Retrato de Felipe Bispo" loading="lazy" width="106" height="106"><div class="conhecaPersonContent"><h3>Felipe Bispo</h3><p class="conhecaRole">Ator, cantor e professor</p><p class="conhecaDesc">Ator, diretor e criador em Salvador (BA), com atuação voltada para investigação expressiva, lucidez cênica e formação de atores.</p><details class="conhecaBio"><summary>Ver perfil artístico</summary><a class="conhecaFonte" href="/artistas/perfil/felipe-bispo/">Conhecer o perfil ↗</a></details></div>';
+      card.innerHTML='<img class="conhecaFace" src="/artistas/assets/perfis-enquadrados/felipe-bispo.svg" alt="Retrato de Felipe Bispo" loading="lazy" width="106" height="106"><div class="conhecaPersonContent"><h3>Felipe Bispo</h3><p class="conhecaRole">Ator, cantor e professor</p><p class="conhecaDesc">Ator, diretor e criador em Salvador (BA), com atuação voltada para investigação expressiva, lucidez cênica e formação de atores.</p><a class="conhecaFonte" data-educart-full-profile href="/artistas/perfil/felipe-bispo/">Ver portfólio artístico ↗</a></div>';
       grid.append(card);
     }
     const leader=Array.from(grid.querySelectorAll('.conhecaPerson')).find(card=>card.querySelector('h3')?.textContent.trim()==='Aline Nepomuceno');
     if(leader)grid.prepend(leader);
     const teamTitle=document.createElement('h3');teamTitle.className='stories-team-title';teamTitle.textContent='Conheça os artistas formadores';
     content.replaceChildren(createStories(),teamTitle,grid);
+    const catalog=team.querySelector('a[data-conheca-catalogo]')?.cloneNode(true);
+    if(catalog){
+      catalog.className='conhecaFonte stories-team-catalog';
+      catalog.textContent='Explorar áreas e formações ↗';
+      content.append(catalog);
+    }
     dialog.scrollTop=0;
   }
   trigger.addEventListener('click',()=>{if(dialog.open)return;populate();dialog.showModal();});
@@ -492,18 +499,46 @@ if(school&&welcome){
   for(const item of list){
    const row=node('div');row.className='offer-item';row.append(node('strong',item.title),node('small',item.state),node('p',item.desc));
    if(item.solution){const btn=node('button','Ver formação e fila de espera ↗');btn.type='button';btn.addEventListener('click',()=>{const dialog=btn.closest('dialog');if(dialog?.open)dialog.close();document.dispatchEvent(new CustomEvent('houston:open-additional-solution',{detail:{id:item.solution,origin:document.querySelector('#educart-formadores-button')||btn}}))});row.append(btn)}
-   if(item.href){const link=node('a','Conhecer a experiência ↗');link.href=item.href;row.append(link)}
+   if(item.href){const link=node('a','Ver formação '+item.title+' ↗');link.href=item.href;row.append(link)}
    box.append(row);
   }
   if(card.matches('.conhecaPerson')){const content=card.querySelector('.conhecaPersonContent')||card;const bio=content.querySelector('.conhecaBio');if(bio)bio.before(box);else content.append(box)}
   else {const intro=card.querySelector('.u-intro');const header=card.querySelector('.profile-head');(header||intro||card.firstElementChild)?.after(box)}
  }
  function update(){
-  for(const card of document.querySelectorAll('.conhecaPerson')){const name=card.querySelector('h3')?.textContent||'';section(name,card);if(norm(name)==='aline nepomuceno'){const content=card.querySelector('.conhecaPersonContent')||card;if(!content.querySelector('.educart-coordination-profile')){const link=node('a','Conhecer a coordenadora ↗');link.className='conhecaFonte educart-coordination-profile';link.href='/artistas/perfil/aline-nepomuceno/';content.querySelector('.conhecaRole')?.after(link)}}}
+  for(const card of document.querySelectorAll('.conhecaPerson'))section(card.querySelector('h3')?.textContent||'',card);
   const profile=document.querySelector('main.shell>.profile');if(profile)section(profile.querySelector('h1')?.textContent||'',profile);
  }
  update();const target=document.querySelector('#educart-formadores-modal .formadores-content');if(target)new MutationObserver(update).observe(target,{childList:true});
 })();
 
-/* EducART — acesso institucional único aos dez docentes, separado de casting. */
-(function(){'use strict';const routes={"aline-nepomuceno":"/artistas/perfil/aline-nepomuceno/","antonio-marques":"/escola/docentes/antonio-marques/","deko-alves":"/escola/docentes/deko-alves/","eric-flavio":"/escola/docentes/eric-flavio/","fernando-santana":"/escola/docentes/fernando-santana/","marcelo-jardim":"/escola/docentes/marcelo-jardim/","marcia-gil-braz":"/escola/docentes/marcia-gil-braz/","taiana-lemos":"/escola/docentes/taiana-lemos/","tassia-gramacho":"/escola/docentes/tassia-gramacho/","felipe-bispo":"/escola/docentes/felipe-bispo/"};const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s*\(alininha\)\s*$/i,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');function update(){for(const card of document.querySelectorAll('.conhecaPerson')){const name=card.querySelector('h3')?.textContent||'',url=routes[slug(name)];if(!url)continue;const target=card.querySelector('.conhecaPersonContent')||card;for(const a of target.querySelectorAll('[data-educart-full-profile],.educart-coordination-profile')){a.href=url;a.textContent='Perfil docente ↗'}if(target.querySelector('[data-docente-profile]'))continue;const a=document.createElement('a');a.className='conhecaFonte';a.dataset.docenteProfile='1';a.href=url;a.textContent='Conhecer o perfil docente ↗';(target.querySelector('.conhecaRole')||target.querySelector('h3'))?.after(a)}}update();const modal=document.querySelector('#educart-formadores-modal .formadores-content');if(modal)new MutationObserver(update).observe(modal,{childList:true});})();
+/* EducART · um acesso ao perfil docente por card; trajetória e portfólio são ações distintas. */
+(function(){
+  'use strict';
+  const routes={"aline-nepomuceno":"/artistas/perfil/aline-nepomuceno/","antonio-marques":"/escola/docentes/antonio-marques/","deko-alves":"/escola/docentes/deko-alves/","eric-flavio":"/escola/docentes/eric-flavio/","fernando-santana":"/escola/docentes/fernando-santana/","marcelo-jardim":"/escola/docentes/marcelo-jardim/","marcia-gil-braz":"/escola/docentes/marcia-gil-braz/","taiana-lemos":"/escola/docentes/taiana-lemos/","tassia-gramacho":"/escola/docentes/tassia-gramacho/","felipe-bispo":"/escola/docentes/felipe-bispo/"};
+  const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  function update(root){
+    for(const card of root.querySelectorAll('.conhecaPerson')){
+      const name=card.querySelector('h3')?.textContent.trim()||'';
+      const href=routes[slug(name)];
+      if(!href)continue;
+      const body=card.querySelector('.conhecaPersonContent')||card;
+      const summary=body.querySelector('.conhecaBio > summary');
+      if(summary)summary.textContent='Ver trajetória';
+      const legacy=body.querySelectorAll('a[data-educart-full-profile],a.educart-coordination-profile');
+      for(const link of legacy){
+        if(link.getAttribute('href')===href||link.classList.contains('educart-coordination-profile'))link.remove();
+        else link.textContent='Ver portfólio artístico ↗';
+      }
+      if(body.querySelector('[data-docente-profile]'))continue;
+      const link=document.createElement('a');
+      link.className='conhecaFonte';link.dataset.docenteProfile='1';link.href=href;link.textContent='Ver perfil docente ↗';
+      link.setAttribute('aria-label','Ver perfil docente de '+name);
+      (body.querySelector('.conhecaDesc')||body.querySelector('.conhecaRole')||body.querySelector('h3'))?.after(link);
+    }
+  }
+  const school=document.querySelector('#conhecaNos');
+  if(school)update(school);
+  const modal=document.querySelector('#educart-formadores-modal .formadores-content');
+  if(modal)new MutationObserver(()=>update(modal)).observe(modal,{childList:true});
+})();
