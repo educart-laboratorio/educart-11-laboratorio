@@ -1,0 +1,24 @@
+/* Editorial opt-in for shows and mostras. Legacy stage pages keep their presentation. */
+[data-stage-editorial]{--stage-paper:#f7eadc;--stage-muted:#d1c4bc;--stage-metal:#ffce94;--stage-border:#8e677752}
+html body [data-stage-editorial] .stage-feature.intro{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);margin:0 0 18px;padding:0!important;border:1px solid var(--stage-border);border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 98% 10%,#45253d96,transparent 60%),#1a1420;box-shadow:0 17px 55px #0005}
+[data-stage-editorial] .stage-feature-image{position:relative;min-width:0;margin:0;background:#170d16;display:grid;align-items:center}
+[data-stage-editorial] .stage-feature-original{display:block}
+[data-stage-editorial] .stage-feature-image img{display:block;width:100%;height:auto;max-height:540px;object-fit:contain}
+[data-stage-editorial] .stage-feature-image figcaption{position:absolute;bottom:0;left:0;max-width:95%;padding:6px 10px;border-radius:0 8px 0 0;background:#120d16df;color:#ffecda;font:500 11px/1.4 system-ui,sans-serif}
+[data-stage-editorial] .stage-feature-copy{align-self:center;min-width:0;padding:clamp(22px,4vw,54px)}
+[data-stage-editorial] .stage-feature-kind{color:var(--stage-metal);font:750 11px/1.4 system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase}
+[data-stage-editorial] .stage-feature h1{font:500 clamp(54px,9vw,115px)/.95 Georgia,serif;letter-spacing:-.065em;color:var(--stage-paper);margin:9px 0 13px}
+[data-stage-editorial] .stage-feature-copy>p{font-size:clamp(14px,1.6vw,17px);line-height:1.5;color:var(--stage-muted);margin:0 0 14px;max-width:29ch}
+[data-stage-editorial] .stage-feature-cta{display:inline-flex;align-items:center;gap:10px;min-height:44px;max-width:100%;padding:8px 12px;border-radius:10px;background:#f3cb9f;color:#23171d;text-decoration:none;font-weight:700;font-size:.88rem}
+[data-stage-editorial] .stage-feature-cta:hover{background:#ffdfb9}
+html body [data-stage-editorial] .ep-profile-actions{display:flex!important;gap:6px 14px!important;flex-wrap:wrap;margin:6px 0 0!important}
+html body [data-stage-editorial] .ep-profile-actions>:is(button,a){min-height:44px!important;padding:4px 0!important;background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;color:#f3d4b6!important;text-decoration:underline;text-underline-offset:4px;font:600 12px/1.4 system-ui,sans-serif!important;text-transform:none!important;letter-spacing:0!important}
+html body [data-stage-editorial] .ep-nav{display:flex!important;flex-wrap:wrap;gap:12px!important;margin:0 0 15px!important;border-bottom:1px solid var(--stage-border)!important;border-radius:0!important;padding:0!important}
+html body [data-stage-editorial] .ep-nav>button{flex:0 1 auto;min-height:44px!important;padding:8px 9px!important;background:none!important;box-shadow:none!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;color:var(--stage-muted)!important}
+html body [data-stage-editorial] .ep-nav>button[aria-selected="true"]{background:none!important;color:var(--stage-metal)!important;border-color:var(--stage-metal)!important}
+[data-stage-editorial] .ep-overview,[data-stage-editorial] .ep-supplement{border-color:var(--stage-border);background:#221922;padding:clamp(15px,2.5vw,26px)}
+[data-stage-editorial] .ep-overview h2,[data-stage-editorial] .ep-supplement h2{font:500 clamp(25px,4vw,34px)/1.15 Georgia,serif;color:var(--stage-paper)}
+[data-stage-editorial] .ep-overview p,[data-stage-editorial] .ep-supplement p{color:var(--stage-muted)}
+[data-stage-editorial] .preta-grid{gap:clamp(8px,1.6vw,16px)}
+[data-stage-editorial] .preta-thumb{border-radius:9px}
+@media(max-width:660px){html body [data-stage-editorial] .stage-feature.intro{grid-template-columns:minmax(0,1fr);border-radius:14px}.stage-feature-copy{padding:18px 17px!important}[data-stage-editorial] .stage-feature h1{font-size:clamp(49px,13vw,76px);margin:5px 0 9px}[data-stage-editorial] .stage-feature-image img{height:auto;max-height:min(60vw,330px)}}
