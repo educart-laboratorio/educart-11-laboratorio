@@ -315,8 +315,11 @@ if(school&&welcome){
   const dialog=document.createElement('dialog');
   dialog.id='educart-oportunidades';
   dialog.setAttribute('aria-labelledby','educart-oportunidades-title');
-  const opportunities=[];
-  const archivedOpportunityLinks={'colab-talents':'/oportunidades/colab-talents/','marcela-altberg':'/oportunidades/marcela-altberg/'};
+  const opDateParts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bahia',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+  const opPart=key=>opDateParts.find(item=>item.type===key).value;
+  const opDate=opPart('year')+'-'+opPart('month')+'-'+opPart('day');
+  const opportunities=[{title:'Bocas do Inferno',label:'Audição · Salvador · até 8/12',cover:'/og/bocas-do-inferno.png',url:'/oportunidades/bocas-do-inferno/',deadline:'2026-12-08'}].filter(item=>item.deadline>=opDate);
+  const archivedOpportunityLinks={'bocas-do-inferno':'/oportunidades/bocas-do-inferno/','colab-talents':'/oportunidades/colab-talents/','marcela-altberg':'/oportunidades/marcela-altberg/'};
   dialog.innerHTML='<header><h2 id="educart-oportunidades-title">Oportunidades EducART</h2><button class="op-close" type="button" aria-label="Fechar" autofocus>×</button></header><p>Chamadas de elenco e audições com realização na Bahia, com prioridade para Salvador.</p><div class="op-cards" aria-label="Oportunidades disponíveis"></div>';
   const cards=dialog.querySelector('.op-cards');
   if(!opportunities.length){const note=document.createElement('p');note.textContent='Nenhuma chamada aberta confirmada neste recorte. Novas seleções entram após a conferência da fonte e do prazo.';cards.append(note);}
