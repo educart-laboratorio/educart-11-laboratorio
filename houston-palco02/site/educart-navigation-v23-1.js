@@ -315,9 +315,11 @@ if(school&&welcome){
   const dialog=document.createElement('dialog');
   dialog.id='educart-oportunidades';
   dialog.setAttribute('aria-labelledby','educart-oportunidades-title');
-  const opportunities=[{title:'Collab Talents Agency',label:'Primeira oportunidade · Casting',cover:'/og/colab-talents.png',url:'/oportunidades/colab-talents/'},{title:'Marcela Altberg',label:'Segunda oportunidade · Casting',cover:'/og/marcela-altberg.png',url:'/oportunidades/marcela-altberg/'}];
-  dialog.innerHTML='<header><h2 id="educart-oportunidades-title">Oportunidades EducART</h2><button class="op-close" type="button" aria-label="Fechar" autofocus>×</button></header><p>Painel de embarque profissional para os artistas.</p><div class="op-cards" aria-label="Oportunidades disponíveis"></div>';
+  const opportunities=[];
+  const archivedOpportunityLinks={'colab-talents':'/oportunidades/colab-talents/','marcela-altberg':'/oportunidades/marcela-altberg/'};
+  dialog.innerHTML='<header><h2 id="educart-oportunidades-title">Oportunidades EducART</h2><button class="op-close" type="button" aria-label="Fechar" autofocus>×</button></header><p>Chamadas de elenco e audições com realização na Bahia, com prioridade para Salvador.</p><div class="op-cards" aria-label="Oportunidades disponíveis"></div>';
   const cards=dialog.querySelector('.op-cards');
+  if(!opportunities.length){const note=document.createElement('p');note.textContent='Nenhuma chamada aberta confirmada neste recorte. Novas seleções entram após a conferência da fonte e do prazo.';cards.append(note);}
   for(const opportunity of opportunities){
     const card=document.createElement('a');
     card.className='op-card';card.href=opportunity.url;
@@ -331,10 +333,10 @@ if(school&&welcome){
   link.setAttribute('aria-controls',dialog.id);
   const money=document.createElement('button');
   money.type='button';money.id='educart-money-button';
-  money.setAttribute('aria-label','Primeira oportunidade — abrir Oportunidades EducART');
+  money.setAttribute('aria-label','Abrir Oportunidades EducART');
   money.setAttribute('aria-haspopup','dialog');money.setAttribute('aria-controls',dialog.id);
   money.title='Oportunidades EducART';
-  money.innerHTML='<svg class="op-orbit" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><path id="educart-op-orbit-path" d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0"/></defs><text><textPath href="#educart-op-orbit-path" startOffset="0%" textLength="228" lengthAdjust="spacing">PRIMEIRA OPORTUNIDADE ✦ </textPath></text></svg><span class="op-money-symbol" aria-hidden="true">$</span>';
+  money.innerHTML='<svg class="op-orbit" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><path id="educart-op-orbit-path" d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0"/></defs><text><textPath href="#educart-op-orbit-path" startOffset="0%" textLength="228" lengthAdjust="spacing">OPORTUNIDADES BA ✦ </textPath></text></svg><span class="op-money-symbol" aria-hidden="true">$</span>';
   style.textContent+=`
     #educart-oportunidades .op-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:18px}
     #educart-oportunidades .op-card{display:block;overflow:hidden;border:1px solid #e8ce9f66;border-radius:16px;background:linear-gradient(155deg,#27364a,#101a29);color:#edca83;text-decoration:none;box-shadow:0 5px 16px #0005;touch-action:manipulation}
@@ -387,8 +389,7 @@ if(school&&welcome){
     if(opener?.isConnected&&!opener.hidden)opener.focus();
   });
   const requestedOpportunity=new URLSearchParams(location.search).get('oportunidade');
-  if(requestedOpportunity==='colab-talents')location.replace(opportunities[0].url);
-  else if(requestedOpportunity==='marcela-altberg')location.replace(opportunities[1].url);
+  if(Object.hasOwn(archivedOpportunityLinks,requestedOpportunity))location.replace(archivedOpportunityLinks[requestedOpportunity]);
   dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close()}});
 })();
 
