@@ -22,7 +22,9 @@
 <script>
 (async()=>{
   try{
-    const response=await fetch('./educart-base.html');
+    const escolaRoute=/^\/escola(?:\/index\.html|\/)?$/.test(location.pathname);
+    if(escolaRoute&&location.pathname!='/escola')history.replaceState(history.state,'','/escola'+location.search+location.hash);
+    const response=await fetch('/educart-base.html');
     if(!response.ok) throw new Error('Conteúdo EducART indisponível');
     let page=await response.text();
     page=page.replace(/<head\b[^>]*>[\s\S]*?<\/head>/i,h=>h.replace(/<title\b[^>]*>[\s\S]*?<\/title>|<meta\b[^>]*>/gi,t=>t.replace(/\bEduCART\b|\bEducart\b/gi,m=>m===m.toLowerCase()?m:'EducART')));
@@ -269,24 +271,13 @@
     </style>`;
     page=page.replace('</head>',visualReferenceStyle+'</head>');
 
-    // Compatibilidade funcional sem editar nenhum caractere do HTML fornecido pela direção:
-    // o href /escola fica intacto; seu clique aciona o mecanismo original da Houston.
-    page=page.replace('</body>',`<script>
-      document.addEventListener('click',function(e){
-        const escola=e.target.closest('a.educart-card.card-escola[href="/escola"]');
-        if(!escola)return;
-        e.preventDefault();
-        const entrada=document.querySelector('#educartWelcomeScreen [data-educart-start]');
-        if(entrada)entrada.click();
-      },true);
-    <\/script></body>`);
     // Design System da direção aplicado ao portal Escola somente após entrar.
     // V18 conserva os mesmos botões e brilho na primeira tela.
     page=page.replace('</head>', '<link rel="stylesheet" href="./educart-design-system.css"><link rel="stylesheet" href="./educart-integracao.css"><link rel="stylesheet" href="./educart-pages.css"></head>');
     // Preserva integralmente a abertura original, sem botão administrativo.
     page=page.replace('</body>', '<script defer src="/educart-navigation-v23-1.js"></scr'+'ipt></body>');
     // Entrada direta na Escola: suprime a abertura antes do primeiro paint.
-    if(new URLSearchParams(location.search).get('area')==='escola'){
+    if(escolaRoute||new URLSearchParams(location.search).get('area')==='escola'){
       page=page.replace('</head>','<style id="educart-school-entry-gate">body.welcome-pending #educartWelcomeScreen,body.welcome-pending .educart-areas-v231{visibility:hidden!important}</style></head>');
     }
     document.open();document.write(page);document.close();
