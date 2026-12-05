@@ -66,6 +66,33 @@ function previewImg(img){const clone=img.cloneNode(false);clone.removeAttribute(
 const videos=[...videoPane?.querySelectorAll(".u-video img[data-video-cover],.poster img[data-video-cover],.video img[data-video-cover]")||[]];
 /* Visão geral: somente apresentação pessoal confirmada e biografia. */
 const overviewPlayers=[];
+function isSamePresentation(control, record){
+ const yt=control.dataset.youtube||control.dataset.playVideo||"";
+ const gd=control.dataset.drive||"";
+ return !!((record.yt&&yt===record.yt)||(record.gd&&gd===record.gd));
+}
+function removeCopiedPresentation(pane, record) {
+ const selector="[data-youtube],[data-drive],[data-play-video]";
+ const boxes=new Set([...pane.querySelectorAll(selector)]
+   .filter(c=>isSamePresentation(c,record))
+   .map(c=>c.closest(".u-video,.poster,.video"))
+   .filter(Boolean));
+ for(const box of boxes){
+  const block=box.closest("article,.u-block");
+  const hasOther=block&&[...block.querySelectorAll(selector)].some(c=>!isSamePresentation(c,record));
+  if(block&&!hasOther&&block!==pane)block.remove();
+  else box.remove();
+ }
+ const title=pane.querySelector(":scope > h2");
+ if(title&&/apresenta/i.test(title.textContent))title.textContent="Vídeos";
+ const lead=pane.querySelector(":scope > .lead");
+ if(lead&&/conheça a pessoa|apresenta/i.test(lead.textContent))lead.remove();
+ if(!pane.querySelector(selector)&&!pane.querySelector("iframe,video")){
+  const empty=document.createElement("p");empty.className="u-detail";
+  empty.textContent="O vídeo de apresentação está na Visão geral. Nenhum outro vídeo foi cadastrado.";
+  pane.append(empty);
+ }
+}
 const records=videos.map((img,index)=>{
  const box=img.closest(".u-video,.poster,.video"),block=box?.closest("article,.u-block")||box?.parentElement;
  const control=box?.querySelector("[data-youtube],[data-drive],[data-play-video]");
@@ -94,6 +121,7 @@ if(records.length&&!institutional){
   stack.append(article);
  }
  overview.append(section);
+ removeCopiedPresentation(videoPane,records[0]);
 }
 
 root.prepend(overview);
