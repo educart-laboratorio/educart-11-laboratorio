@@ -2822,7 +2822,7 @@ body{margin:0;background:#070c17;color:#f6f3ef}
 <p class="ar-lead" id="educartMonologueArtistLine"></p>
 <p class="ar-synopsis" hidden="" id="educartArtistSynopsis"></p>
 <div class="ar-detail-actions">
-<button class="ar-artist-cta" id="educartOpenArtist" type="button">Conhecer o artista e ver suas fotos</button>
+<a class="ar-artist-cta" id="educartDirectProfileLink" style="text-decoration:none" hidden>Perfil individual ↗</a>
 </div>
 <section aria-label="Roteiro estendido e criação teatral" class="ar-script" id="educartScriptArea">
 <span class="ar-script-tag">Crie a sua versão</span>
@@ -3058,6 +3058,12 @@ body{margin:0;background:#070c17;color:#f6f3ef}
       pending.textContent=`PDF indisponível para este monólogo.`;
     }
   }
+  function artistProfileHref(artist, videoId){
+    if(!artist)return "";
+    const record=catalogManifest.artists.find(entry=>entry.works.some(w=>w.youtube_id===videoId))||
+      catalogManifest.artists.find(entry=>entry.works.some(w=>artist.videos.some(v=>v.id===w.youtube_id)));
+    return record&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(record.slug)?'/artistas/perfil/'+record.slug+'/':'';
+  }
   function openMonologue(videoId,{keepHash=false,scroll=true}={}){
     const video=videos.find(v=>v.id===videoId);
     if(!video)return;
@@ -3083,39 +3089,11 @@ body{margin:0;background:#070c17;color:#f6f3ef}
       if(video.number===20){synopsis.hidden=false;synopsis.textContent='Sinopse editorial em revisão · '+dossierWork.synopsis;}
     }
     applyRoteiro(video);
-    document.getElementById('educartOpenArtist').onclick=()=>openArtist(artist.id);
+    const direct=document.getElementById('educartDirectProfileLink');
+    const href=artistProfileHref(artist,video.id);
+    direct.hidden=!href;
+    if(href)direct.setAttribute('href',href);else direct.removeAttribute('href');
     if(!keepHash)setHash(`#educartArtistsView/monologo-${String(video.number).padStart(2,'0')}`);
-    if(scroll)window.scrollTo(0,0);
-  }
-  function openArtist(artistId,{keepHash=false,scroll=true}={}){
-    const artist=artists.find(a=>a.id===artistId);
-    if(!artist)return;
-    showGallery({keepHash:true});
-    intro.hidden=true;catalog.hidden=true;detail.hidden=true;profile.hidden=false;
-    resetDetailPlayer();resetPlayer();
-    document.getElementById('educartArtistPanelName').textContent=artist.name;
-    document.getElementById('educartArtistPanelInfo').textContent=`Artista participante da coleção Monólogos – SSA, apresentada no canal Outra TV. ${artist.videos.length} ${artist.videos.length===1?'interpretação catalogada':'interpretações catalogadas'}.`;
-    document.getElementById('educartArtistBio').textContent='Participante do projeto audiovisual Monólogos – SSA. Conheça suas interpretações listadas abaixo. A biografia pessoal será incluída após validação das informações pelo artista.';
-    const photo=document.getElementById('educartArtistPanelImage');
-    const photoPending=document.getElementById('educartArtistPhotoPending');
-    const img=artistPortraits[artist.id];
-    if(img){photo.src=img;photo.alt=`Fotografia do acervo de ${artist.name}`;photo.hidden=false;photoPending.hidden=true;}
-    else {photo.hidden=true;photo.removeAttribute('src');photoPending.hidden=false;}
-    const record=catalogManifest.artists.find(entry=>entry.works.some(w=>artist.videos.some(v=>v.id===w.youtube_id)));
-    const status=document.getElementById('educartArtistSourceStatus');
-    const link=document.getElementById('educartArtistSourceLink');
-    if(record){status.textContent=`${record.source_folder.image_file_count} fotografia(s) e ${record.source_folder.video_file_count} vídeo(s) na pasta de origem. Consentimento confirmado pela direção; créditos em curadoria.`;link.href=record.source_folder.url;}
-    else{status.textContent='Pasta de origem em catalogação.';link.removeAttribute('href');}
-    document.getElementById('educartStandaloneProfileLink').href=record?'/artistas/perfil/'+encodeURIComponent(record.slug)+'/':'/artistas/';
-    choices.replaceChildren();
-    artist.videos.forEach(video=>{
-      const button=document.createElement('button');
-      button.type='button';button.textContent=`▶ Monólogo ${video.number}`;
-      button.setAttribute('aria-label',`Assistir ao monólogo ${video.number} de ${artist.name}`);
-      button.addEventListener('click',()=>openMonologue(video.id));
-      choices.append(button);
-    });
-    if(!keepHash)setHash(`#educartArtistsView/artista-${artist.id}`);
     if(scroll)window.scrollTo(0,0);
   }
   // V20: ordem de APRESENTAÇÃO do catálogo EducART conforme imagem aprovada.
@@ -3162,7 +3140,8 @@ body{margin:0;background:#070c17;color:#f6f3ef}
       if(video)openMonologue(video.id,{keepHash:true,scroll:false});else revealCatalog({keepHash:true});
     }else if(location.hash.startsWith('#educartArtistsView/artista-')){
       const id=decodeURIComponent(location.hash.split('artista-')[1]||'');
-      if(artists.some(a=>a.id===id))openArtist(id,{keepHash:true,scroll:false});else revealCatalog({keepHash:true});
+      const href=artistProfileHref(artists.find(a=>a.id===id));
+      if(href)location.replace(href);else revealCatalog({keepHash:true});
     }else if(location.hash==='#educartArtistsView')revealCatalog({keepHash:true});
     else if(location.hash==='#portalView' && !gallery.hidden)school();
   }
