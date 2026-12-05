@@ -60,7 +60,7 @@ const overview=document.createElement("section");overview.id="u-overview";overvi
 const heading=document.createElement("h2");heading.textContent=institutional?"Formação e atuação pedagógica":"Biografia";overview.append(heading);
 const bio=document.querySelector(".profile .names .u-intro");
 const bioText=(bio?.textContent||document.querySelector(".u-sidebar p")?.textContent||"").trim();
-if(bioText){const p=document.createElement("p");p.className="cast-overview-bio";p.textContent=bioText;overview.append(p);if(bio)bio.remove()}else{const p=document.createElement("p");p.className="cast-overview-bio";p.textContent="Biografia ainda não cadastrada.";overview.append(p)}
+if(bioText){const p=document.createElement("p");p.className="cast-overview-bio";p.textContent=bioText;overview.append(p);if(bio)bio.remove()}else{const p=document.createElement("p");p.className="cast-overview-bio";overview.append(p)}
 const videoPane=document.getElementById("u-videos");
 function previewImg(img){const clone=img.cloneNode(false);clone.removeAttribute("id");clone.removeAttribute("width");clone.removeAttribute("height");clone.removeAttribute("style");clone.loading="lazy";return clone}
 const videos=[...videoPane?.querySelectorAll(".u-video img[data-video-cover],.poster img[data-video-cover],.video img[data-video-cover]")||[]];
@@ -139,6 +139,10 @@ if(videoPane&&!institutional){
   for(const tile of tiles){
    tile.classList.add("cast-video-tile");
    const title=tile.querySelector("h3,h4")?.textContent?.trim()||"vídeo";
+   const media=tile.querySelector(".u-video,.poster,.video");
+   const badge=tile.querySelector(":scope > .cast-video-type");
+   if(badge&&media){badge.classList.add("cast-video-cover-tag");tile.classList.add("cast-video-labeled");}
+
    for(const control of tile.querySelectorAll(":is(.u-video,.poster,.video) button")){
     if(!control.getAttribute("aria-label"))control.setAttribute("aria-label","Reproduzir "+title);
    }

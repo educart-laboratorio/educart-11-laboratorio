@@ -95,3 +95,22 @@ body.ped-editorial .u-pane>h2:focus{outline:2px solid #ffdc9e;outline-offset:3px
 @media(max-width:620px){
  #ped-editor-hero .profile-actions .ped-editor-back{min-height:36px}
 }
+
+/* Cabeçalho único: mesma hierarquia para artistas, docentes e perfis de acervo. */
+html body .edu-profile-standard{display:block!important;margin:0!important;padding:0!important;overflow:hidden;border:1px solid #dec39b40;border-radius:20px;background:radial-gradient(ellipse at 85% 10%,#352823 0,transparent 58%),#1b1c24;box-shadow:0 18px 50px #0005}
+html body .edu-profile-standard>.profile-head{display:grid!important;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)!important;align-items:stretch!important;position:static!important;gap:0!important;margin:0!important}
+html body .edu-profile-standard>.profile-head>.avatar{display:block!important;position:relative!important;grid-column:auto!important;grid-row:auto!important;align-self:stretch!important;width:100%!important;height:clamp(230px,34vw,350px)!important;min-height:0!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;margin:0!important;border:0!important;border-radius:0!important;overflow:hidden;background:linear-gradient(145deg,#252b35,#171a20);box-shadow:none!important}
+html body .edu-profile-standard .avatar img:not([hidden]){display:block!important;position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 42%!important;transform:none!important}
+html body .edu-profile-standard .avatar :is(.initials,[hidden]){display:none!important}
+html body .edu-profile-standard>.profile-head>.names{display:flex!important;flex-direction:column;justify-content:center;align-self:stretch;min-width:0;padding:clamp(22px,4vw,48px)!important}
+html body .edu-profile-standard .names :is(.note,.eyebrow,.ped-editor-kicker){color:#e5c190!important;margin:0!important;font:750 11px/1.4 system-ui,sans-serif!important;letter-spacing:.09em;text-transform:uppercase}
+html body .edu-profile-standard .names h1{margin:7px 0 10px!important;color:#fff3e1!important;font:500 clamp(34px,5.2vw,68px)/1.02 Georgia,serif!important;letter-spacing:-.05em;overflow-wrap:anywhere}
+html body .edu-profile-standard .names .ped-editor-role{color:#f0d6ae;font-size:1rem;line-height:1.4}
+html body .edu-profile-standard .names .ped-editor-summary{font-size:.94rem;line-height:1.45;color:#ede2d4;margin:6px 0 0}
+html body .edu-profile-standard .names :is(.ped-editor-role,.ped-editor-summary):empty{display:none!important}
+@media(max-width:620px){
+ html body .edu-profile-standard>.profile-head{grid-template-columns:minmax(0,1fr)!important}
+ html body .edu-profile-standard>.profile-head>.avatar{height:clamp(164px,55vw,270px)!important}
+ html body .edu-profile-standard>.profile-head>.names{padding:18px!important}
+ html body .edu-profile-standard .names h1{font-size:clamp(31px,9vw,48px)!important}
+}

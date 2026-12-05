@@ -116,6 +116,17 @@
       overview.append(badges);
     }
   }
+  // Same visual slots for the editorial pilot, full and legacy profiles.
+  profile.classList.add('edu-profile-standard');
+  profile.id = 'ped-editor-hero';
+  if (paragraph && placeholder.test(norm(paragraph.textContent))) paragraph.textContent = '';
+  if (role && placeholder.test(norm(role.textContent))) role.textContent = '';
+  const topPortrait = head.querySelector(':scope > .avatar');
+  if (topPortrait) {
+    topPortrait.querySelector('.initials')?.setAttribute('aria-hidden','true');
+    const img = topPortrait.querySelector('img');
+    if (img && !norm(img.getAttribute('src'))) img.hidden = true;
+  }
   if (!institutional) {
     // Move only a confirmed, working individual introduction, never a monologue or generic clip.
     const video = overview.querySelector('.cast-overview-videos');

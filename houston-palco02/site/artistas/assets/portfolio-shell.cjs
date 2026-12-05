@@ -17,22 +17,28 @@ const blocks = [
   ['credits','Créditos de trabalhos','Obras com a função ou a participação identificada.'],
 ];
 function render(p) {
-  const name = esc(p.name), has = key => Array.isArray(p[key]) ? p[key].length >= (key==='gallery'?2:1) : Boolean(p[key]);
-  const total = blocks.filter(([key]) => has(key)).length;
-  const initials = p.name.split(/\s+/).slice(0,2).map(n=>Array.from(n)[0]).join('').toLocaleUpperCase('pt-BR');
-  const pic = (m, fallback) => '<img src="'+url(m.src)+'" alt="'+esc(m.alt||fallback)+'">';
-  const videos = (items, fallback) => '<ul class="ps-media">'+items.map(m=>'<li><a href="'+url(m.href)+'">'+esc(m.title||fallback)+'</a></li>').join('')+'</ul>';
-  const band = (title, html, id) => !html ? '' : '<section class="ps-card"'+(id?' id="'+id+'"':'')+'><h2>'+title+'</h2>'+html+'</section>';
-  const credits = p.credits.length ? '<ul class="ps-media">'+p.credits.map(c=>'<li><a href="'+url(c.href)+'">'+esc(c.title)+'</a><span>'+esc(c.role)+'</span></li>').join('')+'</ul>' : '';
-  const portrait = p.portrait ? pic(p.portrait,'Retrato de '+p.name) : '<span aria-hidden="true">'+esc(initials)+'</span>';
-  const check = blocks.map(([key,label,hint])=>'<li><span>'+esc(label)+'</span><small>'+esc(has(key)?'Adicionado':hint)+'</small></li>').join('');
+  const name=esc(p.name);
+  const has=key=>Array.isArray(p[key])?p[key].length>=(key==='gallery'?2:1):Boolean(p[key]);
+  const total=blocks.filter(([key])=>has(key)).length;
+  const pic=(m,fallback)=>'<img src="'+url(m.src)+'" alt="'+esc(m.alt||fallback)+'">';
+  const media=(m,fallback)=>'<a class="ps-video-tile" href="'+url(m.href)+'"><span class="ps-video-cover">'+(m.thumbnail&&safe(m.thumbnail)?'<img src="'+url(m.thumbnail)+'" alt="">':'')+'<span aria-hidden="true">▶</span></span><strong>'+esc(m.title||fallback)+'</strong></a>';
+  const credits=p.credits.length?'<ul class="ps-media">'+p.credits.map(c=>'<li><a href="'+url(c.href)+'">'+esc(c.title)+'</a><span>'+esc(c.role)+'</span></li>').join('')+'</ul>':'';
+  const check=blocks.map(([key,label,hint])=>'<li><span>'+esc(label)+'</span><small>'+esc(has(key)?'Adicionado':hint)+'</small></li>').join('');
+  const panels=[
+    ['overview','Visão geral',p.introVideo?media(p.introVideo,'Vídeo de apresentação'):''],
+    ['videos','Vídeos',p.workVideos.length?'<div class="ps-video-grid">'+p.workVideos.map(v=>media(v,'Vídeo de trabalho')).join('')+'</div>':''],
+    ['photos','Fotos',p.gallery.length?'<div class="ps-gallery">'+p.gallery.map(g=>pic(g,p.name)).join('')+'</div>':''],
+    ['historico','Currículo',p.trajectory?'<p>'+esc(p.trajectory)+'</p>':''],
+    ['release','Release',p.release?'<p>'+esc(p.release)+'</p>':''],
+    ['creditos','Trabalhos',credits],
+  ];
+  const tabs=panels.map(([id,label],i)=>'<button type="button" role="tab" id="u-tab-'+id+'" aria-controls="u-'+id+'" aria-selected="'+(i===0)+'" tabindex="'+(i?-1:0)+'" data-pane="'+id+'">'+label+'</button>').join('');
+  const views=panels.map(([id,label,content],i)=>'<section class="ps-card u-pane" role="tabpanel" id="u-'+id+'" aria-labelledby="u-tab-'+id+'"'+(i?' hidden':'')+'><h2>'+label+'</h2>'+content+'</section>').join('');
   return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+name+' | Portfólio EducART</title><meta name="description" content="Portfólio de '+name+' no acervo da EducART.">'+(total<8?'<meta name="robots" content="noindex, follow">':'')+
-    (p.portrait?'<meta property="og:image" content="'+url(p.portrait.src)+'">':'')+'<link rel="stylesheet" href="/artistas/assets/portfolio-shell-v1.css"><script defer src="/artistas/assets/portfolio-shell-v1.js"></script></head><body class="ps-body"><main class="ps-main">'+
-    '<a class="ps-back" href="/espetaculos/">‹ Mostras e espetáculos</a><header class="ps-hero"><div class="ps-portrait">'+portrait+'</div><div class="ps-names"><p class="ps-kicker">Portfólio artístico · EducART</p><h1>'+name+'</h1>'+(p.bio?'<p class="ps-bio">'+esc(p.bio)+'</p>':p.credits.length?'<p class="ps-bio">Crédito no acervo da EducART</p>':'')+
-    '<button id="ps-share" type="button" hidden>Compartilhar perfil</button><p id="ps-share-status" role="status"></p></div></header>'+
-    band('Apresentação',p.introVideo?videos([p.introVideo],'Vídeo de apresentação'):'','apresentacao')+band('Trabalhos',credits+(p.workVideos.length?videos(p.workVideos,'Vídeo de trabalho'):''),'trabalhos')+
-    band('Fotos',p.gallery.length?'<div class="ps-gallery">'+p.gallery.map(g=>pic(g,p.name)).join('')+'</div>':'','fotos')+
-    band('Trajetória',p.trajectory?'<p>'+esc(p.trajectory)+'</p>':'','trajetoria')+band('Release',p.release?'<p>'+esc(p.release)+'</p>':'','release')+
+    (p.portrait?'<meta property="og:image" content="'+url(p.portrait.src)+'">':'')+'<link rel="stylesheet" href="/artistas/assets/portfolio-shell-v1.css"><link rel="stylesheet" href="/artistas/assets/portfolio-editorial-v1.css"><script defer src="/artistas/assets/portfolio-shell-v1.js"></script></head><body class="ps-body"><main class="ps-main shell">'+
+    '<a class="ps-back" href="/espetaculos/">‹ Mostras e espetáculos</a><header class="profile ped-editor-hero edu-profile-standard" id="ped-editor-hero"><div class="profile-head"><div class="avatar">'+(p.portrait?pic(p.portrait,'Retrato de '+p.name):'')+'</div><div class="names"><p class="note ped-editor-kicker">Portfólio artístico · EducART</p><h1 id="name">'+name+'</h1><p class="ped-editor-summary">'+(p.bio?esc(p.bio):'')+'</p>'+
+    '<div class="profile-actions"><button id="ps-share" class="ped-editor-share" type="button" hidden>Compartilhar</button></div><p id="ps-share-status" role="status"></p></div></div></header>'+
+    '<nav class="ps-tabs u-tabs" id="ped-editor-tabs" role="tablist" aria-label="Seções do portfólio">'+tabs+'</nav>'+views+
     (total<8?'<details class="ps-card ps-check"><summary>O que falta no perfil <span>'+total+'/8</span></summary><p>A régua mede o material disponível no portfólio.</p><ul>'+check+'</ul></details>':'')+'</main></body></html>\n';
 }
 function generate(root) {
