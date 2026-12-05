@@ -5,5 +5,17 @@
     "deploymentEnabled": {
       "houston/candidata-corpoetico-20261201": false
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/acervo",
+      "destination": "/espetaculos/",
+      "permanent": false
+    },
+    {
+      "source": "/acervo-fotografico",
+      "destination": "/espetaculos/",
+      "permanent": false
+    }
+  ]
 }
