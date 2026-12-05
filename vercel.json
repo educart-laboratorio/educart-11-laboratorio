@@ -16,6 +16,16 @@
       "source": "/acervo-fotografico",
       "destination": "/espetaculos/",
       "permanent": false
+    },
+    {
+      "source": "/acervo/",
+      "destination": "/espetaculos/",
+      "permanent": false
+    },
+    {
+      "source": "/acervo-fotografico/",
+      "destination": "/espetaculos/",
+      "permanent": false
     }
   ]
 }
