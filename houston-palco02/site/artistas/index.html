@@ -2822,7 +2822,7 @@ body{margin:0;background:#070c17;color:#f6f3ef}
 <p class="ar-lead" id="educartMonologueArtistLine"></p>
 <p class="ar-synopsis" hidden="" id="educartArtistSynopsis"></p>
 <div class="ar-detail-actions">
-<button class="ar-artist-cta" id="educartOpenArtist" type="button">Conhecer o artista e ver suas fotos</button><a class="ar-artist-cta" id="educartDirectProfileLink" href="#" style="text-decoration:none">Perfil individual ↗</a>
+<button class="ar-artist-cta" id="educartOpenArtist" type="button">Conhecer o artista e ver suas fotos</button>
 </div>
 <section aria-label="Roteiro estendido e criação teatral" class="ar-script" id="educartScriptArea">
 <span class="ar-script-tag">Crie a sua versão</span>
@@ -3082,9 +3082,6 @@ body{margin:0;background:#070c17;color:#f6f3ef}
       line.textContent=`Interpretação de ${artist.name} · ${dossierWork.duration_formatted} · ${dossierWork.genre_tone}`;
       if(video.number===20){synopsis.hidden=false;synopsis.textContent='Sinopse editorial em revisão · '+dossierWork.synopsis;}
     }
-    const individualRecord=catalogManifest.artists.find(a=>a.works.some(w=>w.youtube_id===video.id));
-    const direct=document.getElementById('educartDirectProfileLink');
-    if(individualRecord){direct.href='/artistas/perfil/'+encodeURIComponent(individualRecord.slug)+'/';direct.hidden=false;}else{direct.hidden=true;}
     applyRoteiro(video);
     document.getElementById('educartOpenArtist').onclick=()=>openArtist(artist.id);
     if(!keepHash)setHash(`#educartArtistsView/monologo-${String(video.number).padStart(2,'0')}`);
