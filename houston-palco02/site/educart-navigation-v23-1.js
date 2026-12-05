@@ -463,7 +463,16 @@ if(school&&welcome){
 })();
 
 /* EducART — links para os portfólios dos formadores. */
-(function(){'use strict';const portal=document.getElementById('portalView');if(!portal)return;for(const person of document.querySelectorAll('.conhecaPerson')){const name=person.querySelector('h3')?.textContent.trim();const dest=name&&(/Aline Nepomuceno/i.test(name)?'aline-nepomuceno':/Ant[oô]nio Marques/i.test(name)?'antonio-marques':/Felipe Bispo/i.test(name)?'felipe-bispo':'');if(!dest||person.querySelector('[data-educart-full-profile]'))continue;const a=document.createElement('a');a.dataset.educartFullProfile='1';a.className='conhecaFonte';a.href='/artistas/perfil/'+dest+'/';a.textContent='Portfólio completo ↗';(person.querySelector('.conhecaBio')||person).append(a)}})();
+(function(){'use strict';const portal=document.getElementById('portalView');if(!portal)return;
+ const oldCatalog=portal.querySelector('#expandedJourney');
+ if(oldCatalog?.querySelector('summary')?.textContent.trim()==='Explorar formações, investimentos e detalhes do catálogo'){
+   oldCatalog.open=false;
+   oldCatalog.hidden=true;
+   oldCatalog.style.setProperty('display','none','important');
+ }
+ const leftover=[...portal.querySelectorAll('footer.footer')].find(node=>node.textContent.includes('DEMONSTRAÇÃO LOCAL'));
+ if(leftover)leftover.textContent='EducART · Núcleo de Formação de Atores';
+ for(const person of document.querySelectorAll('.conhecaPerson')){const name=person.querySelector('h3')?.textContent.trim();const dest=name&&(/Aline Nepomuceno/i.test(name)?'aline-nepomuceno':/Ant[oô]nio Marques/i.test(name)?'antonio-marques':/Felipe Bispo/i.test(name)?'felipe-bispo':'');if(!dest||person.querySelector('[data-educart-full-profile]'))continue;const a=document.createElement('a');a.dataset.educartFullProfile='1';a.className='conhecaFonte';a.href='/artistas/perfil/'+dest+'/';a.textContent='Portfólio completo ↗';(person.querySelector('.conhecaBio')||person).append(a)}})();
 
 /* Houston · player modal único para vídeos Google Drive. Fotografias e documentos mantêm a navegação original. */
 (function(){
