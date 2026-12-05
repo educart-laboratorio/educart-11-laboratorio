@@ -131,6 +131,20 @@ function show(id){root.closest(".u-layout")?.classList.toggle("cast-overview-act
 tabs.addEventListener("click",e=>{const b=e.target.closest("[data-pane]");if(!b)return;show(b.dataset.pane);history.replaceState(null,"",location.pathname+location.search+"#"+b.dataset.pane)});
 show(document.getElementById("u-"+location.hash.slice(1))?location.hash.slice(1):"overview");
 for(const block of document.querySelectorAll("#u-videos .u-block")){if(!block.querySelector(".u-video"))continue;const label=document.createElement("span");label.className="cast-video-type";label.textContent=institutional?"Prática e trajetória docente":block.querySelector("[data-drive]")&&/apresenta/i.test(block.querySelector("h3")?.textContent||"")?"Apresentação pessoal":/apresenta/i.test(block.querySelector("h3")?.textContent||"")?"Apresentação pessoal":"Atuação";block.prepend(label)}
+if(videoPane&&!institutional){
+ const tiles=[...videoPane.children].filter(block=>
+  block.matches("article,.u-block,section")&&block.querySelector(".u-video,.poster,.video"));
+ if(tiles.length){
+  videoPane.classList.add("cast-video-grid");
+  for(const tile of tiles){
+   tile.classList.add("cast-video-tile");
+   const title=tile.querySelector("h3,h4")?.textContent?.trim()||"vídeo";
+   for(const control of tile.querySelectorAll(":is(.u-video,.poster,.video) button")){
+    if(!control.getAttribute("aria-label"))control.setAttribute("aria-label","Reproduzir "+title);
+   }
+  }
+ }
+}
 for(const grid of document.querySelectorAll("#u-photos .u-grid-photos")){const photos=[...grid.querySelectorAll(".u-photo")];if(!photos.length)continue;const group=grid.closest(".u-block"),name=group?.querySelector("h3")?.textContent||"Retratos e fotografias";const b=document.createElement("button");b.type="button";b.className="cast-album";b.setAttribute("aria-haspopup","dialog");const stack=document.createElement("span");stack.className="cast-album-stack";stack.setAttribute("aria-hidden","true");for(const p of photos.slice(0,3)){const im=p.querySelector("img")?.cloneNode();if(im){im.alt="";stack.append(im)}}const h=document.createElement("strong"),s=document.createElement("small");h.textContent=name;s.textContent=photos.length+" fotos · Abrir álbum ↗";b.append(stack,h,s);grid.before(b);grid.hidden=true;
 const d=document.createElement("dialog");d.className="cast-album-dialog";d.setAttribute("aria-label",name);const head=document.createElement("header"),title=document.createElement("strong"),close=document.createElement("button");title.textContent=name;close.type="button";close.textContent="← Voltar aos álbuns";head.append(title,close);const body=document.createElement("div");body.className="cast-gallery-body";const clone=grid.cloneNode(true);clone.hidden=false;body.append(clone);d.append(head,body);document.body.append(d);close.addEventListener("click",()=>d.close());d.addEventListener("close",()=>b.focus({preventScroll:true}));b.addEventListener("click",()=>{d.showModal();close.focus();if(!matchMedia("(prefers-reduced-motion: reduce)").matches)d.animate([{opacity:0,transform:"scale(.6)"},{opacity:1,transform:"scale(1)"}],{duration:220,easing:"ease-out"})})}
 })();
