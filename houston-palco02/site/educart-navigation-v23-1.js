@@ -571,6 +571,9 @@ const css=`
 #educart-catalog-dialog .exp-tile[data-availability="unavailable"] img{filter:grayscale(1)}
 #educart-catalog-dialog .exp-tile-body{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px 6px;min-height:30px;padding:4px 6px;text-align:center;font:700 12px/1.13 system-ui}
 #educart-catalog-dialog .catalog-soon{font:700 10px/1.1 system-ui;color:#e8edf6;border:1px solid #8490a4;border-radius:12px;padding:2px 5px}
+
+#educart-catalog-dialog .exp-tile[data-catalog-status="active"] .catalog-soon{color:#b5efbe;border-color:#5d9769}
+#educart-catalog-dialog .exp-tile[data-catalog-status="formulation"] .catalog-soon{color:#c3cbd8}
 #educart-catalog-dialog .catalog-status{margin:4px 6px;color:#f8f3ec;font:14px system-ui}
 #educart-catalog-dialog .catalog-frame{flex:1;min-height:0;width:100%;border:0;background:#080d17}
 `;
