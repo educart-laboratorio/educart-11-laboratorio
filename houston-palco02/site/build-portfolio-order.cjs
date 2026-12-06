@@ -11,7 +11,7 @@ function updateDirectory(root,entries,rank,fs,path,attr,esc,total){
  const map=new Map();
  for(const c of chips){const slug=attr(c.match(/<a\b[^>]*>/i)[0],'href').match(/\/artistas\/perfil\/([^/]+)\//)?.[1];if(docenteSlugs.has(slug))continue;if(!slug||map.has(slug)||!(slug in rank))throw Error('Perfil desconhecido no trilho: '+slug);map.set(slug,c)}
  const rendered=entries.map(e=>{if(map.has(e.slug))return map.get(e.slug);const initials=e.name.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();const portrait=e.avatar?'<img loading="lazy" src="'+esc(e.avatar)+'" alt="Registro do acervo de '+esc(e.name)+'">':'<span class="social-initials" style="display:grid;place-items:center;font-weight:700" aria-hidden="true">'+esc(initials)+'</span>';return '<a class="social-chip" href="/artistas/perfil/'+esc(e.slug)+'/">'+portrait+'<strong>'+esc(e.name)+'</strong><small>Ver perfil ↗</small></a>'}).join('');
- s=s.slice(0,start+marker.length)+rendered+s.slice(end);fs.writeFileSync(main,s,'utf8');
+ s=s.slice(0,start+marker.length)+rendered+s.slice(end);s=s.replace('</body>','<script defer src="/artistas/assets/portfolio-recent-order.js"></script></body>');fs.writeFileSync(main,s,'utf8');
  // Também corrige chamadas globais, sem alterar quantidades de elencos ou de recortes editoriais.
  let updated=1;
  function walk(d){for(const f of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,f.name);if(f.isDirectory())walk(p);else if((f.name==='index.html'||f.name==='educart-base.html')&&p!==main){let old=fs.readFileSync(p,'utf8');let next=old.replace(/((?:Conheça|Todos)\s+os\s+)\d+(\s+(?:artistas|perfis)\b)/gi,(_,a,b)=>a+total+b);if(next!==old){fs.writeFileSync(p,next,'utf8');updated++}}}}walk(root);
@@ -36,7 +36,7 @@ function runtime(rank){
 }
 function temporaryProfileOrder(updates){
  const root=document.querySelector('[data-profile-ranking]');
- const activeGrid=root?.querySelector('[data-completeness-grid]');
+ const activeGrid=root?.querySelector('[data-completeness-grid]')||document.querySelector('.artist-social-rail');
  const pendingGrid=root?.querySelector('[data-completeness-pending-grid]');
  if(!activeGrid)return;
  const main=[...activeGrid.children],pending=pendingGrid?[...pendingGrid.children]:[];
@@ -54,7 +54,7 @@ function temporaryProfileOrder(updates){
   function place(container,cards){if(!container)return;cards.forEach((card,i)=>{if(container.children[i]!==card)container.insertBefore(card,container.children[i]||null);});}
   place(activeGrid,top);place(pendingGrid,bottom);
   entries.forEach(e=>e.node.toggleAttribute('data-profile-highlight',featured.has(e.node)));
-  if(focus?.matches?.('[data-artist-card]')&&focus!==document.activeElement)focus.focus({preventScroll:true});
+  if(focus?.matches?.('[data-artist-card],.social-chip')&&focus!==document.activeElement)focus.focus({preventScroll:true});
   const boundaries=Object.values(updates).flatMap(ts=>[ts,ts+day]).filter(ts=>ts>now);
   if(boundaries.length)timer=setTimeout(render,Math.min(2147483647,Math.max(0,Math.min(...boundaries)-now)));
  }
@@ -157,7 +157,7 @@ function temporaryProfileOrder(updates){
  html=html.replace('</body>','<script defer src="/artistas/assets/portfolio-recent-order.js"></script></body>');
  fs.writeFileSync(path.join(root,'artistas','assets','portfolio-recent-order.js'),orderScript,'utf8');
  fs.writeFileSync(catalog,html,'utf8');
- updateDirectory(root,entries,rank,fs,path,attr,esc,total);
+ updateDirectory(root,normal,Object.fromEntries(normal.map((e,i)=>[e.slug,i])),fs,path,attr,esc,total);
  const script='('+runtime.toString()+')('+JSON.stringify(contentRank)+');';new vm.Script(script);
  fs.writeFileSync(path.join(root,'artistas','assets','portfolio-content-order.js'),script,'utf8');
  let pages=0;function walk(d){for(const f of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,f.name);if(f.isDirectory())walk(p);else if(f.name==='index.html'){let s=fs.readFileSync(p,'utf8');if(!/href=["'][^"']*\/artistas\/perfil\//i.test(s)||s.includes('/artistas/assets/portfolio-content-order.js'))continue;const i=s.toLowerCase().lastIndexOf('</body>');if(i<0)throw Error('Sem body '+p);s=s.slice(0,i)+'<script defer src="/artistas/assets/portfolio-content-order.js"></script>'+s.slice(i);fs.writeFileSync(p,s,'utf8');pages++}}}walk(root);
