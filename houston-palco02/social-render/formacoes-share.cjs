@@ -4,15 +4,15 @@ const root=process.env.EDUCART_SHARE_TEST_ROOT || path.join(__dirname,'../site')
 const origin='https://educart.pro';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const list=[
- {slug:'curso-de-expressao',name:'Felipe Bispo', title:'Curso de Expressão', lines:['Curso de','Expressão'], position:'attention',usePoster:true,
-  photo:'escola/catalogo/media/curso-de-expressao-cartaz-oficial.jpg',
+ {slug:'curso-de-expressao',name:'Felipe Bispo', title:'Curso de Expressão', lines:['Curso de','Expressão'], position:'attention',version:2,shareVersion:3,
+  photo:'artistas/perfil/felipe-bispo/galeria/fotos/1aMRLMC8cBjoxookEkCzbElIaOzmQGKW7.webp',
   description:'Encontro inaugural que integra corpo, voz, mente e emoção para explorar a expressão e o autoconhecimento. Em breve.'},
  {slug:'transiluminacao',name:'Aline Nepomuceno', title:'Transiluminação', lines:['Transiluminação'], position:'north',
   photo:'artistas/assets/perfis-album/aline-nepomuceno-retrato-colorido.webp',
   description:'Vivência de investigação do trabalho do ator, inspirada nos estudos de Jerzy Grotowski. Em breve.'}
 ];
 async function render(item){
- const route='/escola/catalogo/'+item.slug+'/', imagePath=item.usePoster?'/'+item.photo:'/og/escola/'+item.slug+'-capa-v1.jpg';
+ const route='/escola/catalogo/'+item.slug+'/', imagePath=item.usePoster?'/'+item.photo:'/og/escola/'+item.slug+'-capa-v'+(item.version||1)+'.jpg';
  const title=item.title+' com '+item.name+' | EducART';
  const {width,height}=item.usePoster?await sharp(path.join(root,item.photo)).metadata():{width:1200,height:630};
  if(!width||!height)throw Error('Imagem inválida: '+item.slug);
@@ -31,7 +31,7 @@ async function render(item){
  const oldValue='value="'+url+'"';
  if(!page.includes(oldValue)||(page.match(/property="og:image"/g)||[]).length!==1)throw Error('Capa ou botão de compartilhar não encontrado: '+item.slug);
  // O primeiro compartilhamento já usa uma URL nova para não reaproveitar a ficha antiga.
- page=page.replace(oldValue,'value="'+url+(item.usePoster?'?capa=2':'?capa=1')+'"');
+ page=page.replace(oldValue,'value="'+url+'?capa='+(item.shareVersion||1)+'"');
  fs.writeFileSync(html,page);
  console.log(item.slug+': capa '+width+'×'+height);
 }
