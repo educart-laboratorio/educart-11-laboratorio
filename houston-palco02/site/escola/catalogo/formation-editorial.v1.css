@@ -1,0 +1,11 @@
+
+.catalog-profile-back{margin:0 0 12px;justify-content:flex-start}.catalog-profile-back .btn,.formation-editorial-actions .btn{min-height:44px;max-width:100%;text-align:center}.formation-editorial-actions{display:flex;justify-content:flex-start;margin:0 0 10px}.formation-editorial{display:grid;gap:0;min-width:0;border:1px solid #b9a37a66;border-radius:16px;overflow:hidden;margin:0 0 16px;background:radial-gradient(ellipse at 5% 100%,#47232f 0%,transparent 62%),#131f30}
+.formation-editorial .exp-hero{position:relative;margin:0;border-radius:0;aspect-ratio:16/9}
+.formation-editorial .exp-hero img{object-position:center 36%}
+.formation-editorial-copy{display:grid;align-content:center;padding:clamp(15px,4vw,26px);gap:10px}
+.formation-editorial-copy h1,.formation-editorial-copy p{margin:0}
+.formation-editorial-copy h1{font-size:clamp(26px,5vw,41px);line-height:1.08}
+.formation-cta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:4px}.formation-cta .btn{min-height:44px;max-width:100%;white-space:normal;text-align:center}.formation-cta .interest{background:#176747;border:1px solid #5abf93;color:#fff;gap:8px}.formation-whatsapp-mark{color:#083d2c;filter:drop-shadow(0 1px 0 #89d1b37a);flex:none;pointer-events:none}@media(forced-colors:active){.formation-whatsapp-mark{color:ButtonText;filter:none}}.formation-feedback{font-size:.8rem;color:#ffe1a8}.formation-feedback input{width:100%;max-width:100%;padding:6px;background:#101a29;color:#fff;border:1px solid #b9a37a70;border-radius:6px;font:inherit}@media(max-width:440px){.formation-cta{display:grid;grid-template-columns:minmax(0,1fr)}}
+.formation-editorial-meta{list-style:none;padding:0;margin:2px 0 0;display:flex;gap:6px;flex-wrap:wrap}
+.formation-editorial-meta li{background:#101a29;border:1px solid #b9a37a70;border-radius:999px;padding:4px 9px;color:#ffe1a8;font-size:.8rem}
+@media(min-width:740px){.formation-editorial{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.formation-editorial .exp-hero{aspect-ratio:auto;min-height:245px}.formation-editorial .exp-hero img{position:absolute;inset:0}}

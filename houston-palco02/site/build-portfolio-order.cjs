@@ -1,5 +1,14 @@
 const docenteSlugs=new Set(['aline-nepomuceno','antonio-marques','deko-alves','eric-flavio','fernando-santana','marcelo-jardim','marcia-gil-braz','taiana-lemos','tassia-gramacho']);
-function updateDirectory(root,entries,rank,fs,path,attr,esc,total){
+function prioritizeFresh(entries,timestamps,now=Date.now()){
+ const fresh=entries.filter(e=>Number.isFinite(timestamps[e.slug])&&timestamps[e.slug]<=now&&now<timestamps[e.slug]+86400000)
+   .sort((a,b)=>timestamps[b.slug]-timestamps[a.slug]);
+ const set=new Set(fresh.map(e=>e.slug));
+ return [...fresh,...entries.filter(e=>!set.has(e.slug))];
+}
+function markNormalIndex(card,index){
+ return card.replace(/^(<a\b)/,'$1 data-normal-rank="'+index+'"');
+}
+function updateDirectory(root,entries,rank,fs,path,attr,esc,total,timestamps,orderScript){
  const main=path.join(root,'artistas','index.html');let s=fs.readFileSync(main,'utf8');
  const countLink=/<a\b[^>]*class=["'][^"']*\bar-all-45-link\b[^"']*["'][^>]*>[\s\S]*?<\/a>/gi;
  let count=0;s=s.replace(countLink,a=>{count++;return a.replace(/(Todos\s+os\s+)\d+(\s+artistas)/i,'$1'+total+'$2')});
@@ -10,8 +19,8 @@ function updateDirectory(root,entries,rank,fs,path,attr,esc,total){
  if(original.replace(re,'').trim()||!chips.length)throw Error('Trilho contém estrutura inesperada');
  const map=new Map();
  for(const c of chips){const slug=attr(c.match(/<a\b[^>]*>/i)[0],'href').match(/\/artistas\/perfil\/([^/]+)\//)?.[1];if(docenteSlugs.has(slug))continue;if(!slug||map.has(slug)||!(slug in rank))throw Error('Perfil desconhecido no trilho: '+slug);map.set(slug,c)}
- const rendered=entries.map(e=>{if(map.has(e.slug))return map.get(e.slug);const initials=e.name.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();const portrait=e.avatar?'<img loading="lazy" src="'+esc(e.avatar)+'" alt="Registro do acervo de '+esc(e.name)+'">':'<span class="social-initials" style="display:grid;place-items:center;font-weight:700" aria-hidden="true">'+esc(initials)+'</span>';return '<a class="social-chip" href="/artistas/perfil/'+esc(e.slug)+'/">'+portrait+'<strong>'+esc(e.name)+'</strong><small>Ver perfil ↗</small></a>'}).join('');
- s=s.slice(0,start+marker.length)+rendered+s.slice(end);s=s.replace('</body>','<script defer src="/artistas/assets/portfolio-recent-order.js"></script></body>');fs.writeFileSync(main,s,'utf8');
+ const rendered=prioritizeFresh(entries,timestamps).map(e=>{if(map.has(e.slug))return markNormalIndex(map.get(e.slug),rank[e.slug]);const initials=e.name.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();const portrait=e.avatar?'<img loading="lazy" src="'+esc(e.avatar)+'" alt="Registro do acervo de '+esc(e.name)+'">':'<span class="social-initials" style="display:grid;place-items:center;font-weight:700" aria-hidden="true">'+esc(initials)+'</span>';return markNormalIndex('<a class="social-chip" href="/artistas/perfil/'+esc(e.slug)+'/">'+portrait+'<strong>'+esc(e.name)+'</strong><small>Ver perfil ↗</small></a>',rank[e.slug])}).join('');
+ s=s.slice(0,start+marker.length)+rendered+s.slice(end,end+6)+'<script>'+orderScript+'</script>'+s.slice(end+6);fs.writeFileSync(main,s,'utf8');
  // Também corrige chamadas globais, sem alterar quantidades de elencos ou de recortes editoriais.
  let updated=1;
  function walk(d){for(const f of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,f.name);if(f.isDirectory())walk(p);else if((f.name==='index.html'||f.name==='educart-base.html')&&p!==main){let old=fs.readFileSync(p,'utf8');let next=old.replace(/((?:Conheça|Todos)\s+os\s+)\d+(\s+(?:artistas|perfis)\b)/gi,(_,a,b)=>a+total+b);if(next!==old){fs.writeFileSync(p,next,'utf8');updated++}}}}walk(root);
@@ -39,7 +48,8 @@ function temporaryProfileOrder(updates){
  const activeGrid=root?.querySelector('[data-completeness-grid]')||document.querySelector('.artist-social-rail');
  const pendingGrid=root?.querySelector('[data-completeness-pending-grid]');
  if(!activeGrid)return;
- const main=[...activeGrid.children],pending=pendingGrid?[...pendingGrid.children]:[];
+ const normalIndex=(a,b)=>(Number(a.dataset.normalRank)||0)-(Number(b.dataset.normalRank)||0);
+ const main=[...activeGrid.children].sort(normalIndex),pending=pendingGrid?[...pendingGrid.children].sort(normalIndex):[];
  const entries=[...main,...pending].map((node,index)=>({node,index,slug:node.getAttribute('href')?.match(/\/artistas\/perfil\/([^/]+)\//)?.[1]}));
  let timer;
  const day=24*60*60*1000;
@@ -151,13 +161,14 @@ function temporaryProfileOrder(updates){
  if(process.env.VERCEL_ENV==='preview'){
    for(const slug of refreshes.preview||[]){if(!normal.some(e=>e.slug===slug)&&!pending.some(e=>e.slug===slug))throw Error('Perfil de prévia desconhecido: '+slug);timestamps[slug]=Date.now();}
  }
- const startCards=pending.map(e=>generatedCard(e,true)).join('');
- html=html.slice(0,start)+'<h2>Todos os '+total+' artistas</h2><p class="lead">'+normal.length+' no catálogo de portfólios e '+pending.length+' perfis em construção.</p><div data-profile-ranking><div class="cast-grid" data-completeness-grid>'+normal.map(e=>bySlug[e.slug]||generatedCard(e,false)).join('')+'</div>'+(pending.length?'<h3 id="perfis-em-construcao">Perfis em construção ('+pending.length+')</h3><div class="cast-grid" data-completeness-pending-grid aria-labelledby="perfis-em-construcao">'+startCards+'</div>':'')+'</div></div></main>'+html.slice(stop+end.length);
+ const startCards=pending.map((e,i)=>markNormalIndex(generatedCard(e,true),i)).join('');
+ const normalRank=Object.fromEntries(normal.map((e,i)=>[e.slug,i]));
+ html=html.slice(0,start)+'<h2>Todos os '+total+' artistas</h2><p class="lead">'+normal.length+' no catálogo de portfólios e '+pending.length+' perfis em construção.</p><div data-profile-ranking><div class="cast-grid" data-completeness-grid>'+prioritizeFresh(normal,timestamps).map(e=>markNormalIndex(bySlug[e.slug]||generatedCard(e,false),normalRank[e.slug])).join('')+'</div>'+(pending.length?'<h3 id="perfis-em-construcao">Perfis em construção ('+pending.length+')</h3><div class="cast-grid" data-completeness-pending-grid aria-labelledby="perfis-em-construcao">'+startCards+'</div>':'')+'</div></div></main>'+html.slice(stop+end.length);
  const orderScript='('+temporaryProfileOrder.toString()+')('+JSON.stringify(timestamps)+');';new vm.Script(orderScript);
- html=html.replace('</body>','<script defer src="/artistas/assets/portfolio-recent-order.js"></script></body>');
+ html=html.replace('</body>','<script>'+orderScript+'</script></body>');
  fs.writeFileSync(path.join(root,'artistas','assets','portfolio-recent-order.js'),orderScript,'utf8');
  fs.writeFileSync(catalog,html,'utf8');
- updateDirectory(root,normal,Object.fromEntries(normal.map((e,i)=>[e.slug,i])),fs,path,attr,esc,total);
+ updateDirectory(root,normal,normalRank,fs,path,attr,esc,total,timestamps,orderScript);
  const script='('+runtime.toString()+')('+JSON.stringify(contentRank)+');';new vm.Script(script);
  fs.writeFileSync(path.join(root,'artistas','assets','portfolio-content-order.js'),script,'utf8');
  let pages=0;function walk(d){for(const f of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,f.name);if(f.isDirectory())walk(p);else if(f.name==='index.html'){let s=fs.readFileSync(p,'utf8');if(!/href=["'][^"']*\/artistas\/perfil\//i.test(s)||s.includes('/artistas/assets/portfolio-content-order.js'))continue;const i=s.toLowerCase().lastIndexOf('</body>');if(i<0)throw Error('Sem body '+p);s=s.slice(0,i)+'<script defer src="/artistas/assets/portfolio-content-order.js"></script>'+s.slice(i);fs.writeFileSync(p,s,'utf8');pages++}}}walk(root);
