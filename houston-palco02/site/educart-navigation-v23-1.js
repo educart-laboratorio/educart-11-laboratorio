@@ -158,9 +158,9 @@ if(school&&welcome){
   if(!team||!trigger||document.getElementById('educart-formadores-modal'))return;
   trigger.removeAttribute('data-houston-course-details');
   trigger.id='educart-school-about';
-  trigger.textContent='Quem somos?';
-  trigger.title='Quem somos?';
-  trigger.setAttribute('aria-label','Quem somos?');
+  trigger.textContent='Quem somos';
+  trigger.title='Quem somos';
+  trigger.setAttribute('aria-label','Quem somos');
   trigger.setAttribute('aria-haspopup','dialog');
   trigger.setAttribute('aria-controls','educart-formadores-modal');
   const style=document.createElement('style');
@@ -174,7 +174,7 @@ if(school&&welcome){
   document.head.append(style);
   const dialog=document.createElement('dialog');dialog.id='educart-formadores-modal';
   dialog.setAttribute('aria-labelledby','educart-formadores-title');
-  dialog.innerHTML='<header class="formadores-header"><h2 id="educart-formadores-title">Quem somos?</h2><button type="button" class="formadores-close" aria-label="Fechar" autofocus>×</button></header><div class="formadores-content"></div>';
+  dialog.innerHTML='<header class="formadores-header"><h2 id="educart-formadores-title">Quem somos</h2><button type="button" class="formadores-close" aria-label="Fechar" autofocus>×</button></header><div class="formadores-content"></div>';
   document.body.append(dialog);
   const content=dialog.querySelector('.formadores-content');
   const close=dialog.querySelector('.formadores-close');
