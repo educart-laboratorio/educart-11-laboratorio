@@ -11,7 +11,7 @@ const credit = (label, source, card = label) => ({label, source, card});
 const tracks = [
  ['o-meu-amor','O Meu Amor','#40244a',credit('Canção de Chico Buarque · gravação de Marieta Severo e Elba Ramalho','https://www.chicobuarque.com.br/obra/album/118','Marieta Severo e Elba Ramalho · Chico Buarque')],
  ['deixa-acontecer','Deixa Acontecer','#23433f',credit('Versão de “We’ll Go From There”, de Anastasia. Gravação de referência: John Bolton, Christy Altomare, Derek Klena e elenco da Broadway','https://music.apple.com/us/song/1664564559','“We’ll Go From There” · Anastasia')],
- ['lar','Lar','#463425',null],
+ ['lar','Lar','#463425',credit('Versão de “Home”, de The Wiz. Gravação original da Broadway: Stephanie Mills','https://music.apple.com/us/album/the-wiz-original-cast-recording/79029098','“Home” · The Wiz · Stephanie Mills')],
  ['acorda-amor','Acorda Amor','#412737',credit('Gravação de referência: Chico Buarque, em Sinal Fechado','https://www.chicobuarque.com.br/obra/album/16','Gravação de referência: Chico Buarque')],
  ['bom-dia-como-esta','Bom dia, como está?','#253d5b',null],
  ['como-os-nossos-pais','Como os Nossos Pais','#444329',credit('Canção de Belchior · gravação de referência: Elis Regina','https://www.youtube.com/watch?v=gdgj1kYqiFI','Canção de Belchior · gravação de Elis Regina')],
