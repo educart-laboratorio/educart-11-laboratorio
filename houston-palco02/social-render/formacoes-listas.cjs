@@ -5,7 +5,7 @@ const root=path.join(__dirname,'../site');
 const lists=[
  {paths:['escola/catalogo/curso-de-expressao/index.html'],state:'interest',count:null},
  {paths:['escola/catalogo/palhaco-para-cena/index.html','escola/catalogo/interpretacao-teatral/index.html'],state:'interest',count:null},
- {paths:['escola/formacoes-adicionais/corpoetico/index.html'],state:'confirmed',count:3},
+ {paths:['educart-base.html'],state:'confirmed',count:3},
 ];
 const css='<style>.formation-list-public{margin:14px 0 18px;padding:12px;border:1px solid #6b624d;border-radius:12px;background:#0b1524;color:#f8f1e6}.formation-list-public h2{font:700 18px/1.25 Georgia,serif;color:#ffe0a4;margin:0 0 5px}.formation-list-public p{font-size:12px;line-height:1.45;margin:0 0 8px;color:#d4dce8}.formation-list-public ol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0;padding:0;list-style:none}.formation-list-public li{display:grid;min-height:33px;place-content:center;border:1px solid #566780;border-radius:7px;font:700 13px system-ui;color:#dce5f2}.formation-list-public li[data-confirmed]{background:#163c2f;border-color:#83c7a3;color:#d9ffe7}.formation-list-public li span{display:inline-block;min-width:10px;text-align:center}.formation-list-public small{display:block;margin-top:6px;font-size:11px;color:#bcc9df}</style>';
 for(const e of lists){
@@ -17,9 +17,10 @@ for(const e of lists){
  for(const file of e.paths){
    const at=path.join(root,file);let s=fs.readFileSync(at,'utf8');
    if(confirmed){
-      const anchor='</section><section class="u-pane" id="u-informacoes"';
-      if(!s.includes(anchor))throw Error('Seção de informações mudou: '+file);
-      s=s.replace(anchor,html+anchor);
+      const guide=/<dialog\b[^>]*id="formation-guide"[^>]*>[\s\S]*?<\/dialog>/;
+      const slide=/<section\b[^>]*data-guide-slide="0"[^>]*>[\s\S]*?<\/section>/;
+      if(!guide.test(s)||!slide.test(s.match(guide)[0]))throw Error('Capa do guia CorPoético não encontrada');
+      s=s.replace(guide,g=>g.replace(slide,h=>h.replace('</section>',html+'</section>')));
    }else{
       const anchor='</label></div></div>';
       if(!s.includes(anchor))throw Error('Perfil de formação mudou: '+file);
