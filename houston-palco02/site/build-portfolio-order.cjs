@@ -82,7 +82,7 @@ function runtime(rank){
  if(m.length>f.length+1)throw Error('Alternância impossível sem excluir artistas');
  while(m.length||f.length){const prev=ordered.at(-1);const mustFemale=prev&&men.has(prev.slug);const mustMale=m.length>f.length;const takeMale=m.length&&!mustFemale&&(mustMale||!f.length||contentRank[m[0].slug]<contentRank[f[0].slug]);ordered.push(takeMale?m.shift():f.shift());}
  if(ordered.some((e,i)=>i&&men.has(e.slug)&&men.has(ordered[i-1].slug)))throw Error('Dois perfis masculinos consecutivos');
- entries.splice(0,entries.length,...ordered,...standalone);
+ entries.splice(0,entries.length,...standalone,...ordered);
  const rank=Object.fromEntries(entries.map((e,i)=>[e.slug,i]));
  const catalog=path.join(root,'artistas','todos','index.html');let html=fs.readFileSync(catalog,'utf8');
  const h='<h2>Artistas com monólogo</h2><div class="cast-grid">',split='</div></div><div class="section"><h2>Outros artistas</h2><div class="cast-grid">',end='</div></div></main>';
@@ -93,7 +93,7 @@ function runtime(rank){
  const seen=new Set(),bySlug=Object.fromEntries(cards.filter(card=>!docenteSlugs.has(attr(card.match(/<a\b[^>]*>/i)[0],'href').match(/\/artistas\/perfil\/([^/]+)\//)?.[1])).map(card=>{const slug=attr(card.match(/<a\b[^>]*>/i)[0],'href').match(/\/artistas\/perfil\/([^/]+)\//)?.[1];if(!slug||seen.has(slug)||!(slug in rank))throw Error('Cartão sem perfil único: '+slug);seen.add(slug);return [slug,card]}));
  for(const e of entries)if(!bySlug[e.slug]){
   const initials=e.name.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase(),avatar=e.avatar?'<img src="'+esc(e.avatar)+'" alt="Registro do acervo de '+esc(e.name)+'" loading="lazy">':esc(initials);
-  bySlug[e.slug]='<a class="cast" data-artist-card="'+esc(e.name)+'" data-cast-entry="'+(e.videos?'monologo':'inicial')+'" href="/artistas/perfil/'+esc(e.slug)+'/" title="Abrir perfil de '+esc(e.name)+'"><span class="avatar">'+avatar+'</span><span><strong>'+esc(e.name)+'</strong><small>Ver perfil ↗</small></span></a>';
+  bySlug[e.slug]='<a class="cast" data-artist-card="'+esc(e.name)+'" data-cast-entry="'+(e.videos?'monologo':'inicial')+'" href="/artistas/perfil/'+esc(e.slug)+'/" title="Abrir perfil de '+esc(e.name)+'"><span class="avatar">'+avatar+'</span><span><strong>'+esc(e.name)+'</strong><small'+(e.slug==='vic-ribeiro'?' class="has"':'')+'>Ver perfil ↗</small></span></a>';
  }
  initial.sort((a,b)=>a.name.localeCompare(b.name,"pt-BR"));
  const total=entries.length+initial.length;
