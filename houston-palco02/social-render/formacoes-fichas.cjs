@@ -12,6 +12,8 @@ const css='<style id="educart-formations-sheet-v1">'+
 '.formation-summary-sheet .fss-meta li{margin:0;border:1px solid #807253;border-radius:99px;background:#121d31;color:#ffe1ae;padding:3px 8px;font:650 12px/1.4 system-ui}'+
 '.formation-summary-sheet .fss-actions{grid-column:1/-1;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:7px}'+
 '.formation-summary-sheet .fss-actions a,.formation-summary-sheet .fss-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;box-sizing:border-box;font:750 13px/1.25 system-ui;text-align:center;text-decoration:none;padding:9px 12px;border-radius:9px}'+
+'.formation-original-poster{display:grid;grid-template-columns:minmax(122px,188px) minmax(0,1fr);gap:clamp(10px,3vw,22px);align-items:center;margin:0 0 14px;padding:clamp(10px,2vw,16px);border:1px solid #556582;border-radius:15px;background:linear-gradient(145deg,#152743,#111b2d);color:#f8f2e8}'+
+'.formation-original-poster a:first-child{display:block;min-width:0}.formation-original-poster img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:contain;border-radius:9px}.formation-original-poster figcaption{min-width:0;font:650 clamp(13px,3.5vw,17px)/1.35 system-ui}.formation-original-poster figcaption strong{display:block;margin-bottom:6px;color:#fff4df}.formation-original-poster figcaption a{color:#ffe0a4;text-decoration:underline;display:inline-block;padding:8px 0;font-size:13px}'+
 '.formation-summary-sheet .fss-actions .interest{background:#176747;color:#fff;border:1px solid #73cda5}.formation-summary-sheet .fss-kicker:empty{display:none}'+
 '.formation-summary-sheet .formation-feedback{grid-column:1/-1}.formation-summary-sheet .fss-actions+label input{max-width:100%}'+
 '@media(min-width:720px){.formation-summary-sheet{grid-template-columns:minmax(0,1fr) 144px;align-items:start;gap:12px 19px}.formation-summary-sheet .fss-photo{grid-column:2;grid-row:1/4}.formation-summary-sheet .fss-meta,.formation-summary-sheet .fss-actions{grid-column:1}}'+
@@ -35,6 +37,12 @@ for(const o of rows)for(const slug of o.routes){
  s=s.replace(old,'<!-- formation-summary-sheet-slot -->');
  s=s.replace(/<p class="lead">[^<]*<\/p>/,'').replace(/<p class="catalog-soon-note">[^<]*<\/p>/,'');
  s=s.replace('<!-- formation-summary-sheet-slot -->',sheet({...o,tag:'h1',cta:cta.replace('class="formation-cta"','class="formation-cta fss-actions"'),feedback}));
+ if(slug==='curso-de-expressao'){
+  const art="<figure class=\"formation-original-poster\" aria-labelledby=\"original-poster-caption\"><a href=\"/escola/catalogo/media/curso-de-expressao-cartaz-oficial.jpg\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Ampliar o cartaz do Curso de Expressão\"><img src=\"/escola/catalogo/media/curso-de-expressao-cartaz-oficial.jpg\" width=\"1080\" height=\"1350\" loading=\"lazy\" decoding=\"async\" alt=\"Cartaz azul original do encontro inaugural do Curso de Expressão\"></a><figcaption id=\"original-poster-caption\"><strong>Cartaz do encontro inaugural</strong><a href=\"/escola/catalogo/media/curso-de-expressao-cartaz-oficial.jpg\" target=\"_blank\" rel=\"noopener noreferrer\">Ampliar cartaz ↗</a></figcaption></figure>";
+  const records='<section class="formation-front"';
+  if(!s.includes(records))throw Error('Registros do Curso de Expressão não encontrados');
+  s=s.replace(records,art+records).replace(/<a\b[^>]*>Ver flyer original ↗<\/a>/,'');
+ }
  s=s.replace('</head>',css+'</head>');
  fs.writeFileSync(file,s);
 }
