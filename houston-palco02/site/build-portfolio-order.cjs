@@ -34,6 +34,35 @@ function runtime(rank){
  }
  for(const p of parents){if(location.pathname.replace(/index\.html$/,'').replace(/\/$/,'')==='/artistas/todos')continue;const items=[...p.children].map(n=>({n,s:slugs(n)})).filter(x=>x.s.length===1),sorted=items.slice().sort((a,b)=>rank[a.s[0]]-rank[b.s[0]]);if(items.every((x,i)=>x.n===sorted[i].n))continue;const slots=items.map(x=>{const m=document.createComment("educart-order");x.n.before(m);x.n.remove();return m});slots.forEach((m,i)=>m.replaceWith(sorted[i].n))}
 }
+function temporaryProfileOrder(updates){
+ const root=document.querySelector('[data-profile-ranking]');
+ const activeGrid=root?.querySelector('[data-completeness-grid]');
+ const pendingGrid=root?.querySelector('[data-completeness-pending-grid]');
+ if(!activeGrid)return;
+ const main=[...activeGrid.children],pending=pendingGrid?[...pendingGrid.children]:[];
+ const entries=[...main,...pending].map((node,index)=>({node,index,slug:node.getAttribute('href')?.match(/\/artistas\/perfil\/([^/]+)\//)?.[1]}));
+ let timer;
+ const day=24*60*60*1000;
+ function render(){
+  clearTimeout(timer);
+  const now=Date.now();
+  const priority=entries.filter(e=>Number.isFinite(updates[e.slug])&&updates[e.slug]<=now&&now<updates[e.slug]+day).sort((a,b)=>updates[b.slug]-updates[a.slug]||a.index-b.index);
+  const featured=new Set(priority.map(e=>e.node));
+  const top=[...priority.map(e=>e.node),...main.filter(card=>!featured.has(card))];
+  const bottom=pending.filter(card=>!featured.has(card));
+  const focus=document.activeElement;
+  function place(container,cards){if(!container)return;cards.forEach((card,i)=>{if(container.children[i]!==card)container.insertBefore(card,container.children[i]||null);});}
+  place(activeGrid,top);place(pendingGrid,bottom);
+  entries.forEach(e=>{const on=featured.has(e.node);e.node.toggleAttribute('data-profile-highlight',on);let badge=e.node.querySelector('.profile-recent-badge');if(on&&!badge){badge=document.createElement('span');badge.className='profile-recent-badge';badge.textContent='Atualizado';e.node.lastElementChild.append(badge);}else if(!on&&badge)badge.remove();});
+  if(focus?.matches?.('[data-artist-card]')&&focus!==document.activeElement)focus.focus({preventScroll:true});
+  const boundaries=Object.values(updates).flatMap(ts=>[ts,ts+day]).filter(ts=>ts>now);
+  if(boundaries.length)timer=setTimeout(render,Math.min(2147483647,Math.max(0,Math.min(...boundaries)-now)));
+ }
+ render();
+ window.addEventListener('pageshow',render);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
+}
+
 (function generate(){
  const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
  const root=__dirname,dir=path.join(root,'artistas','perfil');
@@ -46,6 +75,8 @@ function runtime(rank){
  const useful=tag=>{const src=decode(attr(tag,'src'));return src&&!/placeholder|default-avatar|avatar-default|i\.ytimg\.com|logo|og-image/i.test(src)&&(/^https:\/\//.test(src)||src.startsWith('/')&&fs.existsSync(path.join(root,src.slice(1))))?src:''};
  const pane=(body,id)=>body.match(new RegExp('<section\\b(?=[^>]*\\bid=["\\x27]u-'+id+'["\\x27])[^>]*>([\\s\\S]*?)<\\/section>','i'))?.[1]||'';
  const entries=[],initial=[];
+ const profileData=require('./artistas/assets/portfolio-catalog.json');
+ const byPortfolioSlug=new Map(profileData.profiles.map(p=>[p.slug,p]));
  function correctName(d){for(const f of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,f.name);if(f.isDirectory())correctName(p);else if(f.name==='index.html'||f.name==='educart-base.html'){const old=fs.readFileSync(p,'utf8'),next=old.replace(/João Toti/g,'João Todt').replace(/Joao Toti/g,'João Todt');if(next!==old)fs.writeFileSync(p,next,'utf8')}}}correctName(root);
  for(const slug of fs.readdirSync(dir).sort()){
   if(docenteSlugs.has(slug))continue; // perfil institucional, não integra o catálogo de casting.
@@ -54,7 +85,12 @@ function runtime(rank){
   // Conte os perfis em construção, sem incluí-los na vitrine de portfólios.
   if (/<body\s+class="ps-body"/i.test(html)) {
     const name=plain(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]||slug);
-    initial.push({slug,name});
+    const p=byPortfolioSlug.get(slug);
+    const photoUrls=new Set([p?.portrait?.src,...(p?.gallery||[]).map(g=>g.src)].filter(Boolean));
+    const words=[p?.trajectory,p?.release].filter(Boolean).join(' ').split(/\s+/).filter(Boolean).length;
+    const videos=Number(Boolean(p?.introVideo))+(p?.workVideos?.length||0);
+    const score=(p?.portrait?16:0)+Math.min(photoUrls.size,40)*3+Math.min(videos,12)*12+Math.min(words/8,28)+Math.min(p?.credits?.length||0,8)*2;
+    initial.push({slug,name,score,avatar:p?.portrait?.src||'',hasPortfolio:Boolean(p?.portrait&&p?.bio&&photoUrls.size>=3)});
     continue;
   }
   const body=html.slice(html.search(/<body\b/i)).replace(/<script\b[\s\S]*?<\/script>/gi,'').replace(/<style\b[\s\S]*?<\/style>/gi,'');
@@ -95,13 +131,31 @@ function runtime(rank){
   const initials=e.name.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase(),avatar=e.avatar?'<img src="'+esc(e.avatar)+'" alt="Registro do acervo de '+esc(e.name)+'" loading="lazy">':esc(initials);
   bySlug[e.slug]='<a class="cast" data-artist-card="'+esc(e.name)+'" data-cast-entry="'+(e.videos?'monologo':'inicial')+'" href="/artistas/perfil/'+esc(e.slug)+'/" title="Abrir perfil de '+esc(e.name)+'"><span class="avatar">'+avatar+'</span><span><strong>'+esc(e.name)+'</strong><small'+(e.slug==='vic-ribeiro'?' class="has"':'')+'>Ver perfil ↗</small></span></a>';
  }
- initial.sort((a,b)=>a.name.localeCompare(b.name,"pt-BR"));
- const total=entries.length+initial.length;
- const startCards=initial.map(e=>{
+ const byCompleteness=(a,b)=>b.score-a.score||a.name.localeCompare(b.name,'pt-BR');
+ const promoted=initial.filter(e=>e.hasPortfolio);
+ const pending=initial.filter(e=>!e.hasPortfolio).sort(byCompleteness);
+ const normal=[...entries,...promoted].sort((a,b)=>Number(Boolean(b.avatar))-Number(Boolean(a.avatar))||byCompleteness(a,b));
+ const total=normal.length+pending.length;
+ const generatedCard=(e,construction)=>{
    const initials=e.name.split(/\s+/).filter(Boolean).slice(0,2).map(x=>Array.from(x)[0]).join('').toUpperCase();
-   return '<a class="cast" data-artist-card="'+esc(e.name)+'" data-cast-entry="inicial" href="/artistas/perfil/'+esc(e.slug)+'/" title="Abrir perfil de '+esc(e.name)+'"><span class="avatar" aria-hidden="true">'+esc(initials)+'</span><span><strong>'+esc(e.name)+'</strong><small>Perfil em construção ↗</small></span></a>';
- }).join('');
- html=html.slice(0,start)+'<h2>Todos os '+total+' artistas</h2><p class="lead">'+entries.length+' no catálogo de portfólios e '+initial.length+' perfis em construção.</p><div class="cast-grid">'+entries.map(e=>bySlug[e.slug]).join('')+(initial.length?'</div><h3 id="perfis-em-construcao">Perfis em construção ('+initial.length+')</h3><div class="cast-grid" aria-labelledby="perfis-em-construcao">'+startCards:'')+html.slice(stop);
+   const portrait=e.avatar?'<img src="'+esc(e.avatar)+'" loading="lazy" alt="">':esc(initials);
+   return '<a class="cast" data-artist-card="'+esc(e.name)+'" data-cast-entry="inicial" href="/artistas/perfil/'+esc(e.slug)+'/" title="Abrir perfil de '+esc(e.name)+'"><span class="avatar" aria-hidden="true">'+portrait+'</span><span><strong>'+esc(e.name)+'</strong><small>'+(construction?'Perfil em construção':'Ver perfil')+' ↗</small></span></a>';
+ };
+ const timestamps={};
+ const refreshes=require('./artistas/assets/profile-updates.json');
+ for(const [slug,value] of Object.entries(refreshes.published||{})){
+   const ts=Date.parse(value);
+   if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)||!Number.isFinite(ts))throw Error('Data de destaque inválida: '+slug);
+   timestamps[slug]=ts;
+ }
+ if(process.env.VERCEL_ENV==='preview'){
+   for(const slug of refreshes.preview||[]){if(!normal.some(e=>e.slug===slug)&&!pending.some(e=>e.slug===slug))throw Error('Perfil de prévia desconhecido: '+slug);timestamps[slug]=Date.now();}
+ }
+ const startCards=pending.map(e=>generatedCard(e,true)).join('');
+ html=html.slice(0,start)+'<h2>Todos os '+total+' artistas</h2><p class="lead">'+normal.length+' no catálogo de portfólios e '+pending.length+' perfis em construção.</p><div data-profile-ranking><div class="cast-grid" data-completeness-grid>'+normal.map(e=>bySlug[e.slug]||generatedCard(e,false)).join('')+'</div>'+(pending.length?'<h3 id="perfis-em-construcao">Perfis em construção ('+pending.length+')</h3><div class="cast-grid" data-completeness-pending-grid aria-labelledby="perfis-em-construcao">'+startCards+'</div>':'')+'</div></div></main>'+html.slice(stop+end.length);
+ const orderScript='('+temporaryProfileOrder.toString()+')('+JSON.stringify(timestamps)+');';new vm.Script(orderScript);
+ html=html.replace('</head>','<style>.profile-recent-badge{display:inline-block;margin-top:3px;padding:2px 7px;background:#242134;border:1px solid #ab8752;border-radius:999px;color:#ffe1a8;font-size:.73rem;font-weight:700}</style></head>').replace('</body>','<script defer src="/artistas/assets/portfolio-recent-order.js"></script></body>');
+ fs.writeFileSync(path.join(root,'artistas','assets','portfolio-recent-order.js'),orderScript,'utf8');
  fs.writeFileSync(catalog,html,'utf8');
  updateDirectory(root,entries,rank,fs,path,attr,esc,total);
  const script='('+runtime.toString()+')('+JSON.stringify(contentRank)+');';new vm.Script(script);
