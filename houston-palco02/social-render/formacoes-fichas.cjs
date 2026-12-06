@@ -28,8 +28,8 @@ const css='<style id="educart-formations-sheet-v1">'+
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const details={
  expressao:['100','50','2 horas de prática','Um encontro para explorar corpo, voz, mente e emoção.','Alunos regulares do Curso Formador ou quem já fez Autoconhecimento com Felipe Bispo na Gnosis.'],
- fernando:['400','200','4 horas de interpretação teatral','Prática de cena para quem está começando ou já tem experiência.','Membros EducART, alunos regulares e egressos do Curso Formador.'],
- corpoetico:['400','200','4 horas com Aline Nepomuceno','Escuta, presença e expressão a partir das suas vivências.','Membros EducART, alunos regulares e egressos do Curso Formador.']
+ fernando:['400','200','4 horas de interpretação teatral','Prática de cena para quem está começando ou já tem experiência.','Estudantes da Oficina de Atores Salvador e membros EducART pagam meia.'],
+ corpoetico:['400','200','4 horas com Aline Nepomuceno','Escuta, presença e expressão a partir das suas vivências.','Estudantes da Oficina de Atores Salvador e membros EducART pagam meia.']
 };
 const prices=(kind,guide=false)=>{
  const offer=details[kind];if(!offer)return '';
