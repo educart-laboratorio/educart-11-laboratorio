@@ -36,3 +36,32 @@ for(const e of lists){
    fs.writeFileSync(at,s);
  }
 }
+ 
+// A janela Quem somos / Equipe segue o status publicado no catálogo, não uma lista manual.
+{
+ const catalog=fs.readFileSync(path.join(root,'escola/catalogo/index.html'),'utf8');
+ const ranks={active:0,soon:1,formulation:2};
+ const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const byTeacher=new Map();
+ for(const m of catalog.matchAll(/<a\b[^>]*data-catalog-status="([^"]+)"[^>]*>[\s\S]*?<\/a>/g)){
+   const teacher=m[0].match(/<strong>[^<]+<\/strong>\s*<span>([^<]+)<\/span>/)?.[1];
+   const rank=ranks[m[1]];
+   if(!teacher||rank===undefined)continue;
+   const key=normalize(teacher);
+   byTeacher.set(key,Math.min(byTeacher.get(key)??3,rank));
+ }
+ const file=path.join(root,'educart-base.html');
+ const source=fs.readFileSync(file,'utf8');
+ const card=/<article\b[^>]*class="conhecaPerson"[^>]*>[\s\S]*?<\/article>/g;
+ const matches=[...source.matchAll(card)];
+ if(matches.length<3||!byTeacher.size)throw Error('Verifique os cartões e estados dos formadores.');
+ const ordered=matches.map((m,i)=>{
+   const name=m[0].match(/<h3[^>]*>([^<]+)<\/h3>/)?.[1];
+   if(!name)throw Error('Cartão de formador sem nome');
+   return {markup:m[0],i,rank:byTeacher.get(normalize(name))??3};
+ }).sort((a,b)=>a.rank-b.rank||a.i-b.i);
+ let cursor=0;
+ const ranked=source.replace(card,()=>{const i=cursor++,e=ordered[i];return e.markup.replace(/NOSSA EQUIPE · \d+/, 'NOSSA EQUIPE · '+String(i+1).padStart(2,'0'));});
+ fs.writeFileSync(file,ranked);
+ console.log('Formadores ordenados por status de suas formações no catálogo.');
+}
