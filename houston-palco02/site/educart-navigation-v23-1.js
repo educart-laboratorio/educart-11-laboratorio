@@ -559,9 +559,9 @@ const css=`
 #educart-catalog-dialog[open]{display:flex;flex-direction:column}
 #educart-catalog-dialog[open][data-view="detail"]{width:min(900px,calc(100vw - 22px));height:min(800px,92dvh)}
 #educart-catalog-dialog [hidden]{display:none!important}
-#educart-catalog-dialog .catalog-toolbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 10px 2px;min-height:43px}
-#educart-catalog-dialog .catalog-toolbar button{color:#f8f3ec;background:#24324a;border:1px solid #566383;border-radius:10px;min-height:34px;padding:4px 12px;font:700 14px system-ui;cursor:pointer}
-#educart-catalog-dialog .catalog-close{margin-left:auto;font-size:20px!important;min-width:38px}
+#educart-catalog-dialog .catalog-toolbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px 4px;min-height:54px}
+#educart-catalog-dialog .catalog-toolbar button{color:#f8f3ec;background:#24324a;border:1px solid #566383;border-radius:10px;min-height:44px;padding:4px 12px;font:700 14px system-ui;cursor:pointer}
+#educart-catalog-dialog .catalog-close{margin-left:auto;font-size:20px!important;min-width:44px}
 #educart-catalog-dialog button:focus-visible,#educart-catalog-dialog a:focus-visible{outline:3px solid #f0c787;outline-offset:2px}
 #educart-catalog-dialog .catalog-grid{min-height:0;overflow:auto;overscroll-behavior:contain;padding:6px 12px 12px}
 #educart-catalog-dialog .exp-index{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:0}
