@@ -10,18 +10,13 @@ const css='<style id="educart-formations-sheet-v1">'+
 '.formation-summary-sheet .fss-photo{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 36%;border:1px solid #ad8959;border-radius:10px;background:#222f49;display:block;box-sizing:border-box}'+
 '.formation-summary-sheet .fss-meta{grid-column:1/-1;margin:0;list-style:none;padding:0;display:flex;gap:5px;flex-wrap:wrap}'+
 '.formation-summary-sheet .fss-meta li{margin:0;border:1px solid #807253;border-radius:99px;background:#121d31;color:#ffe1ae;padding:3px 8px;font:650 12px/1.4 system-ui}'+
-".fss-investment{grid-column:1/-1;width:100%;min-width:0;box-sizing:border-box;padding:10px 0 4px;margin:2px 0 4px}"+
-".fss-investment-heading{display:flex;align-items:center;gap:9px;margin:0 0 8px;color:#efcf94;font:750 10px/1.2 system-ui;letter-spacing:.10em;text-transform:uppercase}.fss-investment-heading::after{content:\"\";flex:1;height:1px;background:linear-gradient(90deg,#c4a16c80,#c4a16c17)}"+
-".fss-pricing{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(7px,1.6vw,14px);align-items:stretch}"+
-".fss-pricing .fss-price{position:relative;isolation:isolate;display:flex;min-width:0;flex-direction:column;min-height:128px;gap:5px;padding:clamp(10px,2.5vw,16px);border:1px solid #7f99bd;border-radius:14px;background:radial-gradient(ellipse at 20% 0%,#365481 0%,transparent 58%),linear-gradient(145deg,#253955,#111e34 76%);box-shadow:inset 0 1px 0 #edf4ff24,0 7px 20px #050a1560;color:#f7f8fd;box-sizing:border-box}"+
-".fss-price::before{content:\"\";height:2px;width:27px;display:block;margin:0 0 2px;border-radius:4px;background:#afc7ec}"+
-".fss-pricing .fss-price--student{border-color:#ffe1a4;background:radial-gradient(ellipse at 15% 1%,#fff1ca 0%,transparent 67%),linear-gradient(147deg,#efcb86,#b9894b);color:#291c10;box-shadow:inset 0 1px 0 #fff9df,0 7px 20px #050a154d}"+
-".fss-price--student::before{background:#79501f}.fss-pricing .fss-price-label{font:750 clamp(11px,2.9vw,14px)/1.2 system-ui;letter-spacing:.01em;overflow-wrap:break-word}"+
-".fss-pricing .fss-price strong{display:flex;align-items:baseline;gap:3px;font:750 clamp(30px,7.6vw,50px)/.98 system-ui;font-variant-numeric:tabular-nums;letter-spacing:-.055em;white-space:nowrap;color:inherit}.fss-pricing .fss-price strong b{font-size:.42em;font-weight:750;letter-spacing:0}"+
-".fss-pricing .fss-price .fss-price-note{display:block;color:#dae7fb;font:550 clamp(11px,2.8vw,13px)/1.35 system-ui;padding-top:7px;margin-top:3px;border-top:1px solid #c5d6f64d;overflow-wrap:break-word}.fss-pricing .fss-price--student .fss-price-note{color:#382513;border-color:#53310e49}.fss-price-note span{display:block}.fss-price-note span+span{margin-top:4px}"+
-".fss-investment-caption{display:block;color:#edd8b6;font:550 clamp(11px,2.9vw,13px)/1.35 system-ui;margin-top:8px}"+
-".fss-pricing button{display:block;margin-top:auto;padding:7px 5px;min-height:40px;border:1px solid #b5c7e8;border-radius:8px;background:#111b2d;color:#fff;font:700 clamp(11px,2.9vw,13px)/1.2 system-ui}.fss-price--student button{border-color:#4d3115;background:#3f2a18;color:#fff3d3}"+
-"@media(min-width:720px){.formation-summary-sheet .fss-investment{grid-column:1}}"+
+".fss-investment{grid-column:1/-1;width:100%;min-width:0;box-sizing:border-box;margin:4px 0 7px}"+
+".fss-investment .fss-offer{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px clamp(12px,3vw,24px);align-items:center;position:relative;box-sizing:border-box;padding:clamp(12px,3.4vw,24px);border:1px solid #dab579;border-radius:16px;background:radial-gradient(ellipse at 5% 0%,#365281 0%,transparent 70%),linear-gradient(140deg,#253655,#101b2d 88%);color:#fff2d6;box-shadow:inset 0 1px 0 #ffe7b63b,0 7px 21px #080e1c59}"+
+".fss-offer-authority{display:grid;gap:5px;min-width:0}.fss-offer-label{color:#f6d799;font:800 clamp(10px,2.8vw,12px)/1.2 system-ui;letter-spacing:.07em;text-transform:uppercase}.fss-offer-authority strong{display:flex;align-items:baseline;gap:3px;color:#fff0c7;font:800 clamp(32px,8.6vw,54px)/1 system-ui;letter-spacing:-.06em;white-space:nowrap}.fss-offer-authority strong b{font-size:.40em;letter-spacing:0;font-weight:750}"+
+".fss-offer-details{color:#eaf0fa;font:550 clamp(12px,3vw,15px)/1.4 system-ui;padding-left:clamp(9px,2vw,16px);border-left:1px solid #c0a77970}.fss-offer-details strong{display:block;font-weight:750;margin-bottom:3px;color:#fff1d6}"+
+".fss-investment .fss-house{border-left:2px solid #b78d58;padding:2px 0 2px 10px;margin:9px 0 0 1px;color:#e1e8f4;font:500 clamp(11px,2.7vw,13px)/1.4 system-ui}.fss-house strong{color:#f8dc9f;font-weight:780}.fss-house span{display:block;margin-top:2px}"+
+".fss-investment .fss-offer button{grid-column:1/-1;justify-self:start}.fss-investment button{border:1px solid #b39868;background:#182640;border-radius:8px;padding:7px 10px;margin-top:5px;min-height:40px;color:#fff2d7;font:700 12px/1.2 system-ui}"+
+"@media(max-width:340px){.fss-investment .fss-offer{grid-template-columns:1fr}.fss-offer-details{padding-left:0;border-left:none}}@media(min-width:720px){.formation-summary-sheet .fss-investment{grid-column:1}}"+
 '.formation-summary-sheet .fss-actions{grid-column:1/-1;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:7px}'+
 '.formation-summary-sheet .fss-actions a,.formation-summary-sheet .fss-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;box-sizing:border-box;font:750 13px/1.25 system-ui;text-align:center;text-decoration:none;padding:9px 12px;border-radius:9px}'+
 '.formation-original-poster{display:grid;grid-template-columns:minmax(122px,188px) minmax(0,1fr);gap:clamp(10px,3vw,22px);align-items:center;margin:0 0 14px;padding:clamp(10px,2vw,16px);border:1px solid #556582;border-radius:15px;background:linear-gradient(145deg,#152743,#111b2d);color:#f8f2e8}'+
@@ -31,23 +26,23 @@ const css='<style id="educart-formations-sheet-v1">'+
 '@media(min-width:720px){.formation-summary-sheet{grid-template-columns:minmax(0,1fr) 144px;align-items:start;gap:12px 19px}.formation-summary-sheet .fss-photo{grid-column:2;grid-row:1/4}.formation-summary-sheet .fss-meta,.formation-summary-sheet .fss-actions{grid-column:1}}'+
 '</style>';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const details={
+ expressao:['100','50','2 horas de prática','Um encontro para explorar corpo, voz, mente e emoção.','Alunos regulares do Curso Formador ou quem já fez Autoconhecimento com Felipe Bispo na Gnosis.'],
+ fernando:['400','200','4 horas de interpretação teatral','Prática de cena para quem está começando ou já tem experiência.','Membros EducART, alunos regulares e egressos do Curso Formador.'],
+ corpoetico:['400','200','4 horas com Aline Nepomuceno','Escuta, presença e expressão a partir das suas vivências.','Membros EducART, alunos regulares e egressos do Curso Formador.']
+};
 const prices=(kind,guide=false)=>{
- if(!kind)return '';
- const inaugural=kind==='inaugural', general=inaugural?'100':'400', student=inaugural?'50':'200';
- const eligibility=inaugural?'<span>Alunos regulares do Curso Formador</span><span>ou quem já fez Autoconhecimento com Felipe Bispo na Gnosis.</span>':'<span>Alunos regulares e egressos do Curso Formador.</span>';
- const amount=n=>'<strong aria-label="'+n+' reais"><b>R&#36;</b> '+n+'</strong>';
- const plan=(id,label)=>guide?'<button type="button" data-guide-plan="'+id+'">'+label+'</button>':'';
- return '<div class="fss-investment"><span class="fss-investment-heading">Investimento na formação</span><div class="fss-pricing">'+
- '<article class="fss-price"><span class="fss-price-label">Público geral</span>'+amount(general)+'<small class="fss-price-note">Formação aberta ao público.</small>'+plan('geral','Inscrever-se')+'</article>'+
- '<article class="fss-price fss-price--student"><span class="fss-price-label">Valor de estudante</span>'+amount(student)+'<small class="fss-price-note">'+eligibility+'</small>'+plan('educart','Inscrever como estudante')+'</article>'+
- '</div><small class="fss-investment-caption">Quem investe na própria formação abre novos caminhos.</small></div>';
+ const offer=details[kind];if(!offer)return '';
+ const [general,house,headline,body,eligibility]=offer;
+ const button=(id,label)=>guide?'<button type="button" data-guide-plan="'+id+'">'+label+'</button>':'';
+ return '<div class="fss-investment" aria-label="Investimento na formação"><div class="fss-offer"><div class="fss-offer-authority"><span class="fss-offer-label">Investimento</span><strong aria-label="'+general+' reais"><b>R&#36;</b> '+general+'</strong></div><div class="fss-offer-details"><strong>'+esc(headline)+'</strong>'+esc(body)+'</div>'+button('geral','Inscrever-se')+'</div><div class="fss-house"><strong>Valor da casa: R&#36;&nbsp;'+house+'</strong><span>'+esc(eligibility)+'</span>'+button('educart','Inscrever com valor da casa')+'</div></div>';
 };
 const sheet=(o)=>'<section class="formation-summary-sheet" aria-labelledby="formation-sheet-name"><div class="fss-copy"><span class="fss-kicker">'+esc(o.status)+'</span><'+o.tag+' class="fss-title" id="formation-sheet-name">'+esc(o.title)+'</'+o.tag+'><p class="fss-educator">'+esc(o.name)+'</p><p class="fss-lead">'+esc(o.lead)+'</p></div><img class="fss-photo" alt="Retrato de '+esc(o.name)+'" src="'+esc(o.photo)+'" width="144" height="180"><ul class="fss-meta" aria-label="Ficha da formação">'+o.meta.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+prices(o.pricing)+o.cta+(o.feedback||'')+'</section>';
 const rows=[
  {routes:['curso-de-expressao'],title:'Curso de Expressão',name:'Felipe Bispo',photo:'/artistas/perfil/felipe-bispo/galeria/fotos/1aMRLMC8cBjoxookEkCzbElIaOzmQGKW7.webp',
- status:'ENCONTRO INAUGURAL · EM BREVE',lead:'Encontro inaugural que integra corpo, voz, mente e emoção para explorar a expressão e o autoconhecimento.',meta:['2 horas','10 vagas','Data a confirmar'],pricing:'inaugural'},
+ status:'ENCONTRO INAUGURAL · EM BREVE',lead:'Encontro inaugural que integra corpo, voz, mente e emoção para explorar a expressão e o autoconhecimento.',meta:['2 horas','10 vagas','Data a confirmar'],pricing:'expressao'},
  {routes:['interpretacao-teatral','palhaco-para-cena'],title:'Interpretação Teatral',name:'Fernando Santana',photo:'/escola/catalogo/media/fernando-santana.webp',
- status:'FORMAÇÃO ESPECIAL · EM BREVE',lead:'Uma vivência de interpretação teatral a partir da prática de Fernando Santana como ator. Aberta a pessoas com ou sem experiência em teatro.',meta:['4 horas','10 vagas','Janeiro de 2027 · data a confirmar'],pricing:'standard'}
+ status:'FORMAÇÃO ESPECIAL · EM BREVE',lead:'Uma vivência de interpretação teatral a partir da prática de Fernando Santana como ator. Aberta a pessoas com ou sem experiência em teatro.',meta:['4 horas','10 vagas','Janeiro de 2027 · data a confirmar'],pricing:'fernando'}
 ];
 for(const o of rows)for(const slug of o.routes){
  const file=path.join(root,'escola/catalogo',slug,'index.html');
@@ -78,10 +73,11 @@ for(const o of rows)for(const slug of o.routes){
  if(!group||!guide.test(s)||!slide.test(s.match(guide)[0]))throw Error('Guia vivo do CorPoético não encontrado');
  const intro=sheet({tag:'h3',title:'CorPoÉtico',name:'Aline Nepomuceno',photo:'/artistas/assets/perfis-album/aline-nepomuceno-retrato-colorido.webp',status:'FORMAÇÃO ESPECIAL · ATIVA',
  lead:'Investigue a poética do corpo a partir das suas vivências e memórias, em uma oficina para atores e não atores.',
- meta:['13 de dezembro','Casa Gameleira','4 horas'],pricing:'standard',cta:'<div class="fss-actions"><a class="interest" href="'+esc(group)+'" target="_blank" rel="noopener noreferrer">Tenho interesse</a></div>'});
+ meta:['13 de dezembro','Casa Gameleira','4 horas'],pricing:'corpoetico',cta:'<div class="fss-actions"><a class="interest" href="'+esc(group)+'" target="_blank" rel="noopener noreferrer">Tenho interesse</a></div>'});
  const oldPlans=/<div class="guide-price-grid">[\s\S]*?<\/div><p class="guide-motto">/;
  if(!oldPlans.test(s.match(guide)[0]))throw Error('Etapa de investimento do guia não encontrada');
- s=s.replace(guide,g=>g.replace(oldPlans,()=>prices('standard',true)+'<p class="guide-motto">').replace('id="guide-title">Guia CorPoético','id="guide-title">Guia da formação').replace(slide,h=>{
+ s=s.replaceAll('Opção escolhida: Atores EducART · R\u0024 200 (benefício sujeito à validação).','Opção escolhida: Valor da casa · R\u0024 200 (a equipe confirma o vínculo).');
+ s=s.replace(guide,g=>g.replace(oldPlans,()=>prices('corpoetico',true)+'<p class="guide-motto">').replace('id="guide-title">Guia CorPoético','id="guide-title">Guia da formação').replace(slide,h=>{
    const listAt=h.indexOf('<section class="formation-list-public"');
    if(listAt<0)throw Error('Lista pública do guia não encontrada');
    const start=h.indexOf('>')+1;
