@@ -53,7 +53,7 @@ function temporaryProfileOrder(updates){
   const focus=document.activeElement;
   function place(container,cards){if(!container)return;cards.forEach((card,i)=>{if(container.children[i]!==card)container.insertBefore(card,container.children[i]||null);});}
   place(activeGrid,top);place(pendingGrid,bottom);
-  entries.forEach(e=>{const on=featured.has(e.node);e.node.toggleAttribute('data-profile-highlight',on);let badge=e.node.querySelector('.profile-recent-badge');if(on&&!badge){badge=document.createElement('span');badge.className='profile-recent-badge';badge.textContent='Atualizado';e.node.lastElementChild.append(badge);}else if(!on&&badge)badge.remove();});
+  entries.forEach(e=>e.node.toggleAttribute('data-profile-highlight',featured.has(e.node)));
   if(focus?.matches?.('[data-artist-card]')&&focus!==document.activeElement)focus.focus({preventScroll:true});
   const boundaries=Object.values(updates).flatMap(ts=>[ts,ts+day]).filter(ts=>ts>now);
   if(boundaries.length)timer=setTimeout(render,Math.min(2147483647,Math.max(0,Math.min(...boundaries)-now)));
@@ -154,7 +154,7 @@ function temporaryProfileOrder(updates){
  const startCards=pending.map(e=>generatedCard(e,true)).join('');
  html=html.slice(0,start)+'<h2>Todos os '+total+' artistas</h2><p class="lead">'+normal.length+' no catálogo de portfólios e '+pending.length+' perfis em construção.</p><div data-profile-ranking><div class="cast-grid" data-completeness-grid>'+normal.map(e=>bySlug[e.slug]||generatedCard(e,false)).join('')+'</div>'+(pending.length?'<h3 id="perfis-em-construcao">Perfis em construção ('+pending.length+')</h3><div class="cast-grid" data-completeness-pending-grid aria-labelledby="perfis-em-construcao">'+startCards+'</div>':'')+'</div></div></main>'+html.slice(stop+end.length);
  const orderScript='('+temporaryProfileOrder.toString()+')('+JSON.stringify(timestamps)+');';new vm.Script(orderScript);
- html=html.replace('</head>','<style>.profile-recent-badge{display:inline-block;margin-top:3px;padding:2px 7px;background:#242134;border:1px solid #ab8752;border-radius:999px;color:#ffe1a8;font-size:.73rem;font-weight:700}</style></head>').replace('</body>','<script defer src="/artistas/assets/portfolio-recent-order.js"></script></body>');
+ html=html.replace('</body>','<script defer src="/artistas/assets/portfolio-recent-order.js"></script></body>');
  fs.writeFileSync(path.join(root,'artistas','assets','portfolio-recent-order.js'),orderScript,'utf8');
  fs.writeFileSync(catalog,html,'utf8');
  updateDirectory(root,entries,rank,fs,path,attr,esc,total);
