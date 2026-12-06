@@ -867,9 +867,25 @@
     {
       "slug": "rivonei-castro",
       "name": "Rivonei Castro",
-      "portrait": null,
+      "portrait": {
+        "src": "/artistas/perfil/rivonei-castro/media/retrato.webp",
+        "alt": "Retrato de Rivonei Castro com camisa clara e fundo preto"
+      },
       "bio": "Ator em formação de Salvador (BA).",
-      "gallery": [],
+      "gallery": [
+        {
+          "src": "/artistas/perfil/rivonei-castro/media/foto-1.webp",
+          "alt": "Rivonei Castro de camisa clara e fundo dourado"
+        },
+        {
+          "src": "/artistas/perfil/rivonei-castro/media/foto-2.webp",
+          "alt": "Rivonei Castro em retrato lateral de camisa escura"
+        },
+        {
+          "src": "/artistas/perfil/rivonei-castro/media/foto-3.webp",
+          "alt": "Rivonei Castro sorrindo em retrato de camisa escura"
+        }
+      ],
       "introVideo": null,
       "workVideos": [],
       "trajectory": null,
