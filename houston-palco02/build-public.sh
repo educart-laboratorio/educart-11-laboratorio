@@ -9,3 +9,4 @@ node houston-palco02/social-render/vic-track-share.cjs
 node houston-palco02/social-render/fernando-formation-share.cjs
 node houston-palco02/social-render/formacoes-share.cjs
 node houston-palco02/social-render/formacoes-listas.cjs
+node houston-palco02/social-render/formacoes-fichas.cjs
