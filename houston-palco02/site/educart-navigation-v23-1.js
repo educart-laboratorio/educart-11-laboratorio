@@ -163,6 +163,7 @@ if(school&&welcome){
   trigger.setAttribute('aria-label','Quem somos');
   trigger.setAttribute('aria-haspopup','dialog');
   trigger.setAttribute('aria-controls','educart-formadores-modal');
+  trigger.style.setProperty('background-color','#084498','important');
   const style=document.createElement('style');
   style.textContent=    '#educart-formadores-modal{position:fixed;inset:0;margin:auto;width:min(960px,calc(100% - 24px));max-width:none;max-height:min(86vh,820px);max-height:min(86dvh,820px);box-sizing:border-box;padding:18px;overflow:auto;overscroll-behavior:contain;border:1px solid #b9a78380;border-radius:20px;background:#10192a;color:#f9fbff;box-shadow:0 20px 70px #0009;text-align:left;font:14px/1.5 system-ui,sans-serif}'+
     '#educart-formadores-modal::backdrop{background:#050913bd;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}'+
