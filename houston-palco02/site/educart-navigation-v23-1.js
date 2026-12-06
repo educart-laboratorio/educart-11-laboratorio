@@ -176,65 +176,29 @@ if(school&&welcome){
 
 /* EducART · HOME: artistas formadores, com os cartões docentes já existentes. */
 (function(){'use strict';
-  const home=document.getElementById('educartWelcomeScreen');
-  const doors=home?.querySelector('.educart-nav-cards');
   const team=document.querySelector('#conhecaNos .conhecaGrid');
-  if(!doors||!team||home.querySelector('#educart-formadores-button'))return;
-  const style=document.createElement('style');style.id='educart-formadores-home-style';
-  style.textContent=
-    '#educartWelcomeScreen #educart-formadores-button{display:inline-grid;place-items:center;flex:0 0 auto;width:44px;height:44px;margin:8px auto 0;padding:0;border-radius:50%;border:1px solid rgba(255,220,150,.65);background:linear-gradient(155deg,rgba(255,255,255,.17),rgba(72,54,32,.74));color:#ffe2a4;box-shadow:0 5px 14px #0007,inset 0 1px 2px #fff4,inset 0 -3px 5px #0004;cursor:pointer;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);touch-action:manipulation}'+
-    '#educart-formadores-button svg{width:25px;height:25px}#educart-formadores-button:active{transform:scale(.96)}#educart-formadores-button:focus-visible,#educart-formadores-modal button:focus-visible{outline:2px solid #ffe2a4;outline-offset:3px}'+
-    '#educart-formadores-modal{position:fixed;inset:0;margin:auto;width:min(960px,calc(100% - 24px));max-width:none;max-height:min(86vh,820px);max-height:min(86dvh,820px);box-sizing:border-box;padding:18px;overflow:auto;overscroll-behavior:contain;border:1px solid #b9a78380;border-radius:20px;background:#10192a;color:#f9fbff;box-shadow:0 20px 70px #0009;text-align:left;font:14px/1.5 system-ui,sans-serif}'+
+  const trigger=document.querySelector('#rebornStage .rebornStageActions [data-houston-course-details]');
+  if(!team||!trigger||document.getElementById('educart-formadores-modal'))return;
+  trigger.removeAttribute('data-houston-course-details');
+  trigger.id='educart-school-about';
+  trigger.textContent='Quem somos';
+  trigger.title='Quem somos';
+  trigger.setAttribute('aria-label','Quem somos');
+  trigger.setAttribute('aria-haspopup','dialog');
+  trigger.setAttribute('aria-controls','educart-formadores-modal');
+  trigger.style.setProperty('background-color','#084498','important');
+  const style=document.createElement('style');
+  style.textContent=    '#educart-formadores-modal{position:fixed;inset:0;margin:auto;width:min(960px,calc(100% - 24px));max-width:none;max-height:min(86vh,820px);max-height:min(86dvh,820px);box-sizing:border-box;padding:18px;overflow:auto;overscroll-behavior:contain;border:1px solid #b9a78380;border-radius:20px;background:#10192a;color:#f9fbff;box-shadow:0 20px 70px #0009;text-align:left;font:14px/1.5 system-ui,sans-serif}'+
     '#educart-formadores-modal::backdrop{background:#050913bd;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}'+
     '#educart-formadores-modal .formadores-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}'+
     '#educart-formadores-modal h2{margin:0;color:#fff9f0;font:700 clamp(21px,4.5vw,32px)/1.2 Georgia,serif}'+
     '#educart-formadores-modal .formadores-close{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border:1px solid #b9a78380;border-radius:50%;background:#202d43;color:#fff9f0;font-size:25px;cursor:pointer}'+
     '#educart-formadores-modal .conhecaFonte{display:inline-block;margin-top:9px;color:#edca83}'+
-    '@media(max-width:620px){#educart-formadores-modal{padding:12px}#educart-formadores-modal .conhecaGrid{grid-template-columns:1fr}}'+
-    '@media(prefers-reduced-motion:reduce){#educart-formadores-button:active{transform:none}}';
+    '@media(max-width:620px){#educart-formadores-modal{padding:12px}#educart-formadores-modal .conhecaGrid{grid-template-columns:1fr}}';
   document.head.append(style);
-  const trigger=document.createElement('button');
-  trigger.type='button';trigger.id='educart-formadores-button';
-  trigger.setAttribute('aria-label','Quem somos');
-  trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','educart-formadores-modal');
-  trigger.title='Quem somos';
-  trigger.innerHTML='<span class="formadores-center"><span class="formadores-heart" aria-hidden="true"><svg class="formadores-heart-art" viewBox="4 8 92 84" aria-hidden="true" focusable="false"><defs><clipPath id="educart-heart-silhouette" clipPathUnits="userSpaceOnUse"><path d="M50 22.8 C43.8 13.5 37.6 9.8 29.2 9.8 C15.5 9.8 5.1 21.4 5.1 36.7 C5.1 55.4 19.8 71.3 50 90.7 C80.2 71.3 94.9 55.4 94.9 36.7 C94.9 21.4 84.5 9.8 70.8 9.8 C62.4 9.8 56.2 13.5 50 22.8Z"/></clipPath><linearGradient id="educart-heart-polish" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6d7" stop-opacity=".24"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#071226" stop-opacity=".18"/></linearGradient></defs><g clip-path="url(#educart-heart-silhouette)"><image href="/assets/coracao-formadores-educart.webp" width="100" height="100" preserveAspectRatio="none"/><path d="M50 22.8 C43.8 13.5 37.6 9.8 29.2 9.8 C15.5 9.8 5.1 21.4 5.1 36.7 C5.1 55.4 19.8 71.3 50 90.7 C80.2 71.3 94.9 55.4 94.9 36.7 C94.9 21.4 84.5 9.8 70.8 9.8 C62.4 9.8 56.2 13.5 50 22.8Z" fill="url(#educart-heart-polish)"/></g></svg></span></span><svg class="formadores-orbit" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><path id="educart-formadores-orbit-path" d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0"/></defs><text><textPath href="#educart-formadores-orbit-path" startOffset="0%" textLength="228" lengthAdjust="spacing">QUEM SOMOS ✦ QUEM SOMOS ✦ </textPath></text></svg>';
-  style.textContent+=`
-    #educartWelcomeScreen #educart-formadores-button{display:block;box-sizing:border-box;appearance:none;flex:0 0 auto;width:100%;height:auto;margin:0;padding:1px;background:none;border:0;box-shadow:none;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none;text-align:left;font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
-    #educartWelcomeScreen #educart-formadores-button .card-content{display:flex;width:100%;height:auto;min-height:48px;justify-content:center;align-items:center;gap:10px;padding-inline:0}
-    #educartWelcomeScreen #educart-formadores-button .text-group{flex:0 1 auto;min-width:0}
-    #educartWelcomeScreen #educart-formadores-button .card-title{white-space:nowrap}
-    #educartWelcomeScreen #educart-formadores-button .formadores-heart{position:relative;flex:0 0 36px;width:36px}
-    #educartWelcomeScreen #educart-formadores-button .formadores-heart::before,#educartWelcomeScreen #educart-formadores-button .formadores-heart::after{content:'';position:absolute;z-index:2;pointer-events:none;width:9px;height:9px;background:linear-gradient(135deg,#fff 10%,#fff2d0 45%,#e0b76a 80%);clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%);filter:drop-shadow(0 0 2px #fff0b5);animation:educart-heart-sparkle 4s ease-in-out infinite}
-    #educartWelcomeScreen #educart-formadores-button .formadores-heart::before{top:-2px;right:-4px}
-    #educartWelcomeScreen #educart-formadores-button .formadores-heart::after{bottom:1px;left:-3px;width:6px;height:6px;animation-delay:1.4s}
-    @keyframes educart-heart-sparkle{0%,100%{opacity:.45;transform:scale(.82)}45%{opacity:1;transform:scale(1.12)}70%{opacity:.65;transform:scale(.94)}}
-    #educartWelcomeScreen #educart-formadores-button .formadores-heart{display:grid;place-items:center;aspect-ratio:1;isolation:isolate;animation:educart-formadores-heartbeat 1.8s ease-in-out infinite;transform-origin:center;filter:drop-shadow(0 2px 1px #090c16b3) drop-shadow(0 4px 4px #0008) drop-shadow(0 0 3px #f2cc8d66)}
-    #educartWelcomeScreen #educart-formadores-button .formadores-heart-art{display:block;width:112%;max-width:none;height:auto;aspect-ratio:92/84;overflow:visible;filter:saturate(1.1) contrast(1.06)}
-    @keyframes educart-formadores-heartbeat{0%,35%,70%,100%{transform:scale(1)}15%{transform:scale(1.14)}48%{transform:scale(1.07)}}
-    @media(max-width:350px){#educartWelcomeScreen #educart-formadores-button .formadores-heart{flex-basis:33px;width:33px}}
-    @media(min-width:601px){#educartWelcomeScreen #educart-formadores-button .formadores-heart{flex-basis:49px;width:49px}}
-    @media(prefers-reduced-motion:reduce){#educartWelcomeScreen #educart-formadores-button .formadores-heart,#educartWelcomeScreen #educart-formadores-button .formadores-heart::before,#educartWelcomeScreen #educart-formadores-button .formadores-heart::after{animation:none}}
-  `;
-  style.textContent+=`
-    #educartWelcomeScreen #educart-formadores-button{position:fixed!important;left:auto;right:max(9px,env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483000!important;place-items:center;width:92px;height:92px;padding:0;margin:0;border:0;border-radius:0;appearance:none;background:none;box-shadow:none;text-align:center;touch-action:manipulation}
-    #educartWelcomeScreen #educart-formadores-button:not([hidden]){display:grid!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
-    #educartWelcomeScreen #educart-formadores-button[hidden]{display:none!important}
-    #educartWelcomeScreen #educart-formadores-button .formadores-center{position:absolute;inset:0;display:grid;place-items:center;width:100%;height:100%;padding:0;margin:0;pointer-events:none}
-    #educartWelcomeScreen #educart-formadores-button .formadores-heart{width:36px;height:36px;min-width:0;min-height:0;flex:none;place-self:center;margin:0;padding:0;transform-origin:50% 50%}
-    #educartWelcomeScreen #educart-formadores-button .formadores-heart-art{position:absolute;left:50%;top:50%;width:112%;height:auto;margin:0;transform:translate(-50%,-50%);max-width:none}
-     #educartWelcomeScreen #educart-formadores-button .formadores-orbit{position:absolute;inset:0;margin:0;width:100%;height:100%;overflow:visible;pointer-events:none;animation:educart-formadores-orbit 20s linear infinite;transform-origin:center}
-    #educartWelcomeScreen #educart-formadores-button .formadores-orbit text{fill:#ffe4ac;font:800 10.5px system-ui,sans-serif;letter-spacing:.5px;filter:drop-shadow(0 0 2px #edca83)}
-    @keyframes educart-formadores-orbit{to{transform:rotate(360deg)}}
-    #educartWelcomeScreen #educart-formadores-button:focus-visible{outline:2px solid #ffe2a4;outline-offset:2px}
-    @media(max-width:680px){#educartWelcomeScreen #educart-formadores-button{bottom:calc(72px + env(safe-area-inset-bottom,0px));width:82px;height:82px}}
-    @media(prefers-reduced-motion:reduce){#educartWelcomeScreen #educart-formadores-button .formadores-orbit{animation:none}}
-  `;
-  trigger.hidden=true;
-  home.append(trigger);
   const dialog=document.createElement('dialog');dialog.id='educart-formadores-modal';
   dialog.setAttribute('aria-labelledby','educart-formadores-title');
-  dialog.innerHTML='<header class="formadores-header"><h2 id="educart-formadores-title">Quem somos?</h2><button type="button" class="formadores-close" aria-label="Fechar" autofocus>×</button></header><div class="formadores-content"></div>';
+  dialog.innerHTML='<header class="formadores-header"><h2 id="educart-formadores-title">Quem somos</h2><button type="button" class="formadores-close" aria-label="Fechar" autofocus>×</button></header><div class="formadores-content"></div>';
   document.body.append(dialog);
   const content=dialog.querySelector('.formadores-content');
   const close=dialog.querySelector('.formadores-close');
@@ -320,10 +284,10 @@ if(school&&welcome){
   }
   trigger.addEventListener('click',()=>{if(dialog.open)return;populate();dialog.showModal();});
   close.addEventListener('click',()=>dialog.close());
-  dialog.addEventListener('close',()=>{content.querySelector('.stories-video iframe')?.remove();if(!home.hidden)trigger.focus();});
+  dialog.addEventListener('close',()=>{content.querySelector('.stories-video iframe')?.remove();trigger.focus({preventScroll:true});});
   dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();return;}
     const link=e.target.closest('a[data-conheca-catalogo]');
-    if(link){e.preventDefault();dialog.close();document.querySelector('[data-educart-area="escola"]')?.click();team.querySelector('a[data-conheca-catalogo]')?.click();}
+    if(link){e.preventDefault();dialog.close();window.educartOpenCatalog?.(trigger);}
   });
 })();
 
@@ -390,8 +354,6 @@ if(school&&welcome){
     const host=isHome?home:document.body;
     if(money.parentElement!==host)host.append(money);
     money.hidden=!(isHome||isArtists);
-    const about=home?.querySelector('#educart-formadores-button');
-    if(about)about.hidden=!isHome;
   }
   money.hidden=true;
   document.body.append(money);
@@ -581,7 +543,7 @@ if(school&&welcome){
 
 
 /* Escola · destaque do Curso Formador e acesso ao catálogo. */
-(function(){'use strict';const portal=document.getElementById('portalView');if(!portal)return;const legacy=portal.querySelector('.catalogLanding');if(legacy){legacy.hidden=true;legacy.style.setProperty('display','none','important');}document.getElementById('educart-experiencias-formativas')?.remove();const stage=portal.querySelector('#rebornStage'),photo=stage?.querySelector('#rebornStagePhoto'),actions=stage?.querySelector('.rebornStageActions');if(stage&&photo&&actions){const coursePic=portal.querySelector('.schoolCourseCard .catBg')?.style.getPropertyValue('--pic');if(coursePic)photo.style.setProperty('background-image',coursePic,'important');else if(photo.style.backgroundImage.includes('corpoetico'))photo.style.removeProperty('background-image');photo.setAttribute('aria-label','Registro fotográfico da formação de atores EducART');stage.setAttribute('aria-label','Curso Formador de Atores — dois anos');stage.querySelector('h1').innerHTML='Formação de <em>Atores</em>';stage.querySelector('.rebornStageKicker').textContent='EDUCART · CURSO FORMADOR';stage.querySelector('.rebornStageContent>p').textContent='Dois anos de formação artística · quatro semestres · corpo docente EducART.';for(const b of actions.querySelectorAll('[data-school-original-cta]')){b.removeAttribute('data-school-original-cta');b.hidden=false;}actions.querySelector('.schoolAdditionalCTA')?.remove();const style=document.createElement('style');style.id='educart-school-catalog-cta';style.textContent="#portalView #rebornStage .schoolAdditionalCTA{position:relative;isolation:isolate;overflow:hidden;display:inline-flex!important;align-items:center;justify-content:center;align-self:center;box-sizing:border-box;width:min(100%,340px);min-height:65px!important;padding:16px 26px!important;margin:12px auto 5px!important;border:1px solid #92c92c!important;border-radius:999px!important;background:radial-gradient(ellipse at 28% 80%,#efff37 0%,#c6f316 24%,transparent 64%),linear-gradient(112deg,#a7e716 0%,#72bd09 50%,#296607 100%)!important;color:#fff!important;font-size:clamp(16px,4.4vw,19px)!important;font-weight:850!important;letter-spacing:.015em;text-transform:none;text-shadow:0 1px 3px #254600,0 1px 1px #254600;box-shadow:inset 0 2px 4px #f2ffb9b0,inset 0 -5px 7px #356e0a95,0 5px 0 #356209,0 10px 23px #0007;animation:schoolCtaGlow 3.2s ease-in-out infinite;transition:filter .2s,transform .2s;cursor:pointer}\n#portalView #rebornStage .schoolAdditionalCTA::before{content:\"\";position:absolute;z-index:-1;pointer-events:none;top:2px;left:2px;right:2px;height:58%;border-radius:999px 999px 54% 45% / 999px 999px 34% 30%;background:linear-gradient(167deg,#eaffbd65 0%,#b1eb3860 36%,#3d8d0b60 67%,#214c1165 100%);transform:rotate(2deg)}\n#portalView #rebornStage .schoolAdditionalCTA::after{content:\"\";position:absolute;z-index:-1;pointer-events:none;inset:3px 6px auto;height:2px;border-radius:50%;background:linear-gradient(90deg,transparent,#f6ffca9c 26%,#e0ff8090 60%,transparent)}\n#portalView #rebornStage .schoolAdditionalCTA:active{transform:translateY(3px);box-shadow:inset 0 2px 6px #335b1280,0 2px 0 #356209,0 4px 10px #0006}\n#portalView #rebornStage .schoolAdditionalCTA:focus-visible{outline:3px solid #fff4db;outline-offset:5px}\n@keyframes schoolCtaGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12) drop-shadow(0 0 9px #b4f52965)}}\n@media(hover:hover){#portalView #rebornStage .schoolAdditionalCTA:hover{animation:none;filter:brightness(1.13)}}\n#portalView #rebornStage .school-catalog-entry{display:flex;justify-content:center;width:100%}#portalView #rebornStage .school-catalog-entry .schoolAdditionalCTA{margin:12px auto 5px!important} @media(prefers-reduced-motion:reduce){#portalView #rebornStage .schoolAdditionalCTA{animation:none;transition:none}}";document.head.append(style);const row=document.createElement('div');row.className='school-catalog-entry';const btn=document.createElement('button');btn.type='button';btn.className='rebornStageCTA schoolAdditionalCTA';btn.textContent='Catálogo de Formações';btn.addEventListener('click',()=>window.educartOpenCatalog(btn));row.append(btn);actions.after(row);}})();
+(function(){'use strict';const portal=document.getElementById('portalView');if(!portal)return;const legacy=portal.querySelector('.catalogLanding');if(legacy){legacy.hidden=true;legacy.style.setProperty('display','none','important');}document.getElementById('educart-experiencias-formativas')?.remove();const stage=portal.querySelector('#rebornStage'),photo=stage?.querySelector('#rebornStagePhoto'),actions=stage?.querySelector('.rebornStageActions');if(stage&&photo&&actions){const coursePic=portal.querySelector('.schoolCourseCard .catBg')?.style.getPropertyValue('--pic');if(coursePic)photo.style.setProperty('background-image',coursePic,'important');else if(photo.style.backgroundImage.includes('corpoetico'))photo.style.removeProperty('background-image');photo.setAttribute('aria-label','Registro fotográfico da formação de atores EducART');stage.setAttribute('aria-label','Curso Formador de Atores — dois anos');stage.querySelector('h1').innerHTML='Formação de <em>Atores</em>';stage.querySelector('.rebornStageKicker').textContent='EDUCART · CURSO FORMADOR';stage.querySelector('.rebornStageContent>p').textContent='Dois anos de formação artística · quatro semestres · corpo docente EducART.';for(const b of actions.querySelectorAll('[data-school-original-cta]')){b.removeAttribute('data-school-original-cta');b.hidden=false;}actions.querySelector('.schoolAdditionalCTA')?.remove();const style=document.createElement('style');style.id='educart-school-catalog-cta';style.textContent="#portalView #rebornStage .schoolAdditionalCTA{position:relative;isolation:isolate;overflow:hidden;display:inline-flex!important;align-items:center;justify-content:center;align-self:center;box-sizing:border-box;width:min(100%,340px);min-height:65px!important;padding:16px 26px!important;margin:12px auto 5px!important;border:1px solid #d99513!important;border-radius:999px!important;background:radial-gradient(ellipse at 28% 80%,#ffe575 0%,#ffd04a 24%,transparent 64%),linear-gradient(112deg,#ffbc32 0%,#de930a 50%,#8b4c04 100%)!important;color:#fff!important;font-size:clamp(16px,4.4vw,19px)!important;font-weight:850!important;letter-spacing:.015em;text-transform:none;text-shadow:0 1px 3px #583003,0 1px 1px #583003;box-shadow:inset 0 2px 4px #fff0c4b0,inset 0 -5px 7px #9d5d0595,0 5px 0 #8f5006,0 10px 23px #0007;animation:schoolCtaGlow 3.2s ease-in-out infinite;transition:filter .2s,transform .2s;cursor:pointer}\n#portalView #rebornStage .schoolAdditionalCTA::before{content:\"\";position:absolute;z-index:-1;pointer-events:none;top:2px;left:2px;right:2px;height:58%;border-radius:999px 999px 54% 45% / 999px 999px 34% 30%;background:linear-gradient(167deg,#fff2c265 0%,#ffd95b60 36%,#c4810960 67%,#67360665 100%);transform:rotate(2deg)}\n#portalView #rebornStage .schoolAdditionalCTA::after{content:\"\";position:absolute;z-index:-1;pointer-events:none;inset:3px 6px auto;height:2px;border-radius:50%;background:linear-gradient(90deg,transparent,#ffefbf9c 26%,#ffdc7290 60%,transparent)}\n#portalView #rebornStage .schoolAdditionalCTA:active{transform:translateY(3px);box-shadow:inset 0 2px 6px #78450480,0 2px 0 #8f5006,0 4px 10px #0006}\n#portalView #rebornStage .schoolAdditionalCTA:focus-visible{outline:3px solid #fff4db;outline-offset:5px}\n@keyframes schoolCtaGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12) drop-shadow(0 0 9px #ffc63c65)}}\n@media(hover:hover){#portalView #rebornStage .schoolAdditionalCTA:hover{animation:none;filter:brightness(1.13)}}\n#portalView #rebornStage .school-catalog-entry{display:flex;justify-content:center;width:100%}#portalView #rebornStage .school-catalog-entry .schoolAdditionalCTA{margin:12px auto 5px!important} @media(prefers-reduced-motion:reduce){#portalView #rebornStage .schoolAdditionalCTA{animation:none;transition:none}}";document.head.append(style);const row=document.createElement('div');row.className='school-catalog-entry';const btn=document.createElement('button');btn.type='button';btn.className='rebornStageCTA schoolAdditionalCTA';btn.textContent='Catálogo de Formações';btn.addEventListener('click',()=>window.educartOpenCatalog(btn));row.append(btn);actions.after(row);}})();
 
 /* EducART · rota canônica de catálogo, mantendo os antigos links do acervo. */
 (function(){'use strict';if(/^\/escola\/experiencias-formativas(?:\/index\.html|\/)?$/.test(location.pathname)){location.replace('/escola/catalogo/'+location.search+location.hash);return;}if(!document.getElementById('portalView'))return;document.addEventListener('click',function(e){const a=e.target.closest('a[data-conheca-catalogo]');if(!a)return;e.preventDefault();e.stopImmediatePropagation();window.educartOpenCatalog(a);},true);})();
