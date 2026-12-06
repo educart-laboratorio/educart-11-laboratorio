@@ -5,3 +5,4 @@ node houston-palco02/social-render/render.cjs
 node houston-palco02/site/assets/prepare-drive-gallery.cjs
 node houston-palco02/assemble-artist-media.cjs
 node houston-palco02/site/build-social-metadata.cjs
+node houston-palco02/social-render/vic-track-share.cjs
