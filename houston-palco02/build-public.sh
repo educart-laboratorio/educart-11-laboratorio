@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+npm install --prefix houston-palco02/social-render --no-audit --no-fund --ignore-scripts
+node houston-palco02/social-render/render.cjs
+node houston-palco02/site/assets/prepare-drive-gallery.cjs
+node houston-palco02/assemble-artist-media.cjs
+node houston-palco02/site/build-social-metadata.cjs
