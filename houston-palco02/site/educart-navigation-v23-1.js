@@ -305,7 +305,7 @@ if(school&&welcome){
   const opDateParts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bahia',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
   const opPart=key=>opDateParts.find(item=>item.type===key).value;
   const opDate=opPart('year')+'-'+opPart('month')+'-'+opPart('day');
-  const opportunities=[{title:'Bocas do Inferno',label:'Audição · Salvador · até 8/12',cover:'/og/bocas-do-inferno.png',url:'/oportunidades/bocas-do-inferno/',deadline:'2026-12-08'},{title:'MENINA',label:'Elenco e equipe · Salvador · prazo em aberto',cover:'/og/menina.png',url:'/oportunidades/menina/',deadline:null},{title:'Rio Negro',label:'Casting de longa · local não informado',cover:'/og/rio-negro.jpg',url:'/oportunidades/rio-negro/',deadline:null}].filter(item=>item.deadline===null||item.deadline>=opDate);
+  const opportunities=[{title:'Bocas do Inferno',label:'Audição · Salvador · até 8/12',cover:'/og/bocas-do-inferno.png',url:'/oportunidades/bocas-do-inferno/',deadline:'2026-12-08'},{title:'MENINA',label:'Elenco e equipe · Salvador · prazo em aberto',cover:'/og/menina.png',url:'/oportunidades/menina/',deadline:null},{title:'Rio Negro',label:'Casting de longa · local não informado',cover:'/og/rio-negro-card.svg',url:'/oportunidades/rio-negro/',deadline:null}].filter(item=>item.deadline===null||item.deadline>=opDate);
   const archivedOpportunityLinks={'rio-negro':'/oportunidades/rio-negro/','menina':'/oportunidades/menina/','bocas-do-inferno':'/oportunidades/bocas-do-inferno/','colab-talents':'/oportunidades/colab-talents/','marcela-altberg':'/oportunidades/marcela-altberg/'};
   dialog.innerHTML='<header><h2 id="educart-oportunidades-title">Oportunidades EducART</h2><button class="op-close" type="button" aria-label="Fechar" autofocus>×</button></header><p>Chamadas de elenco e audições na Bahia, com prioridade para Salvador. Exceção: Rio Negro, cujo cartaz não informa o local da filmagem.</p><div class="op-cards" aria-label="Oportunidades disponíveis"></div>';
   const cards=dialog.querySelector('.op-cards');
@@ -629,7 +629,7 @@ window.educartOpenCatalog=function(button){
  style.textContent=`@media(max-width:760px){
  #portalView #rebornStage{height:auto!important;min-height:0!important}
  #portalView #rebornStage .rebornStageContent{padding-top:clamp(100px,calc(100svh - 550px),165px)!important;padding-bottom:14px!important}
- #portalView #rebornStage #rebornStagePhoto{background-position:center 68%!important}
+ #portalView #rebornStage #rebornStagePhoto{background-position:center bottom!important;background-size:auto calc(100% + clamp(54px,15vw,82px))!important}
  #portalView .stageTheaterBreak{height:clamp(68px,12svh,106px)}
  #portalView .stageTheaterSeats{background-position:center,center bottom}
  }`;

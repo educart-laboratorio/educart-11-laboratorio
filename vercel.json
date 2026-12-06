@@ -1,6 +1,6 @@
 {
   "outputDirectory": "houston-palco02/site",
-  "buildCommand": "npm install --prefix houston-palco02/social-render --no-audit --no-fund --ignore-scripts && node houston-palco02/social-render/render.cjs && node houston-palco02/site/assets/prepare-drive-gallery.cjs && node houston-palco02/site/build-social-metadata.cjs",
+  "buildCommand": "npm install --prefix houston-palco02/social-render --no-audit --no-fund --ignore-scripts && node houston-palco02/social-render/render.cjs && node houston-palco02/site/assets/prepare-drive-gallery.cjs && node houston-palco02/assemble-artist-media.cjs && node houston-palco02/site/build-social-metadata.cjs",
   "git": {
     "deploymentEnabled": {
       "houston/candidata-corpoetico-20261201": false

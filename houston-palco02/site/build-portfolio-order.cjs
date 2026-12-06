@@ -76,12 +76,13 @@ function runtime(rank){
  if(!entries.length||entries.some(e=>docenteSlugs.has(e.slug)))throw Error('Catálogo de artistas deve conter 51 perfis, sem coordenação institucional');
  const contentRank=Object.fromEntries(entries.map((e,i)=>[e.slug,i]));
  const men=new Set(["arthur-regis","celso-carvalho","dan-menezes","felipe-bispo","fernando-guerreiro","gabriel-da-matta","geovane-eduardo","germano","henrique-bianchi","icaro-moreira","joao-toti","jotta-erre","luan-pinto","lucas-s-dias","luiz-alberto-leal","mateus-de-jesus","pedro-antonio","thiago-oliveira","veloso","vinicius-machado","wlamir-mattos","yago-savalla"]),women=new Set(["barbara-nunes","beatriz-david","bia-montarroyos","bia-trabuco","clarice-lemos","clarice-rezende","dai-dias","dildiana","erica-dantas","ery-danda","gabriela-duarte","jack-rolim","jesse","laira-maissa","laura-assis","liliana-falcao","liz-moreira","luisa-salvador","maria-sotero","mel-cosme","michele-santana","mirelle-miqueias","mon-anjos","nice-santana","rhanna-borges","sarah-falcao","vani-bia","vicky-vargas"]);
- if(entries.some(e=>men.has(e.slug)===women.has(e.slug)))throw Error('Classificação editorial ausente ou duplicada');
+ const standalone=entries.filter(e=>e.slug==='vic-ribeiro');
+ if(entries.some(e=>e.slug!=='vic-ribeiro'&&men.has(e.slug)===women.has(e.slug)))throw Error('Classificação editorial ausente ou duplicada');
  const m=entries.filter(e=>men.has(e.slug)),f=entries.filter(e=>women.has(e.slug)),ordered=[];
  if(m.length>f.length+1)throw Error('Alternância impossível sem excluir artistas');
  while(m.length||f.length){const prev=ordered.at(-1);const mustFemale=prev&&men.has(prev.slug);const mustMale=m.length>f.length;const takeMale=m.length&&!mustFemale&&(mustMale||!f.length||contentRank[m[0].slug]<contentRank[f[0].slug]);ordered.push(takeMale?m.shift():f.shift());}
  if(ordered.some((e,i)=>i&&men.has(e.slug)&&men.has(ordered[i-1].slug)))throw Error('Dois perfis masculinos consecutivos');
- entries.splice(0,entries.length,...ordered);
+ entries.splice(0,entries.length,...ordered,...standalone);
  const rank=Object.fromEntries(entries.map((e,i)=>[e.slug,i]));
  const catalog=path.join(root,'artistas','todos','index.html');let html=fs.readFileSync(catalog,'utf8');
  const h='<h2>Artistas com monólogo</h2><div class="cast-grid">',split='</div></div><div class="section"><h2>Outros artistas</h2><div class="cast-grid">',end='</div></div></main>';
@@ -123,6 +124,7 @@ function runtime(rank){
  const palettes=[['#0c203a','#32658c','#f5ce8c'],['#261629','#903e58','#ffc69e'],['#112b29','#376f63','#f3d59b'],['#292038','#73559d','#f0d9ff'],['#342416','#9c6941','#ffdc9e'],['#142334','#405378','#e8caff']];
  const sources=new Set(),fallbacks=new Set();let reviewed=0,withVideo=0,cards=0,drive=0,youtube=0,editorial=0,replaced=0;
  for(const slug of fs.readdirSync(profiles).sort()){
+  if(slug==='vic-ribeiro')continue; // Native uploads use their own poster images.
   const file=path.join(profiles,slug,'index.html');if(!fs.existsSync(file))continue;
   let html=fs.readFileSync(file,'utf8'),n=0;
   if (/<body\s+class="ps-body"/i.test(html)) continue;
@@ -192,6 +194,6 @@ function runtime(rank){
   if(!h.includes(css)||!h.includes(js))throw Error('Padrão de portfólio ausente: '+slug);
   if(h!==before){fs.writeFileSync(file,h,'utf8');added++}count++;
  }
- if(count!==52)throw Error('Quantidade de perfis inesperada: '+count);
- console.log('EducART padrão de portfólio: '+count+'/52 perfis com CSS e JS comuns; '+added+' inclusões; JavaScript válido.');
+ if(count!==53)throw Error('Quantidade de perfis inesperada: '+count);
+ console.log('EducART padrão de portfólio: '+count+'/53 perfis com CSS e JS comuns; '+added+' inclusões; JavaScript válido.');
 })();

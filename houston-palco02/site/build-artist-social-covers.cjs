@@ -24,7 +24,7 @@ async function run(){
   const shell=/<body\s+class="ps-body"/i.test(fs.readFileSync(file,'utf8'));
   results.push({slug,file,shell});
  }
- if(results.filter(r=>!r.shell).length!==52)throw Error('Expected 52 profiles');
+ if(results.filter(r=>!r.shell).length!==53)throw Error('Expected 53 profiles');
  const output=await Promise.all(results.map(async ({slug,file})=>{
   const html=fs.readFileSync(file,'utf8'),head=html.match(/<head\b[^>]*>[\s\S]*?<\/head>/i)?.[0];if(!head)throw Error('Missing head '+slug);
   const meta=(head.match(/<meta\b[^>]*>/gi)||[]).find(t=>attr(t,'property')==='og:image');

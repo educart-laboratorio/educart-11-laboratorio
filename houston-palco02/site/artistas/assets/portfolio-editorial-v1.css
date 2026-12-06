@@ -114,3 +114,12 @@ html body .edu-profile-standard .names :is(.ped-editor-role,.ped-editor-summary)
  html body .edu-profile-standard>.profile-head>.names{padding:18px!important}
  html body .edu-profile-standard .names h1{font-size:clamp(31px,9vw,48px)!important}
 }
+
+/* Perfil artístico: três ações na mesma linha, inclusive na tela estreita. */
+#ped-editor-hero[data-educart-artist-header] .profile-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(3px,1vw,10px);width:100%;margin:15px 0 0!important}
+#ped-editor-hero[data-educart-artist-header] .profile-actions :is(a,button){box-sizing:border-box;display:flex!important;align-items:center;justify-content:center;min-width:0;min-height:44px!important;width:100%;padding:6px clamp(2px,1vw,10px)!important;line-height:1.12!important;font-size:clamp(10px,2.82vw,13px)!important;gap:0;text-align:center;white-space:normal!important;overflow-wrap:normal;text-decoration:none}
+#ped-editor-hero[data-educart-artist-header] .profile-actions .ped-editor-back{border:1px solid #c5a77855!important;border-radius:10px;text-decoration:none!important}
+#ped-editor-hero[data-educart-artist-header] .profile-actions [disabled]{opacity:.45;cursor:default}
+@media(max-width:620px){
+ html body .edu-profile-standard[data-portrait-crop="felipe-bispo"] .avatar img:not([hidden]){object-position:50% 32%!important}
+}

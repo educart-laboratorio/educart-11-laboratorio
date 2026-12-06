@@ -6,7 +6,7 @@
   const names = head?.querySelector(':scope > .names');
   const headline = names?.querySelector('h1');
   const tabs = main?.querySelector('.u-tabs');
-  const overview = main?.querySelector('#u-overview');
+  const overview = main?.querySelector('#u-overview,#u-geral');
   if (!headline || !tabs || !overview) return; // Preserve redirects or pages that aren't profiles.
   const institutional = Boolean(main.dataset.educartInstitutionalProfile) || location.pathname.includes('/escola/docentes/');
   const norm = text => (text || '').replace(/\s+/g, ' ').trim();
@@ -126,6 +126,47 @@
     topPortrait.querySelector('.initials')?.setAttribute('aria-hidden','true');
     const img = topPortrait.querySelector('img');
     if (img && !norm(img.getAttribute('src'))) img.hidden = true;
+  }
+
+  // Uniform artist header. A release survives only in its own section.
+  if (!institutional && /^\/artistas\/perfil\/[^/]+/.test(location.pathname)) {
+    profile.dataset.educartArtistHeader = 'compact';
+    names.querySelectorAll(':scope > .u-intro,:scope > .ped-editor-summary').forEach(p => {
+      const bio=norm(p.textContent), rest=norm(overview.textContent+' '+(main.querySelector('#u-release')?.textContent||''));
+      if(bio && !placeholder.test(bio) && !rest.includes(bio) && !overview.querySelector('.cast-overview-bio,.ped-archival-intro')){
+        const intro=document.createElement('p');intro.className='ped-archival-intro';intro.textContent=bio;overview.querySelector('h2')?.after(intro);
+      }
+      p.remove();
+    });
+    const onFelipe = /^\/artistas\/perfil\/felipe-bispo(?:\/|$)/.test(location.pathname);
+    if (onFelipe && role) {
+      role.textContent = 'Ator · Comunicador · Rapper · Narrador';
+      profile.dataset.portraitCrop = 'felipe-bispo';
+    }
+    let row=profile.querySelector('.profile-actions');
+    if (!row) { row=document.createElement('div'); row.className='profile-actions'; }
+    const share=row.querySelector('#share,#vic-share,.ped-editor-share') || document.createElement('button');
+    if(!share.isConnected) {
+      share.addEventListener('click',async()=>{
+        const url=new URL(location.pathname,location.origin).href;
+        try{if(navigator.share){await navigator.share({title:document.title,url});return;}
+          await navigator.clipboard.writeText(url);share.textContent='Copiado';setTimeout(()=>share.textContent='Compartilhar',1800);
+        }catch(err){if(err?.name==='AbortError')return;let notice=profile.querySelector('[data-share-fallback]');if(!notice){notice=document.createElement('p');notice.dataset.shareFallback='';notice.setAttribute('role','status');row.after(notice);}notice.textContent=url;}
+      });
+    }
+    share.type='button';share.hidden=false;share.className='ped-editor-share';share.textContent='Compartilhar';
+    let work=row.querySelector('.ped-editor-work-link');
+    if(!work){
+      const findWork=['creditos','videos','musica','photos','fotos','historico'].find(id=>main.querySelector('#u-tab-'+id)&&hasMaterial(id));
+      if(findWork){work=document.createElement('a'); work.href='#'+findWork;work.addEventListener('click',e=>{e.preventDefault();moveToPanel('#u-'+findWork);});}
+      else {work=document.createElement('button');work.type='button';work.disabled=true;work.title='Nenhum trabalho publicado neste perfil';}
+      work.className='ped-editor-work-link';
+    }
+    work.textContent='Ver trabalhos';
+    const back=document.createElement('a');back.className='ped-editor-back';back.href='/artistas/todos/';back.textContent='Ver outros artistas';
+    row.replaceChildren(work,share,back);names.append(row);
+    const highlights = profile.querySelector(':scope > .vic-highlights');
+    if(highlights) overview.append(highlights);
   }
   if (!institutional) {
     // Move only a confirmed, working individual introduction, never a monologue or generic clip.
