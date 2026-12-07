@@ -187,9 +187,13 @@
     // Prefer the existing groups for Vic and shell profiles. Consolidate legacy cards into one real grid.
     const existing=[...pane.querySelectorAll(':scope > .vic-video-grid,:scope > .ps-video-grid')];
     const groups=existing.map(grid=>({grid,cards:[...grid.children].filter(x=>x.matches('.vic-media,.ps-video-tile'))}));
-    const cards=[...pane.children].filter(x=>x.matches('.cast-video-tile,article.u-block')&&x.querySelector('.u-video,.poster,.video,video'));
-    if(cards.length){
-      const grid=document.createElement('div');cards[0].before(grid);groups.unshift({grid,cards});
+    const cardSelector='.cast-video-tile,article.u-block';
+    const hasVideo=x=>x.matches(cardSelector)&&x.querySelector('.u-video,.poster,.video,video');
+    for(const host of [pane,...pane.querySelectorAll(':scope > section,:scope > div:not(.ps-video-grid,.vic-video-grid)')]){
+      const cards=[...host.children].filter(hasVideo);
+      if(cards.length){
+        const grid=document.createElement('div');cards[0].before(grid);groups.push({grid,cards});
+      }
     }
     if(!groups.some(g=>g.cards.length))return;
     pane.classList.remove('cast-video-grid','profile-video-grid-pane');
@@ -242,7 +246,7 @@
           if(fallback&&fallback!==src)img.addEventListener('error',()=>{img.src=fallback;},{once:true});
           thumb.append(img);
         }
-        const play=document.createElement('span');play.className='profile-clip-play';play.textContent='▶';thumb.append(play);
+        const play=document.createElement('span');play.className='profile-clip-play';play.textContent='▶︎';thumb.append(play);
         const label=document.createElement('strong');label.className='profile-clip-title';label.textContent=title;
         if(a!==card){
           const id=card.id;
