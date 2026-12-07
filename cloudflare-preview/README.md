@@ -1,0 +1,1 @@
+A versão de revisão usa autenticação da prévia apenas. Nenhuma área pede acesso Família EducART. Família EducART é atendimento direto e não tem conta, PIN ou registro individual de navegação no portal. A produção e a Secretaria não usam este Worker.
