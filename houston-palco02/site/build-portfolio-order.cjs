@@ -2,7 +2,7 @@ const docenteSlugs=new Set(['aline-nepomuceno','antonio-marques','deko-alves','e
 function prioritizeFresh(entries,timestamps,now=Date.now(),preferred=[]){
  const fresh=entries.filter(e=>Number.isFinite(timestamps[e.slug])&&timestamps[e.slug]<=now&&now<timestamps[e.slug]+86400000)
    .sort((a,b)=>timestamps[b.slug]-timestamps[a.slug]);
- const ordered=[...preferred.map(slug=>entries.find(e=>e.slug===slug)).filter(Boolean),...fresh.filter(e=>!preferred.includes(e.slug))];
+ const ordered=[...fresh,...preferred.map(slug=>entries.find(e=>e.slug===slug)).filter(e=>e&&!fresh.includes(e))];
  const set=new Set(ordered.map(e=>e.slug));
  return [...ordered,...entries.filter(e=>!set.has(e.slug))];
 }
@@ -61,7 +61,7 @@ function temporaryProfileOrder(updates,preferred=[]){
   const featured=new Set(priority.map(e=>e.node));
   const fixed=preferred.map(slug=>entries.find(e=>e.slug===slug)?.node).filter(Boolean);
   const set=new Set(fixed);
-  const top=[...fixed,...priority.map(e=>e.node).filter(node=>!set.has(node)),...main.filter(card=>!featured.has(card)&&!set.has(card))];
+  const top=[...priority.map(e=>e.node),...fixed.filter(node=>!featured.has(node)),...main.filter(card=>!featured.has(card)&&!set.has(card))];
   const bottom=pending.filter(card=>!featured.has(card)&&!set.has(card));
   const focus=document.activeElement;
   function place(container,cards){if(!container)return;cards.forEach((card,i)=>{if(container.children[i]!==card)container.insertBefore(card,container.children[i]||null);});}
@@ -164,7 +164,7 @@ function temporaryProfileOrder(updates,preferred=[]){
  if(process.env.VERCEL_ENV==='preview'){
    for(const slug of refreshes.preview||[]){if(!normal.some(e=>e.slug===slug)&&!pending.some(e=>e.slug===slug))throw Error('Perfil de prévia desconhecido: '+slug);timestamps[slug]=Date.now();}
  }
- const preferred=process.env.VERCEL_ENV==='preview'?(refreshes.preview_priority||[]):[];
+ const preferred=process.env.VERCEL_ENV==='preview'?(refreshes.preview_priority||refreshes.editorial_priority||[]):(refreshes.editorial_priority||[]);
  if(new Set(preferred).size!==preferred.length||preferred.some(slug=>!normal.some(e=>e.slug===slug)))throw Error('Ordem editorial da candidata contém perfil inválido');
  const startCards=pending.map((e,i)=>markNormalIndex(generatedCard(e,true),i)).join('');
  const normalRank=Object.fromEntries(normal.map((e,i)=>[e.slug,i]));

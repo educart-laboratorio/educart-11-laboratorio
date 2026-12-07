@@ -28,6 +28,10 @@ const n=document.createElement('nav');n.className='educart-areas-v231';n.setAttr
 for(const x of [['inicio','Início','/','⌂'],['escola','Escola','/escola','▣'],['artistas','Artistas','/artistas/','🎭'],['espetaculos','Espetáculos','/espetaculos/','✦'],['agenda','Agenda','/agenda/','▦'],['oportunidades','Oportunidades','#educart-oportunidades','✧']]){
  const a=document.createElement('a');a.href=x[2];const icon=document.createElement('span');icon.className='area-icon';icon.setAttribute('aria-hidden','true');icon.textContent=x[3];const label=document.createElement('span');label.className='area-label';label.textContent=x[1];a.append(icon,label);a.dataset.educartArea=x[0];if(here===x[0])a.setAttribute('aria-current','page');n.appendChild(a);}
 document.body.appendChild(n);
+const reserve=document.createElement('div');reserve.className='educart-dock-reserve';reserve.setAttribute('aria-hidden','true');document.body.insertBefore(reserve,n);
+const fitDock=()=>{reserve.style.height=getComputedStyle(n).display==='none'?'0px':Math.ceil(n.getBoundingClientRect().height+Math.max(16,innerHeight-n.getBoundingClientRect().bottom+10))+'px';};
+reserve.style.cssText='width:100%;height:0;pointer-events:none;flex:none';
+new ResizeObserver(fitDock).observe(n);window.addEventListener('resize',fitDock,{passive:true});fitDock();
 function syncArea(){const active=school?(document.body.classList.contains('welcome-pending')?'inicio':'escola'):here;n.querySelectorAll('a').forEach(a=>{if(a.dataset.educartArea===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
 if(school){new MutationObserver(syncArea).observe(document.body,{attributes:true,attributeFilter:['class']});syncArea();}
 function enterSchool(){if(!school||!welcome)return;
@@ -347,6 +351,7 @@ if(school&&welcome){
     @media(hover:hover){#educart-money-button:hover .op-money-symbol{filter:brightness(1.18)}}
     @media(prefers-reduced-motion:reduce){#educart-money-button .op-orbit{animation:none}}
   `;
+  style.textContent+=`@media(max-width:680px){#educart-money-button.educart-money-inline{position:relative!important;inset:auto!important;margin:12px auto;z-index:auto!important}}`;
   function syncMoneyVisibility(){
     const pathname=location.pathname.replace(/\/index\.html$/,'').replace(/\/+$/,'')||'/';
     const home=document.getElementById('educartWelcomeScreen');
@@ -354,6 +359,7 @@ if(school&&welcome){
     const isArtists=pathname==='/artistas';
     const host=isHome?home:document.body;
     if(money.parentElement!==host)host.append(money);
+    money.classList.toggle('educart-money-inline',isArtists&&matchMedia('(max-width: 680px)').matches);
     money.hidden=!(isHome||isArtists);
   }
   money.hidden=true;
@@ -364,6 +370,7 @@ if(school&&welcome){
   if(homeScreen)new MutationObserver(syncMoneyVisibility).observe(homeScreen,{attributes:true,attributeFilter:['hidden','class']});
   window.addEventListener('popstate',syncMoneyVisibility);
   window.addEventListener('pageshow',syncMoneyVisibility);
+  matchMedia('(max-width: 680px)').addEventListener('change',syncMoneyVisibility);
   let opener=link;
   function openOpportunities(event){
     if(event){event.preventDefault();opener=event.currentTarget;}
@@ -592,7 +599,7 @@ function build(){
  const style=document.createElement('style');style.textContent=css;document.head.append(style);
  dialog=document.createElement('dialog');dialog.id='educart-catalog-dialog';dialog.setAttribute('aria-label','Catálogo de Formações');dialog.dataset.view='grid';
  dialog.innerHTML='<div class="catalog-toolbar"><button type="button" class="catalog-back" hidden><span>← Voltar</span></button><button type="button" class="catalog-close" aria-label="Fechar catálogo"><span aria-hidden="true">×</span></button></div><div class="catalog-grid"></div><iframe class="catalog-frame" hidden title="Perfil da formação"></iframe>';
- document.body.append(dialog);toolbar=dialog.querySelector('.catalog-toolbar');back=toolbar.querySelector('.catalog-back');close=toolbar.querySelector('.catalog-close');grid=dialog.querySelector('.catalog-grid');frame=dialog.querySelector('iframe');
+ document.body.append(dialog);toolbar=dialog.querySelector('.catalog-toolbar');back=toolbar.querySelector('.catalog-back');close=toolbar.querySelector('.catalog-close');grid=dialog.querySelector('.catalog-grid');frame=dialog.querySelector('iframe');status=document.createElement('p');status.className='catalog-status';status.setAttribute('role','status');status.hidden=true;status.textContent='Carregando a formação…';toolbar.after(status);
  back.addEventListener('click',()=>showGrid(true));close.addEventListener('click',()=>dialog.close());
  dialog.addEventListener('click',e=>{if(e.target===dialog&&e.offsetX<0)dialog.close();});
  dialog.addEventListener('close',()=>{document.body.style.overflow=bodyOverflow||'';showGrid(false);opener?.focus({preventScroll:true});});
@@ -621,17 +628,30 @@ function build(){
   }
   try{const child=frame.contentWindow;if(!child.location.hash&&/^\/escola\/catalogo\//.test(child.location.pathname))child.scrollTo(0,0);}catch(_){}
   doc.addEventListener('keydown',e=>{if(e.key==='Escape'&&!doc.querySelector('dialog[open]'))showGrid(true);});
-  frame.style.visibility='visible';
+  frame.style.visibility='visible';status.hidden=true;
  });
 }
 function showGrid(focus){
- dialog.dataset.view='grid';back.hidden=true;frame.hidden=true;frame.style.visibility='hidden';frame.src='about:blank';grid.hidden=false;
+ dialog.dataset.view='grid';back.hidden=true;status.hidden=true;frame.hidden=true;frame.style.visibility='hidden';frame.src='about:blank';grid.hidden=false;
  if(focus)(lastCard||grid.querySelector('a')||close).focus({preventScroll:true});
 }
 function showDetail(tile){
  const url=new URL(tile.href,location.href);
  if(url.origin!==location.origin||!url.pathname.startsWith('/escola/'))return;
- lastCard=tile;dialog.dataset.view='detail';grid.hidden=true;back.hidden=false;frame.hidden=false;frame.style.visibility='hidden';frame.title=tile.querySelector('strong')?.textContent||'Perfil da formação';frame.src=url.pathname+url.search+url.hash;back.focus({preventScroll:true});
+ const guide=document.getElementById('formation-guide');
+ if(/^\/escola\/formacoes-adicionais\/corpoetico\/?$/.test(url.pathname)&&guide&&typeof window.openCorpoEticoGuide==='function'){
+  const trigger=opener;
+  dialog.addEventListener('close',()=>{
+   guide.addEventListener('close',()=>{
+    window.educartOpenCatalog(trigger);
+    tile.focus({preventScroll:true});
+   },{once:true});
+   window.openCorpoEticoGuide(trigger);
+  },{once:true});
+  dialog.close();
+  return;
+ }
+ lastCard=tile;dialog.dataset.view='detail';grid.hidden=true;back.hidden=false;status.hidden=false;frame.hidden=false;frame.style.visibility='hidden';frame.title=tile.querySelector('strong')?.textContent||'Perfil da formação';frame.src=url.pathname+url.search+url.hash;back.focus({preventScroll:true});
 }
 async function fill(){
  const response=await fetch(catalogPath,{credentials:'same-origin'});if(!response.ok)throw Error('catálogo indisponível');

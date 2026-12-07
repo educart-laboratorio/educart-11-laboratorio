@@ -3,7 +3,8 @@
   "buildCommand": "bash houston-palco02/build-public.sh",
   "git": {
     "deploymentEnabled": {
-      "houston/candidata-corpoetico-20261201": false
+      "houston/candidata-corpoetico-20261201": false,
+      "houston/auditoria-portais-20261207": false
     }
   },
   "redirects": [
