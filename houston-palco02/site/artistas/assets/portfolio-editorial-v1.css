@@ -220,3 +220,32 @@ main[data-portfolio-refined] .profile-casting-contact{display:flex;align-items:c
 main[data-portfolio-refined] .profile-casting-contact strong{font-weight:750;margin-right:3px}
 main[data-portfolio-refined] .profile-casting-contact a{display:inline-flex;align-items:center;min-height:36px;color:#ffbc32;text-underline-offset:3px}
 @media(max-width:390px){main[data-portfolio-refined] .profile-casting-contact strong{flex-basis:100%}}
+
+
+/* Rivonei: mesma moldura externa e superfície dos painéis, independente do HTML legado. */
+html body main.shell[data-portfolio-refined]{
+ box-sizing:border-box;width:100%;max-width:1170px!important;
+ margin-inline:auto!important;padding:clamp(14px,3vw,36px) clamp(12px,4vw,30px) 48px!important;
+ font-family:system-ui,sans-serif;
+}
+html body main[data-portfolio-refined] .profile-content-host{
+ box-sizing:border-box;width:100%;min-width:0;margin:0!important;
+}
+html body main[data-portfolio-refined] .profile-content-pane:not([hidden]){
+ box-sizing:border-box;min-width:0;margin:14px 0;padding:clamp(14px,4vw,25px);
+ border:1px solid #dec39b2b;border-radius:16px;background:#191e28;color:#f4ecdf;
+}
+html body main[data-portfolio-refined] .profile-content-pane>h2{
+ margin:0;color:#fff3e1;font:500 clamp(25px,5vw,34px)/1.2 Georgia,serif;
+}
+html body main[data-portfolio-refined] .profile-content-pane .profile-overview-bio,
+html body main[data-portfolio-refined] .profile-content-pane .profile-overview-credits{
+ min-width:0;margin:12px 0 0;padding:0;background:transparent;border:0;box-shadow:none;
+}
+html body main[data-portfolio-refined] .profile-content-pane :is(.profile-overview-bio,.profile-overview-credits)>h3{
+ margin:0;color:#f6e5cb;font:650 1.05rem/1.35 system-ui,sans-serif;
+}
+html body main[data-portfolio-refined] .profile-content-pane .profile-overview-bio>p{
+ max-width:72ch;margin:.45rem 0 0;color:#efe5d7;font:400 1rem/1.6 system-ui,sans-serif;white-space:pre-line;
+}
+html body main[data-portfolio-refined] .profile-pane-title+.cast-overview-videos{margin:12px 0 18px}

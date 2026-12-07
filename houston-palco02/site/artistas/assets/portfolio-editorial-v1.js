@@ -203,15 +203,30 @@
     const useful=p=>!!p&&[...p.children].some(hasContent);
     const work=main.querySelector('#u-creditos,#u-trabalhos');
     const release=main.querySelector('#u-release');
-    const meaningfulBio=overview.querySelector('.profile-overview-bio,.cast-overview-bio,.ped-archival-intro,.vic-overview-bio');
-    const already=clean(meaningfulBio?.textContent);
-    const releaseText=[...release?.querySelectorAll('p')||[]].map(x=>clean(x.textContent)).find(x=>x.length>=24&&!isPlaceholder(x));
-    if(releaseText && (!already || isPlaceholder(already)) && ![...overview.querySelectorAll('p')].some(p=>clean(p.textContent).length>=24&&!isPlaceholder(clean(p.textContent)))) {
-      const section=document.createElement('article');
-      section.className='u-block profile-overview-bio';
-      const heading=document.createElement('h3'), bio=document.createElement('p');
-      heading.textContent='Biografia'; bio.textContent=releaseText; section.append(heading,bio);overview.append(section);
+    // O mesmo quadro de Biografia do Rivonei, sem misturar release e créditos.
+    const bioCard=overview.querySelector(':scope > .profile-overview-bio');
+    const originalBio=overview.querySelector(':scope > .cast-overview-bio, :scope > .vic-overview-bio');
+    const archivalIntro=overview.querySelector(':scope > .ped-archival-intro');
+    const releaseParagraphs=[...release?.querySelectorAll('p')||[]].filter(p=>clean(p.textContent).length>=24 && !isPlaceholder(clean(p.textContent)));
+    const introClips=overview.querySelector(':scope > .cast-overview-videos,:scope > .vic-intro-video,:scope > .ps-video-tile');
+    if(!bioCard){
+      const directBio=[originalBio,archivalIntro].find(p=>p&&clean(p.textContent).length>=24&&!isPlaceholder(clean(p.textContent)));
+      if(directBio||releaseParagraphs.length){
+        const card=document.createElement('article');card.className='u-block profile-overview-bio';
+        const heading=document.createElement('h3');heading.textContent='Biografia';card.append(heading);
+        if(directBio){
+          directBio.before(card);card.append(directBio);
+        }else{
+          // Preserve paragraphs and inline credits/links; the Release remains available.
+          for(const p of releaseParagraphs)card.append(p.cloneNode(true));
+          const anchor=introClips||overview.querySelector(':scope > h2');if(anchor)anchor.after(card);else overview.prepend(card);
+        }
+      }
     }
+    const title=overview.querySelector(':scope > h2');
+    title?.classList.add('profile-pane-title');
+    if(title&&introClips)title.after(introClips);
+    const releaseText=releaseParagraphs.length>0;
     if(!useful(overview)&&useful(work)) {
       const creditLinks=[...work.querySelectorAll('a[href^="/espetaculos/"]')];
       if(creditLinks.length){
@@ -239,6 +254,12 @@
     }
     const originallySelected=tabSet.find(b=>b.getAttribute('aria-selected')==='true');
     const photosPanel=main.querySelector('#u-photos,#u-fotos'), videosPanel=main.querySelector('#u-videos');
+    const kicker=hero.querySelector('.ped-editor-kicker');
+    if(kicker)kicker.textContent='Portfólio artístico · EducART';
+    for(const p of main.querySelectorAll('[role="tabpanel"]'))p.classList.add('profile-content-pane');
+    const overviewHost=overview.parentElement;
+    if(overviewHost!==main)overviewHost.classList.add('profile-content-host');
+
     const musicPane=main.querySelector('#u-musica'), versionsPane=main.querySelector('#u-versoes');
     const workPane=work||musicPane||versionsPane;
     const panelFor=(p)=>p&&tabSet.find(b=>panel(b)===p);
@@ -274,7 +295,7 @@
       const cred=main.querySelector('#u-creditos,#u-trabalhos');
       const introduction=overview.querySelector('.cast-overview-video[data-kind="intro"],.ps-video-tile,.vic-intro-video');
       const portraits=hero.querySelector('.avatar img[src]:not([src=""])');
-      const bio=overview.querySelector('.profile-overview-bio p,.cast-overview-bio,.ped-archival-intro') || overview.querySelector('p:not(.u-muted):not(.u-detail)');
+      const bio=overview.querySelector('.profile-overview-bio p,.cast-overview-bio,.ped-archival-intro');
       const photoSources=new Set([...gallery?.querySelectorAll('img[src]:not([src=""])')||[]].map(img=>img.getAttribute('src')));
       const conditions=[
         ['Retrato individual',!!portraits,'Uma foto de rosto aprovada para o perfil.'],
@@ -315,8 +336,15 @@
     const summary=checklist.querySelector('summary');
     if(typeof HTMLDialogElement!=='undefined' && HTMLDialogElement.prototype.showModal){
       const toolRow=document.createElement('div');toolRow.className='profile-top-tools';
-      const back=main.querySelector(':scope > .profile-top-return');
-      if(back){back.before(toolRow);toolRow.append(back);}else hero.before(toolRow);
+      let back=main.querySelector(':scope > .profile-top-return');
+      if(!back){
+        back=document.createElement('a');back.className='profile-top-return';
+        back.href='/artistas/todos/';back.textContent='‹ Voltar para todos os artistas';
+        hero.before(back);
+      }
+      const trail=main.querySelector(':scope > nav.trail');
+      if(trail?.querySelector('a[href="/artistas/todos/"]') && trail.querySelectorAll('a').length===2 && trail.querySelector('a[href="/"]')) trail.hidden=true;
+      back.before(toolRow);toolRow.append(back);
       const trigger=document.createElement('button');trigger.type='button';trigger.className='profile-completion-trigger';
       trigger.textContent='📈';trigger.setAttribute('aria-label','Abrir checklist do perfil');trigger.title='Checklist do perfil';
       trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','profile-completion-dialog');
