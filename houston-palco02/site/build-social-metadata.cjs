@@ -107,7 +107,7 @@ if(rel==='espetaculos/o-homem-ajuda-o-homem/index.html')image=usable('/espetacul
 if(!image){image=origin+fallback;institutional++}
 const pairs={'og:type':'website','og:locale':'pt_BR','og:site_name':'EducART','og:title':title,'og:description':desc,'og:url':url,'og:image':image};
 let h=head.replace(/<title\b[^>]*>[\s\S]*?<\/title>/i,()=>'<title>'+title+'</title>').replace(/<meta\b[^>]*>/gi,m=>{const k=(attr(m,'property')||attr(m,'name')||'').toLowerCase();return k.startsWith('og:')||k==='twitter:card'||k==='twitter:title'||k==='twitter:description'||k==='twitter:image'?'':k==='description'?'<meta name="description" content="'+esc(brand(attr(m,'content')||''))+'">':m});
-if(/^oportunidades\/[^/]+\/index\.html$/.test(rel)){pairs['og:image:width']='1200';pairs['og:image:height']='630';pairs['og:image:type']='image/png';pairs['og:image:alt']='Oportunidades EducART — casting '+title.split(' | ')[0];}
+if(/^oportunidades\/[^/]+\/index\.html$/.test(rel)){pairs['og:image:width']='1200';pairs['og:image:height']='630';pairs['og:image:type']='image/png';pairs['og:image:alt']='Oportunidades EducART — '+(rel==='oportunidades/nordestelab/index.html'?'formação ':'casting ')+title.split(' | ')[0];}
 h=h.replace(/<\/head>/i,Object.entries(pairs).map(([k,v])=>'<meta property="'+k+'" content="'+esc(v)+'">').join('\n')+'\n<meta name="twitter:card" content="summary_large_image">\n</head>');
 const out=html.replace(head,()=>h);if(out.slice(out.search(/<body\b/i))!==body)throw Error('Body changed '+rel);let publicHtml=out.replace(/<div class="proof">\s*Ficha editorial\s*·\s*NÃO PUBLICADA\s*<\/div>/gi,'');
 publicHtml=profileShell.linkCast(linkConfirmedCast(publicHtml,rel),rel,root);
