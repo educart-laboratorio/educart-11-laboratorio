@@ -123,3 +123,22 @@ html body .edu-profile-standard .names :is(.ped-editor-role,.ped-editor-summary)
 @media(max-width:620px){
  html body .edu-profile-standard[data-portrait-crop="felipe-bispo"] .avatar img:not([hidden]){object-position:50% 32%!important}
 }
+
+/* Portfólios: comportamento consistente, inclusive nos temas de perfis legados. */
+main[data-portfolio-refined] .u-tabs [role="tab"][hidden],
+main[data-portfolio-refined] [role="tabpanel"][hidden],
+main[data-portfolio-refined] .cast-curriculum-pending[hidden]{display:none!important}
+main[data-portfolio-refined] .profile-overview-bio p{max-width:72ch;margin:.45rem 0 0;line-height:1.6}
+main[data-portfolio-refined] .profile-curriculum-list{margin:.7rem 0;padding-left:1.25rem;display:grid;gap:.55rem}
+main[data-portfolio-refined] .profile-overview-credits .ps-media{margin:.6rem 0 0}
+main[data-portfolio-refined] .profile-video-grid-pane:not([hidden]),main[data-portfolio-refined] :is(.vic-video-grid,.ps-video-grid){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+main[data-portfolio-refined] .profile-video-grid-pane>:not(.cast-video-tile){grid-column:1/-1}
+main[data-portfolio-refined] :is(.cast-video-tile,.vic-media,.ps-video-tile){min-width:0}
+main[data-portfolio-refined] :is(.cast-video-tile,.vic-media) h3{font-size:clamp(.88rem,1.6vw,1.05rem);line-height:1.3}
+@media(max-width:700px){
+ main[data-portfolio-refined] .profile-video-grid-pane:not([hidden]),main[data-portfolio-refined] :is(.vic-video-grid,.ps-video-grid){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+}
+@media(max-width:620px){
+ html body main[data-portfolio-refined] .edu-profile-standard[data-educart-artist-header] .avatar img:not([hidden]){object-position:50% var(--portfolio-focal-y,36%)!important}
+ html body main[data-portfolio-refined] .edu-profile-standard[data-portrait-crop="felipe-bispo"]{--portfolio-focal-y:32%}
+}
