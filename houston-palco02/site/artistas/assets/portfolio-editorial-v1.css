@@ -168,8 +168,8 @@ html body main[data-portfolio-refined] .u-tabs.profile-tab-panel:is(#ped-editor-
  text-shadow:none!important;
 }
 html body main[data-portfolio-refined] .u-tabs.profile-tab-panel:is(#ped-editor-tabs,.u-tabs) [role="tab"][aria-selected="true"]:not([hidden]){
- color:#151b27!important;background:#ffbc32!important;
- border-bottom:2px solid #151b27!important;box-shadow:none!important;text-shadow:none!important;
+ color:#151b27!important;background:radial-gradient(ellipse at 20% -42%,#ffe591 0%,#ffdb72a6 31%,transparent 66%),linear-gradient(180deg,#ffca50 0%,#ffbc32 53%,#dd8912 100%)!important;
+ border-bottom:2px solid #151b27!important;box-shadow:inset 0 1px 2px #fff4c5c0,inset 0 -3px 7px #88480242,inset 0 0 0 1px #ffcf67a0!important;text-shadow:0 1px 0 #ffe59c55!important;
 }
 html body main[data-portfolio-refined] .u-tabs.profile-tab-panel:is(#ped-editor-tabs,.u-tabs) [role="tab"]:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
 html body main[data-portfolio-refined] .u-tabs.profile-tab-panel:is(#ped-editor-tabs,.u-tabs) [role="tab"][hidden]{display:none!important}
@@ -208,3 +208,9 @@ main[data-portfolio-refined] .profile-top-icons .profile-share-trigger::before{c
 main[data-portfolio-refined] #ped-editor-hero .profile-actions[hidden]{display:none!important}
 main[data-portfolio-refined] .profile-icon-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:380px){main[data-portfolio-refined] .profile-top-tools .profile-top-return{padding-inline:9px;font-size:.84rem;}}
+
+/* As quatro seções mantêm suas posições, inclusive sem material cadastrado. */
+html body main[data-portfolio-refined] .u-tabs.profile-tab-panel:is(#ped-editor-tabs,.u-tabs) [role="tab"]:disabled{opacity:.46;cursor:default}
+main[data-portfolio-refined] .profile-secondary-details{margin:.8rem 0 0;padding:.6rem .8rem;border:1px solid #dec39b38;border-radius:10px;color:#f1e3ce;background:#1a2030}
+main[data-portfolio-refined] .profile-secondary-details summary{font-weight:700;cursor:pointer}
+main[data-portfolio-refined] .profile-secondary-details[open] summary{margin-bottom:.65rem}
