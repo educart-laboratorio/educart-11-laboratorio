@@ -69,6 +69,13 @@ const css=`
  :is(#formation-guide,#fernando-guide) .guide-frame{padding:10px!important}
  :is(#formation-guide,#fernando-guide) .guide-header h2{font-size:1.18rem!important}
 }
+@media(max-width:380px){
+ :is(#formation-guide,#fernando-guide) [data-guide-slide="2"] .guide-secondary-image{height:55px!important;margin-bottom:5px!important}
+ :is(#formation-guide,#fernando-guide) [data-guide-slide="2"] .fss-investment{margin:1px 0 4px!important}
+ :is(#formation-guide,#fernando-guide) [data-guide-slide="2"] .fss-house{padding-left:7px}
+ :is(#formation-guide,#fernando-guide) [data-guide-slide="2"] .fss-investment button{margin-top:3px!important}
+}
+
 `;
 fs.writeFileSync(file,html.replace('</head>',()=>'<style id="guias-respiro-educart">'+css+'</style></head>'));
 console.log('Diagramação mais compacta; preços só no passo de investimento dos guias.');
