@@ -24,6 +24,13 @@ const css='<style id="educart-formations-sheet-v1">'+
 '.formation-summary-sheet .fss-actions .interest{background:#176747;color:#fff;border:1px solid #73cda5}.formation-summary-sheet .fss-kicker:empty{display:none}'+
 '.formation-summary-sheet .formation-feedback{grid-column:1/-1}.formation-summary-sheet .fss-actions+label input{max-width:100%}'+
 '@media(min-width:720px){.formation-summary-sheet{grid-template-columns:minmax(0,1fr) 144px;align-items:start;gap:12px 19px}.formation-summary-sheet .fss-photo{grid-column:2;grid-row:1/4}.formation-summary-sheet .fss-meta,.formation-summary-sheet .fss-actions{grid-column:1}}'+
+'.formation-summary-sheet .fss-actions[data-fss-shared-actions] :is(a.btn,button.btn),#formation-guide button.interest-cta[data-guide-interest]{display:inline-flex!important;justify-content:center!important;align-items:center!important;gap:8px!important;box-sizing:border-box;min-height:46px!important;max-width:100%;padding:9px 12px!important;border-radius:11px!important;font:750 13px/1.25 system-ui,sans-serif!important;text-align:center;white-space:normal;text-decoration:none;cursor:pointer;box-shadow:inset 0 1px 2px #ffffff56,inset 0 -3px 7px #06122266,0 4px 7px #050d18ad!important}'+
+'html body .formation-summary-sheet .fss-actions[data-fss-shared-actions] a.btn.interest,html body #formation-guide button.interest-cta[data-guide-interest]{border:1px solid #78c5a0!important;background:linear-gradient(180deg,#578f7b,#216b53 30%,#105039)!important;color:#fbfffd!important}'+
+'html body .formation-summary-sheet .fss-actions[data-fss-shared-actions] button.btn-secondary{border:1px solid #748aa4!important;background:linear-gradient(180deg,#56637a,#2a3a51 30%,#1a273d)!important;color:#fff4df!important}'+
+'.formation-summary-sheet .fss-actions[data-fss-shared-actions] .formation-whatsapp-mark,#formation-guide [data-guide-interest] .formation-whatsapp-mark{width:20px;height:20px;color:#0a3d2d;filter:drop-shadow(0 1px 0 #89d1b37a);flex:none;pointer-events:none}'+
+'.formation-summary-sheet .fss-actions[data-fss-shared-actions] :is(a,button):focus-visible,#formation-guide button.interest-cta[data-guide-interest]:focus-visible{outline:2px solid #ffbc32;outline-offset:3px}'+
+'@media(max-width:440px){html body .formation-summary-sheet .fss-actions[data-fss-shared-actions]{display:grid!important;grid-template-columns:minmax(0,1fr);justify-items:start}}'+
+'#formation-guide:has([data-guide-slide="0"]:not([hidden]) [data-fss-corpo-share]) .guide-header .houston-guide-share{display:none!important}'+
 '</style>';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const details={
@@ -52,6 +59,8 @@ const routeInterestToGroup=(actions,link)=>{
  return actions.replace(interest,(_,start,end)=>start+esc(link)+end);
 };
 const groupNote='<p class="fss-lead">Entrada sujeita à aprovação da administração. Não garante vaga.</p>';
+const sharedActions=markup=>markup.replace('class="formation-cta fss-actions"','class="formation-cta fss-actions" data-fss-shared-actions');
+let fernandoActions='';
 const rows=[
  {routes:['curso-de-expressao'],title:'Curso de Expressão',name:'Felipe Bispo',photo:'/artistas/perfil/felipe-bispo/galeria/fotos/1aMRLMC8cBjoxookEkCzbElIaOzmQGKW7.webp',
  status:'ENCONTRO INAUGURAL · EM BREVE',lead:'Encontro inaugural que integra corpo, voz, mente e emoção para explorar a expressão e o autoconhecimento.',meta:['2 horas','10 vagas','Data a confirmar'],pricing:'expressao'},
@@ -72,6 +81,8 @@ for(const o of rows)for(const slug of o.routes){
  if(o.pricing==='fernando'){
   const msg=encodeURIComponent('Olá, EducART! Tenho interesse em Interpretação Teatral com Fernando Santana, dia 24/01/2027, das 9h às 13h. Como faço para participar?');
   actions=actions.replace(/href="https:\/\/wa\.me\/5571996824505\?text=[^"]+"/,'href="https://wa.me/5571996824505?text='+msg+'"');
+  fernandoActions=sharedActions(actions);
+  actions=fernandoActions;
   if(fernandoGroup)actions=routeInterestToGroup(actions,fernandoGroup)+groupNote;
  }
  s=s.replace('<!-- formation-summary-sheet-slot -->',sheet({...o,tag:'h1',cta:actions,feedback}));
@@ -91,9 +102,13 @@ for(const o of rows)for(const slug of o.routes){
  const guide=/<dialog\b[^>]*id="formation-guide"[^>]*>[\s\S]*?<\/dialog>/;
  const slide=/<section\b[^>]*data-guide-slide="0"[^>]*>[\s\S]*?<\/section>/;
  if(!group||!guide.test(s)||!slide.test(s.match(guide)[0]))throw Error('Guia vivo do CorPoético não encontrado');
+ const corpoActions=routeInterestToGroup(fernandoActions,corpoGroup||group).replace('id="share-formation"','data-fss-corpo-share');
+ const icon=corpoActions.match(/<svg class="formation-whatsapp-mark"[\s\S]*?<\/svg>/)?.[0];
+ if(!icon||!corpoActions.includes('data-fss-corpo-share'))throw Error('Ações da ficha do Fernando não encontradas');
+ s=s.replace(/(<button[^>]*\bdata-guide-interest[^>]*>)[\s\S]*?<\/button>/,(_,open)=>open+'<span>Tenho interesse</span>'+icon+'</button>');
  const intro=sheet({tag:'h3',title:'CorPoÉtico',name:'Aline Nepomuceno',photo:'/artistas/assets/perfis-album/aline-nepomuceno-retrato-colorido.webp',status:'FORMAÇÃO ESPECIAL · ATIVA',
  lead:'Investigue a poética do corpo a partir das suas vivências e memórias, em uma oficina para atores e não atores.',
- meta:['13 de dezembro','Casa Gameleira','4 horas'],pricing:'corpoetico',cta:'<div class="fss-actions">'+'<a class="interest" href="'+esc(corpoGroup||group)+'" target="_blank" rel="noopener noreferrer">Tenho interesse</a>'+'</div>'+(corpoGroup?groupNote:'')});
+ meta:['13 de dezembro','Casa Gameleira','4 horas'],pricing:'corpoetico',cta:corpoActions+(corpoGroup?groupNote:'')});
  if(corpoGroup)s=s.replaceAll(group,corpoGroup);
  const oldPlans=/<div class="guide-price-grid">[\s\S]*?<\/div><p class="guide-motto">/;
  if(!oldPlans.test(s.match(guide)[0]))throw Error('Etapa de investimento do guia não encontrada');
@@ -105,6 +120,8 @@ for(const o of rows)for(const slug of o.routes){
    return h.slice(0,start)+intro+h.slice(listAt);
  }));
  s=s.replace('</head>',css+'</head>');
+ const sharedScript='<script id="fss-corpo-shared-actions">(()=>{const action=document.querySelector("#formation-guide [data-fss-corpo-share]");if(!action)return;action.addEventListener("click",async()=>{const url="https://educart.pro/escola/formacoes-adicionais/corpoetico/";if(navigator.share){try{await navigator.share({title:"CorPoÉtico | EducART",url});return;}catch(e){if(e?.name==="AbortError")return;}}try{await navigator.clipboard.writeText(url);action.textContent="Link copiado";setTimeout(()=>action.textContent="Compartilhar formação",1600);}catch(e){window.prompt("Copie o link da formação:",url);}});})();</script>';
+ s=s.replace('</body>',sharedScript+'</body>');
  fs.writeFileSync(file,s);
 }
 console.log('Ficha programável de Expressão, Interpretação Teatral e CorPoÉtico, sem títulos em imagens na abertura.');
