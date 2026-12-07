@@ -638,15 +638,18 @@ function showGrid(focus){
 function showDetail(tile){
  const url=new URL(tile.href,location.href);
  if(url.origin!==location.origin||!url.pathname.startsWith('/escola/'))return;
- const guide=document.getElementById('formation-guide');
- if(/^\/escola\/formacoes-adicionais\/corpoetico\/?$/.test(url.pathname)&&guide&&typeof window.openCorpoEticoGuide==='function'){
+ const isCorpo=/^\/escola\/formacoes-adicionais\/corpoetico\/?$/.test(url.pathname);
+ const isFernando=/^\/escola\/catalogo\/(?:interpretacao-teatral|palhaco-para-cena)\/?$/.test(url.pathname);
+ const guide=isCorpo?document.getElementById('formation-guide'):isFernando?document.getElementById('fernando-guide'):null;
+ const launch=isCorpo?window.openCorpoEticoGuide:isFernando?window.openFernandoGuide:null;
+ if(guide&&typeof launch==='function'){
   const trigger=opener;
   dialog.addEventListener('close',()=>{
    guide.addEventListener('close',()=>{
     window.educartOpenCatalog(trigger);
     tile.focus({preventScroll:true});
    },{once:true});
-   window.openCorpoEticoGuide(trigger);
+   launch(trigger);
   },{once:true});
   dialog.close();
   return;
