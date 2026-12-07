@@ -11,3 +11,4 @@ node houston-palco02/social-render/formacoes-share.cjs
 node houston-palco02/social-render/formacoes-listas.cjs
 node houston-palco02/social-render/formacoes-fichas.cjs
 node houston-palco02/social-render/formacoes-guias.cjs
+node houston-palco02/social-render/formacoes-guia-compacto.cjs
