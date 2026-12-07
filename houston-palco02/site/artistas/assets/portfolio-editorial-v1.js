@@ -375,6 +375,17 @@
       }
       v.classList.toggle('profile-video-grid-pane',!!v.querySelector(':scope > .cast-video-tile'));
     }
+
+    const contacts=document.createElement('section');
+    contacts.className='profile-casting-contact';contacts.setAttribute('aria-label','Contato de casting pela EducART');
+    const castingLabel=document.createElement('strong');castingLabel.textContent='Casting pela EducART';contacts.append(castingLabel);
+    const name=clean(hero.querySelector('h1')?.textContent);
+    const message=encodeURIComponent('Olá, EducART! Gostaria de falar sobre casting'+(name?' para '+name:'')+'.');
+    const castingSubject=encodeURIComponent('Casting'+(name?' · '+name:''));
+    for(const [title,url] of [['WhatsApp','https://wa.me/5571996824505?text='+message],['E-mail','mailto:educart.ssa@gmail.com?subject='+castingSubject],['Instagram','https://www.instagram.com/oficinadeatores.ssa/']]){
+      const link=document.createElement('a');link.href=url;link.textContent=title;contacts.append(link);
+    }
+    overview.append(contacts);
     main.dataset.portfolioRefined='true';
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refine,{once:true});else if(document.readyState==='interactive')window.addEventListener('DOMContentLoaded',refine,{once:true});else refine();
