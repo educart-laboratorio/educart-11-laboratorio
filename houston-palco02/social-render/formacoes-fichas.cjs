@@ -58,7 +58,7 @@ const routeInterestToGroup=(actions,link)=>{
  if([...actions.matchAll(interest)].length!==1)throw Error('Esperado um único botão Tenho interesse');
  return actions.replace(interest,(_,start,end)=>start+esc(link)+end);
 };
-const groupNote='<p class="fss-lead">Entrada sujeita à aprovação da administração. Não garante vaga.</p>';
+const groupNote='<p class="fss-lead">A entrada no grupo depende de aprovação e não reserva vaga.</p>';
 const sharedActions=markup=>markup.replace('class="formation-cta fss-actions"','class="formation-cta fss-actions" data-fss-shared-actions');
 let fernandoActions='';
 const rows=[
