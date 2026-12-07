@@ -29,8 +29,21 @@ for(const x of [['inicio','Início','/','⌂'],['escola','Escola','/escola','▣
  const a=document.createElement('a');a.href=x[2];const icon=document.createElement('span');icon.className='area-icon';icon.setAttribute('aria-hidden','true');icon.textContent=x[3];const label=document.createElement('span');label.className='area-label';label.textContent=x[1];a.append(icon,label);a.dataset.educartArea=x[0];if(here===x[0])a.setAttribute('aria-current','page');n.appendChild(a);}
 document.body.appendChild(n);
 const reserve=document.createElement('div');reserve.className='educart-dock-reserve';reserve.setAttribute('aria-hidden','true');document.body.insertBefore(reserve,n);
-const fitDock=()=>{reserve.style.height=getComputedStyle(n).display==='none'?'0px':Math.ceil(n.getBoundingClientRect().height+Math.max(16,innerHeight-n.getBoundingClientRect().bottom+10))+'px';};
 reserve.style.cssText='width:100%;height:0;pointer-events:none;flex:none';
+// Estes três índices têm uma área de leitura que termina acima do dock, não atrás dele.
+const contained=/^\/(agenda|artistas|espetaculos)(?:\/index\.html|\/)?$/.test(location.pathname);
+if(contained){
+ const css=document.createElement('style');css.id='educart-dock-contained';
+ css.textContent='html.educart-dock-contained{overflow:hidden!important;scrollbar-gutter:auto}html.educart-dock-contained>body{box-sizing:border-box;height:calc(100dvh - var(--educart-dock-space,84px));min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;scroll-padding-block:12px;padding-bottom:12px!important}html.educart-dock-contained .educart-dock-reserve{display:none}';
+ document.head.append(css);document.documentElement.classList.add('educart-dock-contained');
+ window.educartPageScroller=()=>document.body;
+}
+const fitDock=()=>{
+ const box=n.getBoundingClientRect(), height=window.innerHeight;
+ const gap=getComputedStyle(n).display==='none'?0:Math.ceil(Math.max(0,height-box.top)+10);
+ if(contained)document.documentElement.style.setProperty('--educart-dock-space',gap+'px');
+ else reserve.style.height=gap+'px';
+};
 new ResizeObserver(fitDock).observe(n);window.addEventListener('resize',fitDock,{passive:true});fitDock();
 function syncArea(){const active=school?(document.body.classList.contains('welcome-pending')?'inicio':'escola'):here;n.querySelectorAll('a').forEach(a=>{if(a.dataset.educartArea===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
 if(school){new MutationObserver(syncArea).observe(document.body,{attributes:true,attributeFilter:['class']});syncArea();}
@@ -386,6 +399,19 @@ if(school&&welcome){
   });
   const requestedOpportunity=new URLSearchParams(location.search).get('oportunidade');
   if(Object.hasOwn(archivedOpportunityLinks,requestedOpportunity))location.replace(archivedOpportunityLinks[requestedOpportunity]);
+  else{
+    const url=new URL(location.href);
+    if(url.searchParams.get('oportunidades')==='1'){
+      if(url.pathname!=='/oportunidades'&&url.pathname!=='/oportunidades/'&&url.pathname!=='/')return;
+      openOpportunities();
+      dialog.addEventListener('close',()=>{
+        const current=new URL(location.href);
+        if(current.searchParams.get('oportunidades')!=='1')return;
+        current.searchParams.delete('oportunidades');
+        history.replaceState(history.state,'',current.pathname+current.search+current.hash);
+      },{once:true});
+    }
+  }
   dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close()}});
 })();
 

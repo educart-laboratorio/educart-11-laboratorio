@@ -27,6 +27,26 @@
       "source": "/acervo-fotografico/",
       "destination": "/espetaculos/",
       "permanent": false
+    },
+    {
+      "source": "/oportunidades",
+      "destination": "/?oportunidades=1",
+      "permanent": false
+    },
+    {
+      "source": "/oportunidades/",
+      "destination": "/?oportunidades=1",
+      "permanent": false
+    },
+    {
+      "source": "/editais",
+      "destination": "/agenda/?radar=1",
+      "permanent": false
+    },
+    {
+      "source": "/editais/",
+      "destination": "/agenda/?radar=1",
+      "permanent": false
     }
   ]
 }
