@@ -248,6 +248,46 @@
       const active=tabSet.find(b=>b.getAttribute('aria-selected')==='true');
       if(active?.hidden)overTab.click();
     }
+    const visible=tabSet.filter(t=>!t.hidden);
+    tabs.classList.add('profile-tab-panel');
+    tabs.style.setProperty('--profile-tab-count',visible.length);
+    const n=visible.length;
+    const rows=n<=3?[n]:n===4?[2,2]:n===5?[3,2]:n===6?[3,3]:n===7?[3,2,2]:[...Array(Math.floor(n/3)).fill(3),...(n%3?[n%3]:[])];
+    let tabIndex=0;
+    for(const columns of rows)for(let i=0;i<columns;i++)visible[tabIndex++]?.style.setProperty('--profile-tab-mobile-span',12/columns);
+    let checklist=main.querySelector('details.ps-check,details.profile-completion');
+    if(!checklist){
+      const gallery=main.querySelector('#u-photos,#u-fotos');
+      const vids=main.querySelector('#u-videos');
+      const cred=main.querySelector('#u-creditos,#u-trabalhos');
+      const introduction=overview.querySelector('.cast-overview-video[data-kind="intro"],.ps-video-tile,.vic-intro-video');
+      const portraits=hero.querySelector('.avatar img[src]:not([src=""])');
+      const bio=overview.querySelector('.profile-overview-bio p,.cast-overview-bio,.ped-archival-intro') || overview.querySelector('p:not(.u-muted):not(.u-detail)');
+      const photoSources=new Set([...gallery?.querySelectorAll('img[src]:not([src=""])')||[]].map(img=>img.getAttribute('src')));
+      const conditions=[
+        ['Retrato individual',!!portraits,'Uma foto de rosto aprovada para o perfil.'],
+        ['Minibio',!!bio&&hasContent(bio),'Um parágrafo curto de apresentação.'],
+        ['Galeria',photoSources.size>=2,'Duas ou mais fotos diferentes do retrato.'],
+        ['Vídeo de apresentação',!!introduction,'Um vídeo em que você se apresenta.'],
+        ['Vídeo de trabalho',!!vids?.querySelector('video,.u-video,.poster iframe,.ps-video-tile,[data-play-video],[data-youtube],[data-drive]'),'Uma cena, monólogo ou outro registro de atuação.'],
+        ['Trajetória e formação',useful(curriculum),'Cursos e experiências, com datas quando souber.'],
+        ['Release',!!releaseText,'Um texto corrido para divulgação do seu trabalho.'],
+        ['Créditos de trabalhos',useful(cred)||!!vids?.querySelector('a[href^="/espetaculos/"]'),'Nome das obras e sua função em cada uma.']
+      ];
+      checklist=document.createElement('details');checklist.className='u-block profile-completion';
+      const summary=document.createElement('summary');summary.textContent='Checklist do perfil';
+      const meter=document.createElement('span');meter.textContent=conditions.filter(x=>x[1]).length+'/8';summary.append(meter);
+      const list=document.createElement('ul');
+      for(const [title,available,hint] of conditions){
+        const li=document.createElement('li'),label=document.createElement('strong'),detail=document.createElement('span');
+        label.textContent=title;detail.textContent=available?'Adicionado':hint;li.append(label,detail);list.append(li);
+      }
+      checklist.append(summary,list);
+    }
+    checklist.classList.add('profile-completion');
+    const summary=checklist.querySelector('summary');
+    if(summary?.firstChild?.nodeType===3)summary.firstChild.textContent='Checklist do perfil ';
+    tabs.after(checklist);
     preventEmptySelection();
     window.addEventListener('hashchange',()=>queueMicrotask(preventEmptySelection));
     tabs.addEventListener('keydown',e=>{
