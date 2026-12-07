@@ -145,7 +145,7 @@
     }
     let row=profile.querySelector('.profile-actions');
     if (!row) { row=document.createElement('div'); row.className='profile-actions'; }
-    const share=row.querySelector('#share,#vic-share,.ped-editor-share') || document.createElement('button');
+    const share=row.querySelector('#share,#vic-share,#ps-share,.ped-editor-share') || document.createElement('button');
     if(!share.isConnected) {
       share.addEventListener('click',async()=>{
         const url=new URL(location.pathname,location.origin).href;
@@ -173,4 +173,111 @@
     const video = overview.querySelector('.cast-overview-videos');
     if (video) overview.prepend(video);
   }
+})();
+
+/* A mesma entrada para portfólios completos e iniciais, sem inventar material. */
+(() => {
+  'use strict';
+  if (!/^\/artistas\/perfil\/[^/]+/.test(location.pathname)) return;
+  function refine() {
+    const main=document.querySelector('main.shell'), tabs=main?.querySelector('.u-tabs');
+    const overview=main?.querySelector('#u-overview,#u-geral');
+    const hero=main?.querySelector('#ped-editor-hero');
+    if (!tabs || !overview || !hero) return;
+    const clean=x=>(x||'').replace(/\s+/g,' ').trim();
+    const isPlaceholder=x=>/^(?:a complementar|em breve[.!]?$|em constru[cç][aã]o|(?:nenhum[a]?[^.!]*|n[aã]o [^.!]*) (?:cadastrad|disponibiliz|encontrad)|(?:[\p{L}\s]+) (?:aguard\w* complementa|(?:ainda )?n[aã]o (?:cadastrad|informad|dispon[ií]v|vinculad|disponibiliz))|o v[ií]deo de apresenta[cç][aã]o est[aá] na)/iu.test(x);
+    function hasContent(el) {
+      if (!el || el.matches('[hidden],h2,h3,h4,.cast-curriculum-pending,script,style')) return false;
+      if(el.matches('img[src],video[poster],video source[src],audio source[src],iframe[src],a[href]:not([href="#"]):not([href=""]),[data-youtube],[data-drive],[data-play-video],.cast-album,[data-educart-player]')) return true;
+      if([...el.children].some(hasContent)) return true;
+      const direct=clean([...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(' '));
+      return direct.length>=2&&!isPlaceholder(direct);
+    }
+    const tabSet=[...tabs.querySelectorAll('[role="tab"]')];
+    const panel=tab=>document.getElementById(tab?.getAttribute('aria-controls')||'u-'+tab?.dataset.pane);
+    const overTab=tabSet.find(t=>panel(t)===overview);
+    if(!overTab)return;
+    const useful=p=>!!p&&[...p.children].some(hasContent);
+    const work=main.querySelector('#u-creditos,#u-trabalhos');
+    const release=main.querySelector('#u-release');
+    const meaningfulBio=overview.querySelector('.profile-overview-bio,.cast-overview-bio,.ped-archival-intro,.vic-overview-bio');
+    const already=clean(meaningfulBio?.textContent);
+    const releaseText=[...release?.querySelectorAll('p')||[]].map(x=>clean(x.textContent)).find(x=>x.length>=24&&!isPlaceholder(x));
+    if(releaseText && (!already || isPlaceholder(already)) && ![...overview.querySelectorAll('p')].some(p=>clean(p.textContent).length>=24&&!isPlaceholder(clean(p.textContent)))) {
+      const section=document.createElement('article');
+      section.className='u-block profile-overview-bio';
+      const heading=document.createElement('h3'), bio=document.createElement('p');
+      heading.textContent='Biografia'; bio.textContent=releaseText; section.append(heading,bio);overview.append(section);
+    }
+    if(!useful(overview)&&useful(work)) {
+      const creditLinks=[...work.querySelectorAll('a[href^="/espetaculos/"]')];
+      if(creditLinks.length){
+        const section=document.createElement('article');section.className='u-block profile-overview-credits';
+        const heading=document.createElement('h3');heading.textContent='Trabalhos no acervo';
+        const list=document.createElement('ul');list.className='ps-media';
+        for(const item of creditLinks.slice(0,3)){
+          const row=document.createElement('li'),a=document.createElement('a');a.href=item.getAttribute('href');
+          a.textContent=clean(item.textContent);row.append(a);
+          const label=item.closest('li,.u-credit')?.querySelector('span,small');
+          if(label && clean(label.textContent)){const s=document.createElement('span');s.textContent=clean(label.textContent);row.append(s);}
+          list.append(row);
+        }
+        section.append(heading,list);overview.append(section);
+      }
+    }
+    for(const node of main.querySelectorAll('.cast-curriculum-pending'))node.hidden=true;
+    const curriculum=main.querySelector('#u-historico,#u-curriculo');
+    if(curriculum){
+      const paragraphs=[...curriculum.querySelectorAll(':scope > p')].filter(hasContent);
+      if(paragraphs.length && !curriculum.querySelector('article,ul,ol,dl')){
+        const list=document.createElement('ul');list.className='profile-curriculum-list';
+        paragraphs[0].before(list);for(const p of paragraphs){const li=document.createElement('li');li.append(...p.childNodes);list.append(li);p.remove();}
+      }
+    }
+    for(const [selector,label] of [['#u-videos','Vídeos'],['#u-historico,#u-curriculo','Currículo'],['#u-creditos,#u-trabalhos','Trabalhos'],['#u-release','Release']]){
+      const p=main.querySelector(selector),t=tabSet.find(b=>panel(b)===p);if(t)t.textContent=label;
+    }
+    for(const tab of tabSet){
+      if(tab===overTab)continue;
+      if(!useful(panel(tab)))tab.hidden=true;
+    }
+    function preventEmptySelection() {
+      const active=tabSet.find(b=>b.getAttribute('aria-selected')==='true');
+      if(active?.hidden)overTab.click();
+    }
+    preventEmptySelection();
+    window.addEventListener('hashchange',()=>queueMicrotask(preventEmptySelection));
+    tabs.addEventListener('keydown',e=>{
+      const visible=tabSet.filter(t=>!t.hidden), i=visible.indexOf(e.target);
+      if(i<0||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+      e.preventDefault();e.stopImmediatePropagation();
+      const next=e.key==='Home'?0:e.key==='End'?visible.length-1:(i+(e.key==='ArrowLeft'?-1:1)+visible.length)%visible.length;
+      visible[next].click();visible[next].focus();
+    },true);
+    const workButton=hero.querySelector('.ped-editor-work-link');
+    if(workButton){
+      const workTab=[work,main.querySelector('#u-videos'),main.querySelector('#u-musica')].map(p=>tabSet.find(t=>panel(t)===p&&!t.hidden)).find(Boolean);
+      const next=document.createElement('button');next.className='ped-editor-work-link';next.type='button';next.textContent='Ver trabalhos';next.disabled=!workTab;
+      if(workTab)next.addEventListener('click',()=>{
+        workTab.click();const p=panel(workTab),h=p?.querySelector('h2');
+        if(h){h.tabIndex=-1;h.focus({preventScroll:true});}
+        p?.scrollIntoView({block:'start'});
+      });
+      else next.title='Nenhum trabalho publicado neste perfil';
+      workButton.replaceWith(next);
+    }
+    const v=main.querySelector('#u-videos');
+    if(v){
+      const intro=overview.querySelector('.cast-overview-video[data-kind="intro"] [data-youtube],.cast-overview-video[data-kind="intro"] [data-drive]');
+      if(intro)for(const item of v.querySelectorAll('[data-youtube],[data-drive]')){
+        if((intro.dataset.youtube&&item.dataset.youtube===intro.dataset.youtube)||(intro.dataset.drive&&item.dataset.drive===intro.dataset.drive)){
+          const box=item.closest('.u-video,.poster,.video');const unit=box?.closest('article,.u-block');
+          if(unit && unit!==v && unit.querySelectorAll('.u-video,.poster,.video').length===1)unit.remove();else box?.remove();
+        }
+      }
+      v.classList.toggle('profile-video-grid-pane',!!v.querySelector(':scope > .cast-video-tile'));
+    }
+    main.dataset.portfolioRefined='true';
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refine,{once:true});else if(document.readyState==='interactive')window.addEventListener('DOMContentLoaded',refine,{once:true});else refine();
 })();
