@@ -163,8 +163,11 @@
       work.className='ped-editor-work-link';
     }
     work.textContent='Ver trabalhos';
-    const back=document.createElement('a');back.className='ped-editor-back';back.href='/artistas/todos/';back.textContent='Ver outros artistas';
-    row.replaceChildren(work,share,back);names.append(row);
+    let back=main.querySelector(':scope > a.ps-back,:scope > a[data-profile-top-return]');
+    if(!back){back=document.createElement('a');profile.before(back);}
+    back.href='/artistas/todos/';back.textContent='‹ Voltar para todos os artistas';back.classList.add('profile-top-return');
+    back.setAttribute('data-profile-top-return','');
+    row.replaceChildren(work,share);names.append(row);
     const highlights = profile.querySelector(':scope > .vic-highlights');
     if(highlights) overview.append(highlights);
   }
