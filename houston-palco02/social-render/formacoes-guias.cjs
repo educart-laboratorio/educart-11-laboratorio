@@ -19,12 +19,17 @@ if(!intro.includes('data-fss-corpo-share'))throw Error('Botão de compartilhamen
 const slide=(i,tag,title,body)=>'<section class="guide-slide" data-guide-slide="'+i+'"'+(i?' hidden':'')+'>'+(tag?'<span class="guide-kicker">'+tag+'</span><h3>'+title+'</h3>':'')+body+'</section>';
 const list=fernando.match(/<section class="formation-list-public"[^>]*>[\s\S]*?<\/section>/)?.[0]?.replaceAll('formation-list-title','fernando-guide-list-title')||'';
 const open='<a class="btn interest" href="'+interest+'">Tenho interesse</a>';
+const borrowed=(i)=>{
+ const section=source.match(new RegExp('<section class="guide-slide" data-guide-slide="'+i+'"[^>]*>[\\s\\S]*?<\\/section>'))?.[0];
+ const photo=section?.match(/<img\b[^>]*\bsrc="(\/escola\/formacoes-adicionais\/corpoetico\/media\/[^"]+)"[^>]*>/)?.[1];
+ return photo?'<figure class="guide-image guide-secondary-image"><img src="'+photo+'" alt="Registro do acervo EducART" loading="lazy"></figure>':'';
+};
 const panels=[
  slide(0,'','',intro),
  slide(1,'02 · QUANDO E ONDE','Reserve a manhã de domingo.',
-   '<div class="guide-fact"><small>DOMINGO</small><strong>24 JAN 2027</strong><span>9h às 13h · 4 horas</span></div><p>Local a confirmar. São até 20 vagas, a partir de 16 anos, com ou sem experiência em teatro.</p>'),
+   borrowed(1)+'<div class="guide-fact"><small>DOMINGO</small><strong>24 JAN 2027</strong><span>9h às 13h · 4 horas</span></div><p>Local a confirmar. São até 20 vagas, a partir de 16 anos, com ou sem experiência em teatro.</p>'),
  slide(2,'03 · INVESTIMENTO','Escolha o valor que se aplica a você.',
-   '<div class="guide-price-grid"><article class="guide-price"><small>PÚBLICO GERAL</small><strong>R$ 400</strong><span>Quatro horas de prática de cena.</span></article><article class="guide-price internal"><small>VALOR DA CASA</small><strong>R$ 200</strong><span>Estudantes da Oficina de Atores e Amigos da EducART pagam meia.</span></article></div>'),
+   borrowed(2)+'<div class="guide-price-grid"><article class="guide-price"><small>PÚBLICO GERAL</small><strong>R$ 400</strong><span>Quatro horas de prática de cena.</span></article><article class="guide-price internal"><small>VALOR DA CASA</small><strong>R$ 200</strong><span>Estudantes da Oficina de Atores e Amigos da EducART pagam meia.</span></article></div>'),
  slide(3,'04 · COMO PARTICIPAR','Manifeste seu interesse.',
    '<div class="guide-process"><p><b>1</b><span>Abra o grupo da formação no WhatsApp.</span></p><p><b>2</b><span>Peça para entrar e aguarde a aprovação.</span></p><p><b>3</b><span>Fale com a equipe para confirmar a inscrição.</span></p></div><p class="guide-small">Manifestar interesse não reserva vaga nem confirma pagamento.</p><div class="fernando-final-action">'+open+'</div>'+list)
 ].join('');
