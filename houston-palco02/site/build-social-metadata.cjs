@@ -70,6 +70,10 @@ if(/^(?:artistas\/perfil|escola\/docentes)\/[^/]+\/index\.html$/.test(rel)&&!/<b
   if(rel.startsWith('escola/docentes/'))editorialTeaching++;else editorialArtists++;
 }
  // The root is a loader; the loaded catalog already receives the glass family.
+if(rel==='artistas/index.html'||rel==='artistas/todos/index.html'){
+ const standard='<style id="educart-perfil-cta-gold">html body #educartArtistsView .artist-social-directory a.social-chip[href^="/artistas/perfil/"]>small,html body .artist-social-directory a.social-chip[href^="/artistas/perfil/"]>small,html body main.shell a.cast[href^="/artistas/perfil/"] small.has{color:#f6d18b!important}</style>';
+ publicHtml=publicHtml.replace(/<\/head>/i,standard+'</head>');
+}
 fs.writeFileSync(f,publicHtml,'utf8');count++;
 }
 // Padronização pontual da nomenclatura no catálogo de formações adicionais.
