@@ -25,7 +25,8 @@ function render(p) {
   const credits=p.credits.length?'<ul class="ps-media">'+p.credits.map(c=>'<li><a href="'+url(c.href)+'">'+esc(c.title)+'</a><span>'+esc(c.role)+'</span></li>').join('')+'</ul>':'';
   const check=blocks.map(([key,label,hint])=>'<li><span>'+esc(label)+'</span><small>'+esc(has(key)?'Adicionado':hint)+'</small></li>').join('');
   const panels=[
-    ['overview','Visão geral',p.introVideo?media(p.introVideo,'Vídeo de apresentação'):''],
+    ['overview','Visão geral',(p.introVideo?media(p.introVideo,'Vídeo de apresentação'):'')+
+      (p.slug==='rivonei-castro'&&p.release?'<article class="u-block"><h3>Biografia</h3><p>'+esc(p.release)+'</p></article>':'')],
     ['videos','Vídeos',p.workVideos.length?'<div class="ps-video-grid">'+p.workVideos.map(v=>media(v,'Vídeo de trabalho')).join('')+'</div>':''],
     ['photos','Fotos',p.gallery.length?'<div class="ps-gallery">'+p.gallery.map(g=>pic(g,p.name)).join('')+'</div>':''],
     ['historico','Currículo',p.trajectory?'<p>'+esc(p.trajectory)+'</p>':''],
