@@ -1,6 +1,18 @@
 {
   "profiles": [
     {
+      "slug": "sammie",
+      "name": "SAMMIE",
+      "portrait": null,
+      "bio": null,
+      "gallery": [],
+      "introVideo": null,
+      "workVideos": [],
+      "trajectory": null,
+      "release": null,
+      "credits": []
+    },
+    {
       "slug": "adilson-passos",
       "name": "Adilson Passos",
       "portrait": null,

@@ -26,7 +26,7 @@ function render(p) {
   const check=blocks.map(([key,label,hint])=>'<li><span>'+esc(label)+'</span><small>'+esc(has(key)?'Adicionado':hint)+'</small></li>').join('');
   const panels=[
     ['overview','Visão geral',(p.introVideo?media(p.introVideo,'Vídeo de apresentação'):'')+
-      (p.release||p.bio?'<article class="u-block profile-overview-bio"><h3>Biografia</h3><p>'+esc(p.release||p.bio)+'</p></article>':credits?'<article class="u-block profile-overview-credits"><h3>Trabalhos no acervo</h3>'+credits+'</article>':'')],
+      (p.release||p.bio?'<article class="u-block profile-overview-bio"><h3>Biografia</h3><p>'+esc(p.release||p.bio)+'</p></article>':credits?'<article class="u-block profile-overview-credits"><h3>Trabalhos no acervo</h3>'+credits+'</article>':p.slug==='sammie'?'<article class="u-block"><p>Perfil em preparação. Abra o checklist para ver o que falta.</p></article>':'')],
     ['videos','Vídeos',p.workVideos.length?'<div class="ps-video-grid">'+p.workVideos.map(v=>media(v,'Vídeo de trabalho')).join('')+'</div>':''],
     ['photos','Fotos',p.gallery.length?'<div class="ps-gallery">'+p.gallery.map(g=>pic(g,p.name)).join('')+'</div>':''],
     ['historico','Currículo',p.trajectory?'<p>'+esc(p.trajectory)+'</p>':''],

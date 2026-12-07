@@ -46,13 +46,15 @@ const prices=(kind,guide=false)=>{
 };
 const sheet=(o)=>'<section class="formation-summary-sheet" aria-labelledby="formation-sheet-name"><div class="fss-copy"><span class="fss-kicker">'+esc(o.status)+'</span><'+o.tag+' class="fss-title" id="formation-sheet-name">'+esc(o.title)+'</'+o.tag+'><p class="fss-educator">'+esc(o.name)+'</p><p class="fss-lead">'+esc(o.lead)+'</p></div><img class="fss-photo" alt="Retrato de '+esc(o.name)+'" src="'+esc(o.photo)+'" width="144" height="180"><ul class="fss-meta" aria-label="Ficha da formação">'+o.meta.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+prices(o.pricing)+o.cta+(o.feedback||'')+'</section>';
 const reviewing=process.env.VERCEL_ENV==='preview' && process.env.VERCEL_GIT_COMMIT_REF==='houston/perfis-coesao-20261207';
-const groupInvite=key=>{
- if(!reviewing)return '';
- const link=process.env[key]||'';
+const production=process.env.VERCEL_ENV==='production';
+const groupInvite=kind=>{
+ if(!production&&!reviewing)return '';
+ const link=process.env[(production?'EDUCART_':'EDUCART_PREVIEW_')+kind+'_GROUP']||'';
  return /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_-]{16,64}(?:\?[A-Za-z0-9.=&_-]+)?$/.test(link)?link:'';
 };
-const fernandoGroup=groupInvite('EDUCART_PREVIEW_FERNANDO_GROUP');
-const corpoGroup=groupInvite('EDUCART_PREVIEW_CORPOETICO_GROUP');
+const fernandoGroup=groupInvite('FERNANDO');
+const corpoGroup=groupInvite('CORPOETICO');
+if(production&&(!fernandoGroup||!corpoGroup||fernandoGroup===corpoGroup))throw Error('A publicação exige dois convites de WhatsApp válidos e distintos.');
 const routeInterestToGroup=(actions,link)=>{
  const interest=/(<a\b[^>]*\bclass="[^"]*\binterest\b[^"]*"[^>]*\bhref=")[^"]*(")/g;
  if([...actions.matchAll(interest)].length!==1)throw Error('Esperado um único botão Tenho interesse');
