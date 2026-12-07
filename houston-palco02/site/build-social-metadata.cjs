@@ -8,6 +8,66 @@ const esc=s=>String(s).replace(/&(?!(?:amp|quot|apos|lt|gt|#\d+|#x[\da-f]+);)/gi
 const tags=s=>s.match(/<img\b[^>]*>/gi)||[];
 function usable(src,url){if(!src||/^data:/i.test(src))return null;try{const u=new URL(src.replace(/&amp;/g,'&'),url);if(u.protocol!=='https:')return null;if(u.origin===origin&&!fs.existsSync(path.join(root,decodeURIComponent(u.pathname).replace(/^\/+/,''))))return null;return u.href}catch{return null}}
 let count=0,portraits=0,institutional=0,editorialArtists=0,editorialTeaching=0;
+
+// A página pública lista obras, não endereços de contato particulares.
+function mediateArtistContact(page, rel){
+ if(!/^artistas\/perfil\/[^/]+\/index\.html$/.test(rel))return page;
+ const isOfficial=/^(?:educart\.ssa@gmail\.com|educartsuporte@gmail\.com)$/i;
+ function blockedTarget(raw){
+  const v=String(raw||'').trim().replace(/&amp;/gi,'&');
+  if(!v)return false;
+  if(/^mailto:/i.test(v))return !isOfficial.test(v.slice(7).split('?')[0]);
+  if(/^(?:tel|sms|whatsapp):/i.test(v))return !/^tel:\+?5571996824505$/i.test(v);
+  let url;try{url=new URL(v,origin)}catch{return false}
+  const host=url.hostname.replace(/^www\.|^m\./,'').toLowerCase(),p=url.pathname.split('/').filter(Boolean),first=(p[0]||'').toLowerCase();
+  if(['wa.me','api.whatsapp.com','web.whatsapp.com','whatsapp.com'].includes(host)){
+   const recipient=url.searchParams.get('phone')||(/^\+?\d+$/.test(first)?first:'');
+   if(recipient)return recipient.replace(/\D/g,'')!=='5571996824505';
+   return !/^https:\/\/educart\.pro\b/i.test(url.searchParams.get('text')||'') &&
+          !/https:\/\/educart\.pro\/artistas\/perfil\//i.test(url.searchParams.get('text')||'');
+  }
+  if(['t.me','telegram.me','linktr.ee','beacons.ai','bio.site','lnk.bio'].includes(host))return true;
+  if(host==='instagram.com')return !['p','reel','reels','tv','oficinadeatores.ssa','educart.pro'].includes(first);
+  if(['facebook.com','fb.com','fb.me'].includes(host))return !/(?:\/(?:videos|posts|reel|permalink)\/|\/(?:watch|story\.php|photo\.php)\b)/i.test(url.pathname);
+  if(host==='tiktok.com')return !p.includes('video');
+  if(['threads.com','threads.net','x.com','twitter.com'].includes(host))return !p.some(x=>x==='post'||x==='status');
+  if(host==='linkedin.com')return /^in$|^mwlite$/i.test(first);
+  if(host==='youtube.com')return /^@|^(?:user|channel|c)$/i.test(first);
+  return false;
+ }
+ let n=0;
+ const cleanText=s=>s.replace(/[a-z0-9._+%\-]+(?:@|&#0*64;|&#x0*40;)[a-z0-9.\-]+\.[a-z]{2,}/gi,v=>{
+  const decoded=v.replace(/&#(?:0*64|x0*40);/i,'@');if(isOfficial.test(decoded))return v;n++;return '';
+ }).replace(/((?:\+?55[ .-]*)?\(?\d{2}\)?[ .-]+(?:9[ ]?)?\d{4}[- .]\d{4}\b)/g,v=>{
+  if(['71996824505','5571996824505'].includes(v.replace(/\D/g,'')))return v;n++;return '';
+ }).replace(/(^|[\s(])@([a-z0-9_][a-z0-9._]{1,28}[a-z0-9_])/gi,(v,lead,handle)=>{
+  if(['educart.pro','oficinadeatores.ssa'].includes(handle.toLowerCase()))return v;n++;return lead;
+ });
+ page=page.replace(/<a\b[^>]*>[\s\S]*?<\/a>/gi,block=>{
+  const tag=block.match(/^<a\b[^>]*>/i)?.[0]||'';
+  if(blockedTarget(attr(tag,'href'))){n++;return '';}
+  return block;
+ });
+ page=page.replace(/<(?:meta|link)\b[^>]*>/gi,tag=>{
+  const val=attr(tag,'content')||attr(tag,'href');if(!val)return tag;
+  if(blockedTarget(val)){n++;return '';}
+  if(!/^https?:\/\//i.test(val)&&attr(tag,'content')){
+   const cleaned=cleanText(val);if(cleaned!==val)return tag.replace(val,()=>cleaned);
+  }
+  return tag;
+ });
+ page=page.split(/(<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>|<!--[\s\S]*?-->|<[^>]+>)/gi).map((s,i)=>{
+  if(i%2===0)return cleanText(s);
+  if(/^<(?:script|style)\b/i.test(s)||/^<!--/.test(s))return s;
+  return s.replace(/\b(data-(?:url|href|contact|instagram|whatsapp|social|email|phone)|title|aria-label)\s*=\s*(["'])(.*?)\2/gi,(whole,key,q,value)=>{
+   if(blockedTarget(value)){n++;return '';}
+   return key+'='+q+cleanText(value)+q;
+  });
+ }).join('');
+ if(n)console.log('Contato de perfil filtrado: '+rel+' ('+n+')');
+ return page;
+}
+
 function walk(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const f=path.join(dir,e.name);if(e.isDirectory())walk(f);else if(e.name==='index.html')processPage(f)}}
 // Published credits with manually verified matching portfolios. Other names remain plain text.
 function linkConfirmedCast(html, rel) {
@@ -74,6 +134,7 @@ if(rel==='artistas/index.html'||rel==='artistas/todos/index.html'){
  const standard='<style id="educart-perfil-cta-gold">html body #educartArtistsView .artist-social-directory a.social-chip[href^="/artistas/perfil/"]>small,html body .artist-social-directory a.social-chip[href^="/artistas/perfil/"]>small,html body main.shell a.cast[href^="/artistas/perfil/"] small.has{color:#f6d18b!important}</style>';
  publicHtml=publicHtml.replace(/<\/head>/i,standard+'</head>');
 }
+publicHtml=mediateArtistContact(publicHtml,rel);
 fs.writeFileSync(f,publicHtml,'utf8');count++;
 }
 // Padronização pontual da nomenclatura no catálogo de formações adicionais.
