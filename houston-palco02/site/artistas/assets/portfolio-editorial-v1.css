@@ -186,3 +186,16 @@ main[data-portfolio-refined] .profile-completion li :is(small,span):last-child{c
  html body main[data-portfolio-refined] .u-tabs.profile-tab-panel:is(#ped-editor-tabs,.u-tabs){grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:0!important;padding:0!important}
  html body main[data-portfolio-refined] .u-tabs.profile-tab-panel:is(#ped-editor-tabs,.u-tabs) [role="tab"]:not([hidden]){grid-column:span var(--profile-tab-mobile-span,6)!important}
 }
+
+/* Atalho curto de progresso, no canto superior direito do portfólio. */
+main[data-portfolio-refined] .profile-top-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px}
+main[data-portfolio-refined] .profile-top-tools .profile-top-return{margin:0}
+main[data-portfolio-refined] .profile-completion-trigger{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;box-sizing:border-box;margin-left:auto;padding:0;border-radius:50%!important;border:1px solid #dfbd8d70!important;background:linear-gradient(160deg,#343039,#202531)!important;color:#fff!important;font:20px/1 system-ui,sans-serif;box-shadow:inset 0 1px 1px #fff2,0 3px 8px #0005;cursor:pointer}
+main[data-portfolio-refined] .profile-completion-trigger:focus-visible,main[data-portfolio-refined] .profile-completion-close:focus-visible{outline:2px solid #ffbc32;outline-offset:2px}
+main[data-portfolio-refined] .profile-completion-dialog{position:fixed;inset:0;margin:auto!important;box-sizing:border-box;width:min(500px,calc(100% - 24px));max-height:calc(100dvh - 32px);padding:15px 17px;color:#fff2df;border-color:#e3bd8575;background:#191f2b;box-shadow:0 18px 60px #000a}
+main[data-portfolio-refined] .profile-completion-dialog:not([open]){display:none!important}
+main[data-portfolio-refined] .profile-completion-dialog::backdrop{background:#0a0d15b8}
+main[data-portfolio-refined] .profile-completion-dialog header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+main[data-portfolio-refined] .profile-completion-dialog header h2{flex:1;margin:0;font:650 clamp(18px,4vw,23px)/1.22 system-ui,sans-serif}
+main[data-portfolio-refined] .profile-completion-dialog header span{font-weight:750;color:#ffbc32}
+main[data-portfolio-refined] .profile-completion-close{display:grid;place-items:center;flex:0 0 40px;min-height:40px;padding:0;border:1px solid #e3bd8544;border-radius:9px;background:#242b39;color:#fff2df;font-size:22px;cursor:pointer}
