@@ -189,7 +189,7 @@
     const groups=existing.map(grid=>({grid,cards:[...grid.children].filter(x=>x.matches('.vic-media,.ps-video-tile'))}));
     const cardSelector='.cast-video-tile,article.u-block';
     const hasVideo=x=>x.matches(cardSelector)&&x.querySelector('.u-video,.poster,.video,video');
-    for(const host of [pane,...pane.querySelectorAll(':scope > section,:scope > div:not(.ps-video-grid,.vic-video-grid)')]){
+    for(const host of [pane,...pane.querySelectorAll(':scope > section,:scope > details,:scope > div:not(.ps-video-grid,.vic-video-grid)')]){
       const cards=[...host.children].filter(hasVideo);
       if(cards.length){
         const grid=document.createElement('div');cards[0].before(grid);groups.push({grid,cards});
@@ -274,7 +274,7 @@
     const clean=x=>(x||'').replace(/\s+/g,' ').trim();
     const isPlaceholder=x=>/^(?:a complementar|em breve[.!]?$|em constru[cç][aã]o|(?:nenhum[a]?[^.!]*|n[aã]o [^.!]*) (?:cadastrad|disponibiliz|encontrad)|(?:[\p{L}\s]+) (?:aguard\w* complementa|(?:ainda )?n[aã]o (?:cadastrad|informad|dispon[ií]v|vinculad|disponibiliz))|o v[ií]deo de apresenta[cç][aã]o est[aá] na)/iu.test(x);
     function hasContent(el) {
-      if (!el || el.matches('[hidden],h2,h3,h4,.cast-curriculum-pending,script,style')) return false;
+      if (!el || el.matches('[hidden],h2,h3,h4,.cast-curriculum-pending,.profile-empty-message,script,style')) return false;
       if(el.matches('img[src],video[poster],video source[src],audio source[src],iframe[src],a[href]:not([href="#"]):not([href=""]),[data-youtube],[data-drive],[data-play-video],.cast-album,[data-educart-player]')) return true;
       if([...el.children].some(hasContent)) return true;
       const direct=clean([...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(' '));
@@ -347,13 +347,39 @@
     const musicPane=main.querySelector('#u-musica'), versionsPane=main.querySelector('#u-versoes');
     const workPane=work||musicPane||versionsPane;
     const panelFor=(p)=>p&&tabSet.find(b=>panel(b)===p);
-    const four=[[overTab,'Visão geral',true],[panelFor(photosPanel),'Fotos',useful(photosPanel)],[panelFor(videosPanel),'Vídeos',useful(videosPanel)],[panelFor(workPane),'Trabalhos',useful(workPane)||useful(versionsPane)]];
+    const four=[
+      [overview,'Visão geral','overview',true,''],
+      [photosPanel,'Fotos','photos',useful(photosPanel),'Ainda não há fotos publicadas.'],
+      [videosPanel,'Vídeos','videos',useful(videosPanel),'Ainda não há vídeos publicados.'],
+      [workPane,'Trabalhos','creditos',useful(workPane)||useful(musicPane)||useful(versionsPane),'Ainda não há trabalhos publicados.']
+    ];
     const primaryTabs=[];
-    for(const [existing,label,enabled] of four){
-      const tab=existing||document.createElement('button');
-      if(!existing){tab.type='button';tab.setAttribute('role','tab');tab.setAttribute('aria-selected','false');}
-      tab.textContent=label;tab.hidden=false;tab.disabled=!existing||!enabled;
-      if(tab.disabled){tab.setAttribute('aria-disabled','true');tab.title='Nenhum material publicado';tab.tabIndex=-1;}
+    for(const [source,label,key,hasMaterial,emptyText] of four){
+      let view=source,tab=panelFor(source);
+      if(!view){
+        view=document.createElement('section');view.id='u-'+key;view.className='u-pane profile-content-pane';
+        view.setAttribute('role','tabpanel');view.hidden=true;overviewHost.append(view);
+      }
+      if(!tab){
+        tab=document.createElement('button');tab.type='button';tab.setAttribute('role','tab');
+        tab.id='u-tab-'+key;tab.dataset.pane=key;tab.setAttribute('aria-controls',view.id);
+        tab.setAttribute('aria-selected','false');tab.tabIndex=-1;view.setAttribute('aria-labelledby',tab.id);
+        const target=view;
+        tab.addEventListener('click',()=>{
+          for(const t of [...tabSet,...primaryTabs]){
+            t.setAttribute('aria-selected',String(t===tab));t.tabIndex=t===tab?0:-1;
+          }
+          for(const p of main.querySelectorAll('[role="tabpanel"]'))p.hidden=p!==target;
+          history.replaceState(null,'',location.pathname+location.search+'#'+key);
+        });
+      }
+      if(!hasMaterial){
+        const heading=document.createElement('h2');heading.textContent=label;
+        const note=document.createElement('p');note.className='u-muted profile-empty-message';note.textContent=emptyText;
+        view.replaceChildren(heading,note);
+      }
+      tab.textContent=label;tab.hidden=false;tab.disabled=false;
+      tab.removeAttribute('aria-disabled');tab.removeAttribute('title');
       tab.style.setProperty('--profile-tab-mobile-span',6);tabs.append(tab);primaryTabs.push(tab);
     }
     for(const tab of tabSet)if(!primaryTabs.includes(tab))tab.hidden=true;
