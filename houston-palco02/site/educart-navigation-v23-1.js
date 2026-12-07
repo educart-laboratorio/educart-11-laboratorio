@@ -519,17 +519,14 @@ if(school&&welcome){
  const records = new Map([
   ['aline-nepomuceno', [
     ['active','CorPoÉtico','/escola/formacoes-adicionais/corpoetico/'],
-    ['soon','Transiluminação','/escola/catalogo/transiluminacao/'],
   ]],
   ['fernando-santana',[['active','Interpretação Teatral','/escola/catalogo/interpretacao-teatral/']]],
-  ['felipe-bispo',[['soon','Curso de Expressão','/escola/catalogo/curso-de-expressao/']]],
  ]);
  const style=document.createElement('style');style.id='educart-formacao-status';
  style.textContent=`
     .formacao-status-links{display:flex;flex-wrap:wrap;gap:0 9px;align-items:center;margin-top:3px}
     .formacao-status-link{--badge-ink:#d7ffea;--badge-dot:#56e497;--badge-edge:#6fdba676;--badge-bg:linear-gradient(170deg,#2a684b,#173528);display:inline-flex;align-items:center;min-height:44px;max-width:100%;text-decoration:none;color:var(--badge-ink);border-radius:999px}
-    .formacao-status-link.is-soon{--badge-ink:#fff2b4;--badge-dot:#ffd663;--badge-edge:#edc96e85;--badge-bg:linear-gradient(170deg,#675027,#3c2c19)}
-    .formacao-status-label{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--badge-edge);border-radius:999px;padding:3px 8px;background:var(--badge-bg);box-shadow:0 3px 6px #0007,inset 0 1px 0 #fff3;font:700 11px/1.45 system-ui,sans-serif;white-space:nowrap}
+    .formacao-status-label{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--badge-edge);border-radius:999px;padding:3px 8px;background:var(--badge-bg);box-shadow:0 3px 6px #0007,inset 0 1px 0 #fff3;font:700 11px/1.45 system-ui,sans-serif;white-space:normal}
     .formacao-status-label::before{content:'';width:6px;height:6px;flex:none;border-radius:50%;background:var(--badge-dot);animation:educart-formacao-pulse 2s ease-in-out 2}
     .formacao-status-link:focus-visible{outline:2px solid var(--badge-ink);outline-offset:2px}
     @keyframes educart-formacao-pulse{0%,100%{box-shadow:0 0 0 0 transparent;opacity:1}50%{box-shadow:0 0 0 3px color-mix(in srgb,var(--badge-dot) 28%,transparent);opacity:.62}}
@@ -543,8 +540,9 @@ if(school&&welcome){
   const group=document.createElement('div');group.className='formacao-status-links';
   group.setAttribute('role','group');group.setAttribute('aria-label','Formações especiais');
   for(const [status,title,url] of list){
-   const active=status==='active',label=active?'Formação ativa':'Em breve';
-   const link=document.createElement('a');link.className='formacao-status-link'+(active?' is-active':' is-soon');
+   if(status!=='active')continue;
+   const label='Formação ativa no catálogo';
+   const link=document.createElement('a');link.className='formacao-status-link is-active';
    link.href=url;link.title=title;link.setAttribute('aria-label',label+': '+title);
    const pill=document.createElement('span');pill.className='formacao-status-label';pill.textContent=label;
    link.append(pill);group.append(link);
