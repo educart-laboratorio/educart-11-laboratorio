@@ -607,11 +607,11 @@ function build(){
     [data-educart-catalog-embed] body{margin:0!important;padding-bottom:0!important}
     [data-educart-catalog-embed] :is(header.top,nav.educart-areas-v231,nav[aria-label="Áreas da EducART"],.catalog-profile-back,.formation-crumb,footer.footer){display:none!important}
     [data-educart-catalog-embed] main.shell{padding:10px 12px 24px!important;margin:auto!important;max-width:100%!important}
-    [data-educart-catalog-embed] .fss-actions{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important}
+    html[data-educart-catalog-embed] .formation-summary-sheet .fss-actions,html[data-educart-catalog-embed] .formation-summary-sheet .fss-actions[data-fss-shared-actions]{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important}
     [data-educart-catalog-embed] .fss-actions [data-catalog-share]{display:inline-grid!important;place-items:center!important;min-width:44px!important;width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;flex:none!important}
     [data-educart-catalog-embed] .fss-actions [data-catalog-share] svg{display:block!important;width:19px;height:19px;pointer-events:none}
     [data-educart-catalog-embed] .fss-actions :is(.btn.interest,[data-guide-interest]){min-height:44px!important}
-    @media(max-width:500px){[data-educart-catalog-embed] .formation-summary-sheet .fss-photo{object-fit:contain!important;object-position:center!important;background:#101827}}
+    @media(max-width:500px){[data-educart-catalog-embed] .formation-summary-sheet .fss-photo{height:auto!important;aspect-ratio:1 / 1;object-fit:cover!important;object-position:center!important;background:#101827}}
   `;doc.head.append(style);
   for(const button of doc.querySelectorAll('.fss-actions :is(#share-formation,[data-fss-corpo-share])')){
    button.setAttribute('data-catalog-share','');
