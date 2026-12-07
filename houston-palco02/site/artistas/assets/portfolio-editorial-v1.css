@@ -45,9 +45,9 @@ body.ped-editorial{background:#10141b;color:#f4ecdf}
 }
 
 /* O tema geral aplica vidro com !important; o piloto mantém as abas como texto. */
-#ped-editor-tabs{gap:0 !important;padding:0 !important;border-bottom:1px solid #dec39b44 !important;background:none !important;box-shadow:none !important}
-#ped-editor-tabs button{border:0 !important;border-bottom:2px solid transparent !important;border-radius:0 !important;background:none !important;box-shadow:none !important;text-shadow:none !important;backdrop-filter:none !important;min-height:44px !important;padding:7px 3px !important;white-space:normal !important;color:#cfc6b9 !important}
-#ped-editor-tabs button[aria-selected="true"]{border-bottom-color:#ffdb9f !important;color:#ffdb9f !important}
+#ped-editor-tabs:not(.profile-tab-panel){gap:0 !important;padding:0 !important;border-bottom:1px solid #dec39b44 !important;background:none !important;box-shadow:none !important}
+#ped-editor-tabs:not(.profile-tab-panel) button{border:0 !important;border-bottom:2px solid transparent !important;border-radius:0 !important;background:none !important;box-shadow:none !important;text-shadow:none !important;backdrop-filter:none !important;min-height:44px !important;padding:7px 3px !important;white-space:normal !important;color:#cfc6b9 !important}
+#ped-editor-tabs:not(.profile-tab-panel) button[aria-selected="true"]{border-bottom-color:#ffdb9f !important;color:#ffdb9f !important}
 .ped-editorial .pedro-curta .u-video button{background:#edd0a1 !important;color:#221b16 !important;border-color:#ffe4bf !important;border-radius:50% !important;box-shadow:0 8px 24px #000b !important;padding:0 !important}
 #ped-editor-tabs{position:static !important;top:auto !important}
 #u-creditos{scroll-margin-top:16px}
@@ -153,13 +153,13 @@ html body #ped-editor-hero[data-educart-artist-header] .names h1{text-shadow:0 1
 #ped-editor-hero[data-educart-artist-header] .profile-actions .ped-editor-work-link{text-shadow:0 1px 0 #fff5}
 
 /* Painel de navegação: distribuição equilibrada para o número real de abas. */
-main[data-portfolio-refined] .u-tabs.profile-tab-panel{
+html body main[data-portfolio-refined] .u-tabs.profile-tab-panel:is(#ped-editor-tabs,.u-tabs){
  display:grid!important;grid-template-columns:repeat(var(--profile-tab-count,1),minmax(0,1fr))!important;
  gap:7px!important;align-items:stretch!important;padding:7px!important;margin:12px 0 8px!important;
  overflow:visible!important;border:1px solid #e3bd8538!important;border-radius:15px!important;
  background:linear-gradient(160deg,#222534,#151b27)!important;box-shadow:inset 0 1px 0 #fff1,0 6px 16px #0003;
 }
-main[data-portfolio-refined] .u-tabs.profile-tab-panel [role="tab"]:not([hidden]){
+html body main[data-portfolio-refined] .u-tabs.profile-tab-panel:is(#ped-editor-tabs,.u-tabs) [role="tab"]:not([hidden]){
  display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box;
  width:100%!important;min-width:0!important;min-height:44px!important;height:auto!important;margin:0!important;padding:7px 5px!important;
  border:1px solid #e2bf8b38!important;border-radius:10px!important;box-shadow:inset 0 1px 0 #fff1,0 2px 4px #0004!important;
@@ -167,12 +167,12 @@ main[data-portfolio-refined] .u-tabs.profile-tab-panel [role="tab"]:not([hidden]
  font:750 clamp(.78rem,2.4vw,.92rem)/1.2 system-ui,sans-serif!important;white-space:normal!important;text-align:center!important;
  text-shadow:0 1px 0 #fff5;
 }
-main[data-portfolio-refined] .u-tabs.profile-tab-panel [role="tab"][aria-selected="true"]:not([hidden]){
+html body main[data-portfolio-refined] .u-tabs.profile-tab-panel:is(#ped-editor-tabs,.u-tabs) [role="tab"][aria-selected="true"]:not([hidden]){
  color:#ffdc8f!important;background:linear-gradient(155deg,#22242d,#10131b)!important;
  border-color:#e7bf77!important;box-shadow:inset 0 1px 0 #ffe7ad33,0 0 10px #f1b95c20!important;text-shadow:0 1px 1px #0008;
 }
-main[data-portfolio-refined] .u-tabs.profile-tab-panel [role="tab"]:focus-visible{outline:2px solid #ffe1a5;outline-offset:2px}
-main[data-portfolio-refined] .u-tabs.profile-tab-panel [role="tab"][hidden]{display:none!important}
+html body main[data-portfolio-refined] .u-tabs.profile-tab-panel:is(#ped-editor-tabs,.u-tabs) [role="tab"]:focus-visible{outline:2px solid #ffe1a5;outline-offset:2px}
+html body main[data-portfolio-refined] .u-tabs.profile-tab-panel:is(#ped-editor-tabs,.u-tabs) [role="tab"][hidden]{display:none!important}
 main[data-portfolio-refined] .profile-completion{border:1px solid #e3bd8533;border-radius:12px;background:#191f2b;padding:0 12px;margin:0 0 12px!important;box-shadow:none}
 main[data-portfolio-refined] .profile-completion summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;color:#f4dfbd;font:700 .875rem/1.3 system-ui,sans-serif;list-style:none}
 main[data-portfolio-refined] .profile-completion summary::-webkit-details-marker{display:none}
@@ -183,6 +183,6 @@ main[data-portfolio-refined] .profile-completion ul{display:grid;gap:5px;list-st
 main[data-portfolio-refined] .profile-completion li{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:5px 0;border-top:1px solid #e3bd8525;font-size:.875rem}
 main[data-portfolio-refined] .profile-completion li :is(small,span):last-child{color:#e4c99d}
 @media(max-width:700px){
- main[data-portfolio-refined] .u-tabs.profile-tab-panel{grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:6px!important;padding:6px!important}
- main[data-portfolio-refined] .u-tabs.profile-tab-panel [role="tab"]:not([hidden]){grid-column:span var(--profile-tab-mobile-span,6)!important}
+ html body main[data-portfolio-refined] .u-tabs.profile-tab-panel:is(#ped-editor-tabs,.u-tabs){grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:6px!important;padding:6px!important}
+ html body main[data-portfolio-refined] .u-tabs.profile-tab-panel:is(#ped-editor-tabs,.u-tabs) [role="tab"]:not([hidden]){grid-column:span var(--profile-tab-mobile-span,6)!important}
 }
