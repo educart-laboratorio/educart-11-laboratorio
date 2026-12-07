@@ -150,7 +150,7 @@ main.shell .profile-top-return:focus-visible{outline:2px solid #ffdeaa;outline-o
 html body #ped-editor-hero[data-educart-artist-header] .names h1{text-shadow:0 1px 0 #846e59,0 2px 1px #33251e90,0 4px 12px #0f0d1190}
 #ped-editor-hero[data-educart-artist-header] .profile-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
 #ped-editor-hero[data-educart-artist-header] .profile-actions :is(a,button){text-shadow:0 1px 1px #0004}
-#ped-editor-hero[data-educart-artist-header] .profile-actions .ped-editor-work-link{text-shadow:0 1px 0 #fff5}
+#ped-editor-hero[data-educart-artist-header] .profile-actions .ped-editor-work-link{background:#fa2b35!important;color:#17070a!important;border-color:#fa2b35!important;text-shadow:none!important}
 
 /* Painel de navegação: distribuição equilibrada para o número real de abas. */
 html body main[data-portfolio-refined] .u-tabs.profile-tab-panel:is(#ped-editor-tabs,.u-tabs){
