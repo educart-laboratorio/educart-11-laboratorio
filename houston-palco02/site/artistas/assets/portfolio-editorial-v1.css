@@ -214,3 +214,9 @@ html body main[data-portfolio-refined] .u-tabs.profile-tab-panel:is(#ped-editor-
 main[data-portfolio-refined] .profile-secondary-details{margin:.8rem 0 0;padding:.6rem .8rem;border:1px solid #dec39b38;border-radius:10px;color:#f1e3ce;background:#1a2030}
 main[data-portfolio-refined] .profile-secondary-details summary{font-weight:700;cursor:pointer}
 main[data-portfolio-refined] .profile-secondary-details[open] summary{margin-bottom:.65rem}
+
+/* Contato de casting passa pela equipe, não pelas contas individuais. */
+main[data-portfolio-refined] .profile-casting-contact{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;margin:16px 0 0;padding-top:10px;border-top:1px solid #e3bd8544;color:#f1e3ce;font-size:.875rem}
+main[data-portfolio-refined] .profile-casting-contact strong{font-weight:750;margin-right:3px}
+main[data-portfolio-refined] .profile-casting-contact a{display:inline-flex;align-items:center;min-height:36px;color:#ffbc32;text-underline-offset:3px}
+@media(max-width:390px){main[data-portfolio-refined] .profile-casting-contact strong{flex-basis:100%}}
