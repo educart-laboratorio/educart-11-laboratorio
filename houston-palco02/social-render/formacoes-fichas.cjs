@@ -30,6 +30,7 @@ const css='<style id="educart-formations-sheet-v1">'+
 '.formation-summary-sheet .fss-actions[data-fss-shared-actions] .formation-whatsapp-mark,#formation-guide [data-guide-interest] .formation-whatsapp-mark{width:20px;height:20px;color:#0a3d2d;filter:drop-shadow(0 1px 0 #89d1b37a);flex:none;pointer-events:none}'+
 '.formation-summary-sheet .fss-actions[data-fss-shared-actions] :is(a,button):focus-visible,#formation-guide button.interest-cta[data-guide-interest]:focus-visible{outline:2px solid #ffbc32;outline-offset:3px}'+
 '@media(max-width:440px){html body .formation-summary-sheet .fss-actions[data-fss-shared-actions]{display:grid!important;grid-template-columns:minmax(0,1fr);justify-items:start}}'+
+"#formation-guide .formation-summary-sheet .fss-actions[data-fss-shared-actions]{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important}#formation-guide .fss-actions a.btn.interest{min-width:0;flex:0 1 auto;white-space:normal}html body #formation-guide .fss-actions[data-fss-shared-actions] button[data-fss-corpo-share]{display:inline-grid!important;place-items:center;flex:0 0 46px;min-width:46px;width:46px;height:46px;padding:0!important}#formation-guide [data-fss-corpo-share] svg{width:19px;height:19px;pointer-events:none}"+
 '#formation-guide:has([data-guide-slide="0"]:not([hidden]) [data-fss-corpo-share]) .guide-header .houston-guide-share{display:none!important}'+
 '</style>';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -104,7 +105,8 @@ for(const o of rows)for(const slug of o.routes){
  const guide=/<dialog\b[^>]*id="formation-guide"[^>]*>[\s\S]*?<\/dialog>/;
  const slide=/<section\b[^>]*data-guide-slide="0"[^>]*>[\s\S]*?<\/section>/;
  if(!group||!guide.test(s)||!slide.test(s.match(guide)[0]))throw Error('Guia vivo do CorPoético não encontrado');
- const corpoActions=routeInterestToGroup(fernandoActions,corpoGroup||group).replace('id="share-formation"','data-fss-corpo-share');
+ const corpoActions=routeInterestToGroup(fernandoActions,corpoGroup||group).replace('id="share-formation"','data-fss-corpo-share')
+   .replace(/(<button\b[^>]*\bdata-fss-corpo-share\b[^>]*>)[\s\S]*?<\/button>/,(_,open)=>open.replace(/\s(?:aria-label|title)="[^"]*"/g,'').slice(0,-1)+' aria-label="Compartilhar formação" title="Compartilhar formação">'+"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><path d=\"M8.7 10.5l6.6-4m-6.6 7l6.6 4\"/></svg>"+'</button>');
  const icon=corpoActions.match(/<svg class="formation-whatsapp-mark"[\s\S]*?<\/svg>/)?.[0];
  if(!icon||!corpoActions.includes('data-fss-corpo-share'))throw Error('Ações da ficha do Fernando não encontradas');
  s=s.replace(/(<button[^>]*\bdata-guide-interest[^>]*>)[\s\S]*?<\/button>/,(_,open)=>open+'<span>Tenho interesse</span>'+icon+'</button>');
@@ -122,7 +124,7 @@ for(const o of rows)for(const slug of o.routes){
    return h.slice(0,start)+intro+h.slice(listAt);
  }));
  s=s.replace('</head>',css+'</head>');
- const sharedScript='<script id="fss-corpo-shared-actions">(()=>{const action=document.querySelector("#formation-guide [data-fss-corpo-share]");if(!action)return;action.addEventListener("click",async()=>{const url="https://educart.pro/escola/formacoes-adicionais/corpoetico/";if(navigator.share){try{await navigator.share({title:"CorPoÉtico | EducART",url});return;}catch(e){if(e?.name==="AbortError")return;}}try{await navigator.clipboard.writeText(url);action.textContent="Link copiado";setTimeout(()=>action.textContent="Compartilhar formação",1600);}catch(e){window.prompt("Copie o link da formação:",url);}});})();</script>';
+ const sharedScript='<script id="fss-corpo-shared-actions">(()=>{const action=document.querySelector("#formation-guide [data-fss-corpo-share]");if(!action)return;action.addEventListener("click",async()=>{const url="https://educart.pro/escola/formacoes-adicionais/corpoetico/";if(navigator.share){try{await navigator.share({title:"CorPoÉtico | EducART",url});return;}catch(e){if(e?.name==="AbortError")return;}}try{await navigator.clipboard.writeText(url);action.setAttribute("aria-label","Link copiado");action.title="Link copiado";setTimeout(()=>{action.setAttribute("aria-label","Compartilhar formação");action.title="Compartilhar formação";},1600);}catch(e){window.prompt("Copie o link da formação:",url);}});})();</script>';
  s=s.replace('</body>',sharedScript+'</body>');
  fs.writeFileSync(file,s);
 }
