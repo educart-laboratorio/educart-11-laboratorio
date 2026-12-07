@@ -78,4 +78,4 @@ function linkCast(html, rel, root) {
   }
   return html;
 }
-module.exports={generate,linkCast};
+module.exports={generate,linkCast,render};

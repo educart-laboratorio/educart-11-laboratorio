@@ -203,8 +203,8 @@ main[data-portfolio-refined] .profile-completion-close{display:grid;place-items:
 /* Compartilhar o perfil e abrir progresso são as duas ações compactas do topo. */
 main[data-portfolio-refined] .profile-top-icons{display:flex;align-items:center;gap:7px;margin-left:auto;flex:none}
 main[data-portfolio-refined] .profile-top-icons .profile-completion-trigger{margin-left:0}
-main[data-portfolio-refined] .profile-top-icons .profile-share-trigger{font-size:0!important}
-main[data-portfolio-refined] .profile-top-icons .profile-share-trigger::before{content:'';display:block;width:20px;height:20px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='18' cy='5' r='3'/%3E%3Ccircle cx='6' cy='12' r='3'/%3E%3Ccircle cx='18' cy='19' r='3'/%3E%3Cpath d='m8.7 10.5 6.6-4m-6.6 7 6.6 4'/%3E%3C/svg%3E") center/contain no-repeat}
+main[data-portfolio-refined] .profile-top-icons .profile-share-trigger{position:relative;display:block!important;padding:0!important;font-size:0!important;line-height:0!important}
+main[data-portfolio-refined] .profile-top-icons .profile-share-trigger::before{content:'';display:block;position:absolute;inset:0;margin:auto;width:20px;height:20px;pointer-events:none;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='18' cy='5' r='3'/%3E%3Ccircle cx='6' cy='12' r='3'/%3E%3Ccircle cx='18' cy='19' r='3'/%3E%3Cpath d='m8.7 10.5 6.6-4m-6.6 7 6.6 4'/%3E%3C/svg%3E") center/contain no-repeat}
 main[data-portfolio-refined] #ped-editor-hero .profile-actions[hidden]{display:none!important}
 main[data-portfolio-refined] .profile-icon-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:380px){main[data-portfolio-refined] .profile-top-tools .profile-top-return{padding-inline:9px;font-size:.84rem;}}

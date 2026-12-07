@@ -38,11 +38,21 @@ const prices=(kind,guide=false)=>{
  return '<div class="fss-investment" aria-label="Investimento na formação"><div class="fss-offer"><div class="fss-offer-authority"><span class="fss-offer-label">Investimento</span><strong aria-label="'+general+' reais"><b>R&#36;</b> '+general+'</strong></div><div class="fss-offer-details"><strong>'+esc(headline)+'</strong>'+esc(body)+'</div>'+button('geral','Inscrever-se')+'</div><div class="fss-house"><strong>Valor da casa: R&#36;&nbsp;'+house+'</strong><span>'+esc(eligibility)+'</span>'+button('educart','Inscrever com valor da casa')+'</div></div>';
 };
 const sheet=(o)=>'<section class="formation-summary-sheet" aria-labelledby="formation-sheet-name"><div class="fss-copy"><span class="fss-kicker">'+esc(o.status)+'</span><'+o.tag+' class="fss-title" id="formation-sheet-name">'+esc(o.title)+'</'+o.tag+'><p class="fss-educator">'+esc(o.name)+'</p><p class="fss-lead">'+esc(o.lead)+'</p></div><img class="fss-photo" alt="Retrato de '+esc(o.name)+'" src="'+esc(o.photo)+'" width="144" height="180"><ul class="fss-meta" aria-label="Ficha da formação">'+o.meta.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+prices(o.pricing)+o.cta+(o.feedback||'')+'</section>';
+const reviewing=process.env.VERCEL_ENV==='preview' && process.env.VERCEL_GIT_COMMIT_REF==='houston/perfis-coesao-20261207';
+const groupInvite=key=>{
+ if(!reviewing)return '';
+ const link=process.env[key]||'';
+ return /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_-]{16,64}(?:\?[A-Za-z0-9.=&_-]+)?$/.test(link)?link:'';
+};
+const fernandoGroup=groupInvite('EDUCART_PREVIEW_FERNANDO_GROUP');
+const corpoGroup=groupInvite('EDUCART_PREVIEW_CORPOETICO_GROUP');
+const groupButton=link=>'<a class="interest" href="'+esc(link)+'" data-formation-group target="_blank" rel="noopener noreferrer">Solicitar entrada no grupo</a>';
+const groupNote='<p class="fss-lead">Entrada sujeita à aprovação da administração. Não garante vaga.</p>';
 const rows=[
  {routes:['curso-de-expressao'],title:'Curso de Expressão',name:'Felipe Bispo',photo:'/artistas/perfil/felipe-bispo/galeria/fotos/1aMRLMC8cBjoxookEkCzbElIaOzmQGKW7.webp',
  status:'ENCONTRO INAUGURAL · EM BREVE',lead:'Encontro inaugural que integra corpo, voz, mente e emoção para explorar a expressão e o autoconhecimento.',meta:['2 horas','10 vagas','Data a confirmar'],pricing:'expressao'},
  {routes:['interpretacao-teatral','palhaco-para-cena'],title:'Interpretação Teatral',name:'Fernando Santana',photo:'/escola/catalogo/media/fernando-santana.webp',
- status:'FORMAÇÃO ESPECIAL · EM BREVE',lead:'Uma vivência de interpretação teatral a partir da prática de Fernando Santana como ator. Aberta a pessoas com ou sem experiência em teatro.',meta:['4 horas','10 vagas','Janeiro de 2027 · data a confirmar'],pricing:'fernando'}
+ status:'FORMAÇÃO ESPECIAL · EM BREVE',lead:'Uma vivência de interpretação teatral a partir da prática de Fernando Santana como ator. Aberta a pessoas com ou sem experiência em teatro.',meta:['4 horas','10 vagas',reviewing?'Previsão: domingo, 24/01/2027':'Janeiro de 2027 · data a confirmar'],pricing:'fernando'}
 ];
 for(const o of rows)for(const slug of o.routes){
  const file=path.join(root,'escola/catalogo',slug,'index.html');
@@ -54,7 +64,7 @@ for(const o of rows)for(const slug of o.routes){
  if(!block||!cta||!feedback)throw Error('Ficha anterior divergente: '+slug);
  s=s.replace(old,'<!-- formation-summary-sheet-slot -->');
  s=s.replace(/<p class="lead">[^<]*<\/p>/,'').replace(/<p class="catalog-soon-note">[^<]*<\/p>/,'');
- s=s.replace('<!-- formation-summary-sheet-slot -->',sheet({...o,tag:'h1',cta:cta.replace('class="formation-cta"','class="formation-cta fss-actions"'),feedback}));
+ s=s.replace('<!-- formation-summary-sheet-slot -->',sheet({...o,tag:'h1',cta:cta.replace('class="formation-cta"','class="formation-cta fss-actions"').replace(/<\/div>$/,o.pricing==='fernando'&&fernandoGroup?groupButton(fernandoGroup)+'</div>'+groupNote:'</div>'),feedback}));
  if(slug==='curso-de-expressao'){
   const art="<figure class=\"formation-original-poster\" aria-labelledby=\"original-poster-caption\"><a href=\"/escola/catalogo/media/curso-de-expressao-cartaz-oficial.jpg\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Ampliar o cartaz do Curso de Expressão\"><img src=\"/escola/catalogo/media/curso-de-expressao-cartaz-oficial.jpg\" width=\"1080\" height=\"1350\" loading=\"lazy\" decoding=\"async\" alt=\"Cartaz azul original do encontro inaugural do Curso de Expressão\"></a><figcaption id=\"original-poster-caption\"><strong>Cartaz do encontro inaugural</strong><a href=\"/escola/catalogo/media/curso-de-expressao-cartaz-oficial.jpg\" target=\"_blank\" rel=\"noopener noreferrer\">Ampliar cartaz ↗</a></figcaption></figure>";
   const records='<section class="formation-front"';
@@ -73,7 +83,8 @@ for(const o of rows)for(const slug of o.routes){
  if(!group||!guide.test(s)||!slide.test(s.match(guide)[0]))throw Error('Guia vivo do CorPoético não encontrado');
  const intro=sheet({tag:'h3',title:'CorPoÉtico',name:'Aline Nepomuceno',photo:'/artistas/assets/perfis-album/aline-nepomuceno-retrato-colorido.webp',status:'FORMAÇÃO ESPECIAL · ATIVA',
  lead:'Investigue a poética do corpo a partir das suas vivências e memórias, em uma oficina para atores e não atores.',
- meta:['13 de dezembro','Casa Gameleira','4 horas'],pricing:'corpoetico',cta:'<div class="fss-actions"><a class="interest" href="'+esc(group)+'" target="_blank" rel="noopener noreferrer">Tenho interesse</a></div>'});
+ meta:['13 de dezembro','Casa Gameleira','4 horas'],pricing:'corpoetico',cta:'<div class="fss-actions">'+(corpoGroup?groupButton(corpoGroup):'<a class="interest" href="'+esc(group)+'" target="_blank" rel="noopener noreferrer">Tenho interesse</a>')+'</div>'+(corpoGroup?groupNote:'')});
+ if(corpoGroup)s=s.replaceAll(group,corpoGroup);
  const oldPlans=/<div class="guide-price-grid">[\s\S]*?<\/div><p class="guide-motto">/;
  if(!oldPlans.test(s.match(guide)[0]))throw Error('Etapa de investimento do guia não encontrada');
  s=s.replaceAll('Opção escolhida: Atores EducART · R\u0024 200 (benefício sujeito à validação).','Opção escolhida: Valor da casa · R\u0024 200 (a equipe confirma o vínculo).');
