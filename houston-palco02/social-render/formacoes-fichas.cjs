@@ -56,7 +56,7 @@ const rows=[
  {routes:['curso-de-expressao'],title:'Curso de Expressão',name:'Felipe Bispo',photo:'/artistas/perfil/felipe-bispo/galeria/fotos/1aMRLMC8cBjoxookEkCzbElIaOzmQGKW7.webp',
  status:'ENCONTRO INAUGURAL · EM BREVE',lead:'Encontro inaugural que integra corpo, voz, mente e emoção para explorar a expressão e o autoconhecimento.',meta:['2 horas','10 vagas','Data a confirmar'],pricing:'expressao'},
  {routes:['interpretacao-teatral','palhaco-para-cena'],title:'Interpretação Teatral',name:'Fernando Santana',photo:'/escola/catalogo/media/fernando-santana.webp',
- status:'FORMAÇÃO ESPECIAL · EM BREVE',lead:'Uma vivência de interpretação teatral a partir da prática de Fernando Santana como ator. Aberta a pessoas com ou sem experiência em teatro.',meta:['4 horas','10 vagas',reviewing?'Previsão: domingo, 24/01/2027':'Janeiro de 2027 · data a confirmar'],pricing:'fernando'}
+ status:'FORMAÇÃO ESPECIAL · ATIVA',lead:'Uma vivência de interpretação teatral a partir da prática de Fernando Santana como ator. Aberta a pessoas com ou sem experiência em teatro.',meta:['Domingo, 24/01/2027','9h às 13h','10 vagas'],pricing:'fernando'}
 ];
 for(const o of rows)for(const slug of o.routes){
  const file=path.join(root,'escola/catalogo',slug,'index.html');
@@ -69,7 +69,11 @@ for(const o of rows)for(const slug of o.routes){
  s=s.replace(old,'<!-- formation-summary-sheet-slot -->');
  s=s.replace(/<p class="lead">[^<]*<\/p>/,'').replace(/<p class="catalog-soon-note">[^<]*<\/p>/,'');
  let actions=cta.replace('class="formation-cta"','class="formation-cta fss-actions"');
- if(o.pricing==='fernando'&&fernandoGroup)actions=routeInterestToGroup(actions,fernandoGroup)+groupNote;
+ if(o.pricing==='fernando'){
+  const msg=encodeURIComponent('Olá, EducART! Tenho interesse em Interpretação Teatral com Fernando Santana, dia 24/01/2027, das 9h às 13h. Como faço para participar?');
+  actions=actions.replace(/href="https:\/\/wa\.me\/5571996824505\?text=[^"]+"/,'href="https://wa.me/5571996824505?text='+msg+'"');
+  if(fernandoGroup)actions=routeInterestToGroup(actions,fernandoGroup)+groupNote;
+ }
  s=s.replace('<!-- formation-summary-sheet-slot -->',sheet({...o,tag:'h1',cta:actions,feedback}));
  if(slug==='curso-de-expressao'){
   const art="<figure class=\"formation-original-poster\" aria-labelledby=\"original-poster-caption\"><a href=\"/escola/catalogo/media/curso-de-expressao-cartaz-oficial.jpg\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Ampliar o cartaz do Curso de Expressão\"><img src=\"/escola/catalogo/media/curso-de-expressao-cartaz-oficial.jpg\" width=\"1080\" height=\"1350\" loading=\"lazy\" decoding=\"async\" alt=\"Cartaz azul original do encontro inaugural do Curso de Expressão\"></a><figcaption id=\"original-poster-caption\"><strong>Cartaz do encontro inaugural</strong><a href=\"/escola/catalogo/media/curso-de-expressao-cartaz-oficial.jpg\" target=\"_blank\" rel=\"noopener noreferrer\">Ampliar cartaz ↗</a></figcaption></figure>";
