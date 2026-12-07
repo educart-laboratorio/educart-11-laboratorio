@@ -46,7 +46,11 @@ const groupInvite=key=>{
 };
 const fernandoGroup=groupInvite('EDUCART_PREVIEW_FERNANDO_GROUP');
 const corpoGroup=groupInvite('EDUCART_PREVIEW_CORPOETICO_GROUP');
-const groupButton=link=>'<a class="interest" href="'+esc(link)+'" data-formation-group target="_blank" rel="noopener noreferrer">Solicitar entrada no grupo</a>';
+const routeInterestToGroup=(actions,link)=>{
+ const interest=/(<a\b[^>]*\bclass="[^"]*\binterest\b[^"]*"[^>]*\bhref=")[^"]*(")/g;
+ if([...actions.matchAll(interest)].length!==1)throw Error('Esperado um único botão Tenho interesse');
+ return actions.replace(interest,(_,start,end)=>start+esc(link)+end);
+};
 const groupNote='<p class="fss-lead">Entrada sujeita à aprovação da administração. Não garante vaga.</p>';
 const rows=[
  {routes:['curso-de-expressao'],title:'Curso de Expressão',name:'Felipe Bispo',photo:'/artistas/perfil/felipe-bispo/galeria/fotos/1aMRLMC8cBjoxookEkCzbElIaOzmQGKW7.webp',
@@ -64,7 +68,9 @@ for(const o of rows)for(const slug of o.routes){
  if(!block||!cta||!feedback)throw Error('Ficha anterior divergente: '+slug);
  s=s.replace(old,'<!-- formation-summary-sheet-slot -->');
  s=s.replace(/<p class="lead">[^<]*<\/p>/,'').replace(/<p class="catalog-soon-note">[^<]*<\/p>/,'');
- s=s.replace('<!-- formation-summary-sheet-slot -->',sheet({...o,tag:'h1',cta:cta.replace('class="formation-cta"','class="formation-cta fss-actions"').replace(/<\/div>$/,o.pricing==='fernando'&&fernandoGroup?groupButton(fernandoGroup)+'</div>'+groupNote:'</div>'),feedback}));
+ let actions=cta.replace('class="formation-cta"','class="formation-cta fss-actions"');
+ if(o.pricing==='fernando'&&fernandoGroup)actions=routeInterestToGroup(actions,fernandoGroup)+groupNote;
+ s=s.replace('<!-- formation-summary-sheet-slot -->',sheet({...o,tag:'h1',cta:actions,feedback}));
  if(slug==='curso-de-expressao'){
   const art="<figure class=\"formation-original-poster\" aria-labelledby=\"original-poster-caption\"><a href=\"/escola/catalogo/media/curso-de-expressao-cartaz-oficial.jpg\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Ampliar o cartaz do Curso de Expressão\"><img src=\"/escola/catalogo/media/curso-de-expressao-cartaz-oficial.jpg\" width=\"1080\" height=\"1350\" loading=\"lazy\" decoding=\"async\" alt=\"Cartaz azul original do encontro inaugural do Curso de Expressão\"></a><figcaption id=\"original-poster-caption\"><strong>Cartaz do encontro inaugural</strong><a href=\"/escola/catalogo/media/curso-de-expressao-cartaz-oficial.jpg\" target=\"_blank\" rel=\"noopener noreferrer\">Ampliar cartaz ↗</a></figcaption></figure>";
   const records='<section class="formation-front"';
@@ -83,7 +89,7 @@ for(const o of rows)for(const slug of o.routes){
  if(!group||!guide.test(s)||!slide.test(s.match(guide)[0]))throw Error('Guia vivo do CorPoético não encontrado');
  const intro=sheet({tag:'h3',title:'CorPoÉtico',name:'Aline Nepomuceno',photo:'/artistas/assets/perfis-album/aline-nepomuceno-retrato-colorido.webp',status:'FORMAÇÃO ESPECIAL · ATIVA',
  lead:'Investigue a poética do corpo a partir das suas vivências e memórias, em uma oficina para atores e não atores.',
- meta:['13 de dezembro','Casa Gameleira','4 horas'],pricing:'corpoetico',cta:'<div class="fss-actions">'+(corpoGroup?groupButton(corpoGroup):'<a class="interest" href="'+esc(group)+'" target="_blank" rel="noopener noreferrer">Tenho interesse</a>')+'</div>'+(corpoGroup?groupNote:'')});
+ meta:['13 de dezembro','Casa Gameleira','4 horas'],pricing:'corpoetico',cta:'<div class="fss-actions">'+'<a class="interest" href="'+esc(corpoGroup||group)+'" target="_blank" rel="noopener noreferrer">Tenho interesse</a>'+'</div>'+(corpoGroup?groupNote:'')});
  if(corpoGroup)s=s.replaceAll(group,corpoGroup);
  const oldPlans=/<div class="guide-price-grid">[\s\S]*?<\/div><p class="guide-motto">/;
  if(!oldPlans.test(s.match(guide)[0]))throw Error('Etapa de investimento do guia não encontrada');
