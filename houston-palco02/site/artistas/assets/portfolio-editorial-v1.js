@@ -284,10 +284,26 @@
       }
       checklist.append(summary,list);
     }
-    checklist.classList.add('profile-completion');
     const summary=checklist.querySelector('summary');
-    if(summary?.firstChild?.nodeType===3)summary.firstChild.textContent='Checklist do perfil ';
-    tabs.after(checklist);
+    if(typeof HTMLDialogElement!=='undefined' && HTMLDialogElement.prototype.showModal){
+      const toolRow=document.createElement('div');toolRow.className='profile-top-tools';
+      const back=main.querySelector(':scope > .profile-top-return');
+      if(back){back.before(toolRow);toolRow.append(back);}else hero.before(toolRow);
+      const trigger=document.createElement('button');trigger.type='button';trigger.className='profile-completion-trigger';
+      trigger.textContent='📈';trigger.setAttribute('aria-label','Abrir checklist do perfil');trigger.title='Checklist do perfil';
+      trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','profile-completion-dialog');toolRow.append(trigger);
+      const dialog=document.createElement('dialog');dialog.id='profile-completion-dialog';dialog.className='profile-completion profile-completion-dialog';
+      dialog.setAttribute('aria-labelledby','profile-completion-title');dialog.setAttribute('tabindex','-1');
+      const title=document.createElement('h2');title.id='profile-completion-title';title.textContent='Checklist do perfil';
+      const header=document.createElement('header');const count=summary?.querySelector('span');
+      const close=document.createElement('button');close.type='button';close.className='profile-completion-close';close.setAttribute('aria-label','Fechar checklist');close.textContent='×';
+      header.append(title);if(count)header.append(count);header.append(close);dialog.append(header);
+      for(const node of [...checklist.children])if(node!==summary)dialog.append(node);
+      checklist.remove();main.append(dialog);
+      trigger.addEventListener('click',()=>{if(!dialog.open){dialog.showModal();close.focus({preventScroll:true});}});
+      close.addEventListener('click',()=>dialog.close());
+      dialog.addEventListener('close',()=>trigger.focus({preventScroll:true}));
+    }else{checklist.classList.add('profile-completion');tabs.after(checklist);}
     preventEmptySelection();
     window.addEventListener('hashchange',()=>queueMicrotask(preventEmptySelection));
     tabs.addEventListener('keydown',e=>{
