@@ -1,0 +1,16 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path');
+const root=process.env.EDUCART_GUIDE_SITE||path.join(__dirname,'../site');
+const file=path.join(root,'educart-base.html');let html=fs.readFileSync(file,'utf8');
+const corpo=html.match(/<dialog id="formation-guide"[\s\S]*?<\/dialog>/)?.[0];
+const fernando=html.match(/<dialog id="fernando-guide"[\s\S]*?<\/dialog>/)?.[0];
+const pattern=/<section class="guide-slide" data-guide-slide="2"[^>]*>[\s\S]*?<\/section>/;
+const prices=fernando?.match(pattern)?.[0]?.match(/<div class="guide-price-grid">[\s\S]*?<\/div>/)?.[0];
+const old=corpo?.match(pattern)?.[0];
+if(!prices||!old||!old.includes('data-guide-plan="geral"')||!old.includes('data-guide-plan="educart"'))throw Error('Quadros de investimento não encontrados.');
+const cards=prices.replace('Quatro horas de prática de cena.','Quatro horas de escuta, presença e expressão.');
+const next=old.replace(/<div class="fss-investment"[\s\S]*?(?=<p class="guide-motto">)/,()=>cards).replace('Uma oportunidade a mais para evoluir.','Valores da formação');
+if(next.includes('data-guide-plan')||!next.includes('guide-price-grid'))throw Error('Botões redundantes não foram removidos.');
+html=html.replace(corpo,()=>corpo.replace(old,()=>next)).replace(fernando,()=>fernando.replace('Escolha o valor que se aplica a você.','Valores da formação'));
+fs.writeFileSync(file,html);
+console.log('Investimento padronizado; participação continua na etapa seguinte.');
