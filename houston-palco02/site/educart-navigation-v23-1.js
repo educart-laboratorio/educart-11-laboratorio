@@ -250,6 +250,7 @@ if(school&&welcome){
     #educart-formadores-modal .conhecaPerson{border:1px solid #e5c78e38;border-radius:16px;background:linear-gradient(145deg,#ffffff0d,#ffffff04);box-shadow:0 6px 18px #0005}
     #educart-formadores-modal .conhecaBio summary{color:#f7d893}
     #educart-formadores-modal .stories-team-catalog{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;color:#f7d893}
+
     @media(max-width:620px){#educart-formadores-modal{width:calc(100% - 16px);max-height:90dvh;padding:12px;border-radius:19px}#educart-formadores-modal .stories-panel{margin-bottom:20px}}
   `;
   document.head.append(storiesStyle);
@@ -513,35 +514,55 @@ if(school&&welcome){
  },true);
 })();
 
-/* Formações adicionais: vínculos docentes confirmados, separados das propostas sem professor. */
-(function(){
- 'use strict';
- const records={
-  'aline nepomuceno':[{title:'CorPoÉtico',state:'13/12/2026 · Casa Gameleira',desc:'Caminhos para atuação essencial · Imersão de 4 horas.',href:"/escola/formacoes-adicionais/corpoetico/"}]
- };
- const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s*\(alininha\)\s*$/i,'').trim().toLowerCase();
- const style=document.createElement('style');style.textContent='.educart-docent-offers{margin:12px 0;padding:14px;border:1px solid #d8b87866;border-radius:14px;background:linear-gradient(150deg,#d8b87813,#18283e44);color:inherit}.educart-docent-offers h3,.educart-docent-offers h4{margin:0 0 8px;color:#f1ce8c;font-size:1rem}.educart-docent-offers .offer-item{padding:10px 0;border-top:1px solid #d8b87833}.educart-docent-offers .offer-item:first-of-type{border-top:0}.educart-docent-offers strong{display:block}.educart-docent-offers small{display:block;color:#d6c8ad;margin:4px 0}.educart-docent-offers p{margin:5px 0 9px}.educart-docent-offers button,.educart-docent-offers a{display:inline-flex;align-items:center;min-height:36px;color:#f1ce8c;background:none;border:0;text-decoration:underline;cursor:pointer;text-align:left;padding:0;font:inherit;font-weight:700}';
+/* Formações dos docentes: selos compactos e links do catálogo oficial. */
+(function(){'use strict';
+ const records = new Map([
+  ['aline-nepomuceno', [
+    ['active','CorPoÉtico','/escola/formacoes-adicionais/corpoetico/'],
+    ['soon','Transiluminação','/escola/catalogo/transiluminacao/'],
+  ]],
+  ['fernando-santana',[['active','Interpretação Teatral','/escola/catalogo/interpretacao-teatral/']]],
+  ['felipe-bispo',[['soon','Curso de Expressão','/escola/catalogo/curso-de-expressao/']]],
+ ]);
+ const style=document.createElement('style');style.id='educart-formacao-status';
+ style.textContent=`
+    .formacao-status-links{display:flex;flex-wrap:wrap;gap:0 9px;align-items:center;margin-top:3px}
+    .formacao-status-link{--badge-ink:#d7ffea;--badge-dot:#56e497;--badge-edge:#6fdba676;--badge-bg:linear-gradient(170deg,#2a684b,#173528);display:inline-flex;align-items:center;min-height:44px;max-width:100%;text-decoration:none;color:var(--badge-ink);border-radius:999px}
+    .formacao-status-link.is-soon{--badge-ink:#fff2b4;--badge-dot:#ffd663;--badge-edge:#edc96e85;--badge-bg:linear-gradient(170deg,#675027,#3c2c19)}
+    .formacao-status-label{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--badge-edge);border-radius:999px;padding:3px 8px;background:var(--badge-bg);box-shadow:0 3px 6px #0007,inset 0 1px 0 #fff3;font:700 11px/1.45 system-ui,sans-serif;white-space:nowrap}
+    .formacao-status-label::before{content:'';width:6px;height:6px;flex:none;border-radius:50%;background:var(--badge-dot);animation:educart-formacao-pulse 2s ease-in-out 2}
+    .formacao-status-link:focus-visible{outline:2px solid var(--badge-ink);outline-offset:2px}
+    @keyframes educart-formacao-pulse{0%,100%{box-shadow:0 0 0 0 transparent;opacity:1}50%{box-shadow:0 0 0 3px color-mix(in srgb,var(--badge-dot) 28%,transparent);opacity:.62}}
+    @media(prefers-reduced-motion:reduce){.formacao-status-label::before{animation:none}}
+  `;
  document.head.append(style);
- function node(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e}
- function section(name,card){
-  const list=records[norm(name)];if(!list||card.querySelector('.educart-docent-offers'))return;
-  const box=node('section');box.className='educart-docent-offers';box.setAttribute('aria-label','Formações adicionais oferecidas');
-  box.append(node(card.matches('.conhecaPerson')?'h4':'h3','Formações adicionais'));
-  if(!list.length)box.append(node('p','Ofertas específicas a confirmar pela coordenação.'));
-  for(const item of list){
-   const row=node('div');row.className='offer-item';row.append(node('strong',item.title),node('small',item.state),node('p',item.desc));
-   if(item.solution){const btn=node('button','Ver formação e fila de espera ↗');btn.type='button';btn.addEventListener('click',()=>{const dialog=btn.closest('dialog');if(dialog?.open)dialog.close();document.dispatchEvent(new CustomEvent('houston:open-additional-solution',{detail:{id:item.solution,origin:document.querySelector('#educart-formadores-button')||btn}}))});row.append(btn)}
-   if(item.href){const link=node('a','Ver formação '+item.title+' ↗');link.href=item.href;row.append(link)}
-   box.append(row);
+ const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s*\(alininha\)\s*$/i,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-');
+ function addBadges(card,name,anchor){
+  const list=records.get(slug(name));
+  if(!list||!anchor||card.querySelector('.formacao-status-links'))return;
+  const group=document.createElement('div');group.className='formacao-status-links';
+  group.setAttribute('role','group');group.setAttribute('aria-label','Formações especiais');
+  for(const [status,title,url] of list){
+   const active=status==='active',label=active?'Formação ativa':'Em breve';
+   const link=document.createElement('a');link.className='formacao-status-link'+(active?' is-active':' is-soon');
+   link.href=url;link.title=title;link.setAttribute('aria-label',label+': '+title);
+   const pill=document.createElement('span');pill.className='formacao-status-label';pill.textContent=label;
+   link.append(pill);group.append(link);
   }
-  if(card.matches('.conhecaPerson')){const content=card.querySelector('.conhecaPersonContent')||card;const bio=content.querySelector('.conhecaBio');if(bio)bio.before(box);else content.append(box)}
-  else {const intro=card.querySelector('.u-intro');const header=card.querySelector('.profile-head');(header||intro||card.firstElementChild)?.after(box)}
+  anchor.after(group);
  }
  function update(){
-  for(const card of document.querySelectorAll('.conhecaPerson'))section(card.querySelector('h3')?.textContent||'',card);
-  const profile=document.querySelector('main.shell>.profile');if(profile)section(profile.querySelector('h1')?.textContent||'',profile);
+  for(const card of document.querySelectorAll('.conhecaPerson')){
+   const title=card.querySelector('h3');addBadges(card,title?.textContent||'',card.querySelector('.conhecaRole')||title);
+  }
  }
- update();const target=document.querySelector('#educart-formadores-modal .formadores-content');if(target)new MutationObserver(update).observe(target,{childList:true});
+ update();
+ const target=document.querySelector('#educart-formadores-modal .formadores-content');
+ if(target)new MutationObserver(update).observe(target,{childList:true});
+ if(/^\/(?:escola\/docentes|artistas\/perfil)\//.test(location.pathname)){
+  const profile=document.querySelector('main.shell>.profile');
+  if(profile)addBadges(profile,profile.querySelector('h1')?.textContent||'',profile.querySelector('.profile-head,.u-intro')||profile.firstElementChild);
+ }
 })();
 
 /* EducART · um acesso ao perfil docente por card; trajetória e portfólio são ações distintas. */
