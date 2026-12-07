@@ -125,7 +125,7 @@ for(const o of rows)for(const slug of o.routes){
    return h.slice(0,start)+intro+h.slice(listAt);
  }));
  s=s.replace('</head>',css+'</head>');
- const sharedScript='<script id="fss-corpo-shared-actions">(()=>{const action=document.querySelector("#formation-guide [data-fss-corpo-share]");if(!action)return;action.addEventListener("click",async()=>{const url="https://educart.pro/escola/formacoes-adicionais/corpoetico/";if(navigator.share){try{await navigator.share({title:"CorPoÉtico | EducART",url});return;}catch(e){if(e?.name==="AbortError")return;}}try{await navigator.clipboard.writeText(url);action.setAttribute("aria-label","Link copiado");action.title="Link copiado";setTimeout(()=>{action.setAttribute("aria-label","Compartilhar formação");action.title="Compartilhar formação";},1600);}catch(e){window.prompt("Copie o link da formação:",url);}});})();</script>';
+ const sharedScript='<script id="fss-corpo-shared-actions">(()=>{const action=document.querySelector("#formation-guide [data-fss-corpo-share]");if(!action)return;action.addEventListener("click",async()=>{const url="https://educart.pro/escola/formacoes-adicionais/corpoetico/?capa=2";if(navigator.share){try{await navigator.share({title:"CorPoÉtico com Aline Nepomuceno | EducART",url});return;}catch(e){if(e?.name==="AbortError")return;}}try{await navigator.clipboard.writeText(url);action.setAttribute("aria-label","Link copiado");action.title="Link copiado";setTimeout(()=>{action.setAttribute("aria-label","Compartilhar formação");action.title="Compartilhar formação";},1600);}catch(e){window.prompt("Copie o link da formação:",url);}});})();</script>';
  s=s.replace('</body>',sharedScript+'</body>');
  fs.writeFileSync(file,s);
 }
