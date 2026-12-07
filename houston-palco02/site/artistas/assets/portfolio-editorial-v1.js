@@ -291,7 +291,20 @@
       if(back){back.before(toolRow);toolRow.append(back);}else hero.before(toolRow);
       const trigger=document.createElement('button');trigger.type='button';trigger.className='profile-completion-trigger';
       trigger.textContent='📈';trigger.setAttribute('aria-label','Abrir checklist do perfil');trigger.title='Checklist do perfil';
-      trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','profile-completion-dialog');toolRow.append(trigger);
+      trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','profile-completion-dialog');
+      const icons=document.createElement('div');icons.className='profile-top-icons';toolRow.append(icons);
+      const share=hero.querySelector('.profile-actions .ped-editor-share');
+      if(share){
+        share.classList.add('profile-completion-trigger','profile-share-trigger');
+        share.setAttribute('aria-label','Compartilhar perfil');share.title='Compartilhar perfil';
+        const live=document.createElement('span');live.className='profile-icon-status';live.setAttribute('role','status');toolRow.after(live);
+        new MutationObserver(()=>{
+          const label=clean(share.textContent);
+          if(label && !/^compartilhar(?: perfil)?$/i.test(label))live.textContent=label;
+        }).observe(share,{childList:true,characterData:true,subtree:true});
+        icons.append(share);
+      }
+      icons.append(trigger);
       const dialog=document.createElement('dialog');dialog.id='profile-completion-dialog';dialog.className='profile-completion profile-completion-dialog';
       dialog.setAttribute('aria-labelledby','profile-completion-title');dialog.setAttribute('tabindex','-1');
       const title=document.createElement('h2');title.id='profile-completion-title';title.textContent='Checklist do perfil';
@@ -313,18 +326,9 @@
       const next=e.key==='Home'?0:e.key==='End'?visible.length-1:(i+(e.key==='ArrowLeft'?-1:1)+visible.length)%visible.length;
       visible[next].click();visible[next].focus();
     },true);
-    const workButton=hero.querySelector('.ped-editor-work-link');
-    if(workButton){
-      const workTab=[work,main.querySelector('#u-videos'),main.querySelector('#u-musica')].map(p=>tabSet.find(t=>panel(t)===p&&!t.hidden)).find(Boolean);
-      const next=document.createElement('button');next.className='ped-editor-work-link';next.type='button';next.textContent='Ver trabalhos';next.disabled=!workTab;
-      if(workTab)next.addEventListener('click',()=>{
-        workTab.click();const p=panel(workTab),h=p?.querySelector('h2');
-        if(h){h.tabIndex=-1;h.focus({preventScroll:true});}
-        p?.scrollIntoView({block:'start'});
-      });
-      else next.title='Nenhum trabalho publicado neste perfil';
-      workButton.replaceWith(next);
-    }
+    hero.querySelector('.ped-editor-work-link')?.remove();
+    const heroActions=hero.querySelector('.profile-actions');
+    if(heroActions && !heroActions.children.length)heroActions.hidden=true;
     const v=main.querySelector('#u-videos');
     if(v){
       const intro=overview.querySelector('.cast-overview-video[data-kind="intro"] [data-youtube],.cast-overview-video[data-kind="intro"] [data-drive]');
