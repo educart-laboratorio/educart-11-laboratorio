@@ -554,33 +554,41 @@ if(school&&welcome){
 const catalogPath='/escola/catalogo/';
 let dialog,toolbar,back,close,grid,frame,status,opener,lastCard,bodyOverflow,request;
 const css=`
-#educart-catalog-dialog{color:#f8f3ec;background:#101a2a;border:1px solid #596078;border-radius:18px;padding:0;width:min(560px,calc(100vw - 22px));max-width:none;max-height:92dvh;overflow:hidden;box-shadow:0 24px 88px #000c}
+#educart-catalog-dialog{color:#f8f3ec;background:linear-gradient(150deg,#172235,#101827 54%);border:1px solid #485871;border-radius:16px;padding:0;width:min(674px,calc(100vw - 20px));max-width:none;max-height:92dvh;overflow:hidden;box-shadow:0 24px 88px #000c}
 #educart-catalog-dialog::backdrop{background:#050810b8}
 #educart-catalog-dialog[open]{display:flex;flex-direction:column}
-#educart-catalog-dialog[open][data-view="detail"]{width:min(900px,calc(100vw - 22px));height:min(800px,92dvh)}
+#educart-catalog-dialog[open][data-view="detail"]{width:min(900px,calc(100vw - 20px));height:min(800px,92dvh)}
 #educart-catalog-dialog [hidden]{display:none!important}
-#educart-catalog-dialog .catalog-toolbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px 4px;min-height:54px}
+#educart-catalog-dialog .catalog-toolbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:1px 7px 0;min-height:45px}
 #educart-catalog-dialog .catalog-toolbar button{color:#f8f3ec;background:#24324a;border:1px solid #566383;border-radius:10px;min-height:44px;padding:4px 12px;font:700 14px system-ui;cursor:pointer}
-#educart-catalog-dialog .catalog-close{margin-left:auto;font-size:20px!important;min-width:44px}
-#educart-catalog-dialog button:focus-visible,#educart-catalog-dialog a:focus-visible{outline:3px solid #f0c787;outline-offset:2px}
-#educart-catalog-dialog .catalog-grid{min-height:0;overflow:auto;overscroll-behavior:contain;padding:6px 12px 12px}
+#educart-catalog-dialog .catalog-close{margin-left:auto;display:grid;place-items:center;min-width:44px;width:44px;height:44px;padding:0;border:0;background:none!important;box-shadow:none!important}
+#educart-catalog-dialog .catalog-close span{display:grid;place-items:center;width:30px;height:30px;border:1px solid #536681;border-radius:9px;background:linear-gradient(160deg,#33445f,#1c2a40 78%);box-shadow:0 2px 3px #050a12aa,inset 0 1px 0 #ffffff17;font:650 22px/1 system-ui}
+#educart-catalog-dialog button:focus-visible,#educart-catalog-dialog a:focus-visible{outline:2px solid #ffdb72;outline-offset:-3px}
+#educart-catalog-dialog .catalog-grid{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 10px 10px}
 #educart-catalog-dialog .exp-index{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:0}
-#educart-catalog-dialog .exp-tile{display:block;color:#f8f3ec;text-decoration:none;min-width:0;border:1px solid #505b76;border-radius:10px;background:#1a2841;overflow:hidden}
-#educart-catalog-dialog .exp-cover{background:#243653;height:clamp(52px,10dvh,88px);overflow:hidden}
-#educart-catalog-dialog .exp-cover img{width:100%;height:100%;object-fit:cover;object-position:center 36%}
-#educart-catalog-dialog .exp-tile[data-availability="unavailable"] img{filter:grayscale(1)}
-#educart-catalog-dialog .exp-tile-body{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px 6px;min-height:30px;padding:4px 6px;text-align:center;font:700 12px/1.13 system-ui}
-#educart-catalog-dialog .catalog-soon{font:700 10px/1.1 system-ui;color:#e8edf6;border:1px solid #8490a4;border-radius:12px;padding:2px 5px}
-
-#educart-catalog-dialog .exp-tile[data-catalog-status="active"] .catalog-soon{color:#b5efbe;border-color:#5d9769}
-#educart-catalog-dialog .exp-tile[data-catalog-status="formulation"] .catalog-soon{color:#c3cbd8}
+#educart-catalog-dialog .exp-tile{display:grid;grid-template-rows:auto 1fr;color:#f8f3ec;text-decoration:none;min-width:0;border:1px solid #4e5d76;border-radius:10px;background:linear-gradient(160deg,#253650,#18243a);box-shadow:0 1px 3px #060b13aa;overflow:hidden}
+#educart-catalog-dialog .exp-cover{background:linear-gradient(145deg,#2b3f5d,#182539);height:clamp(56px,10.4dvh,86px);position:relative;isolation:isolate;overflow:hidden}
+#educart-catalog-dialog .exp-cover img{display:block;width:100%;height:100%;object-fit:cover;object-position:center var(--catalog-focus,50%)}
+#educart-catalog-dialog .exp-tile[data-catalog-status="formulation"] img{filter:grayscale(1)}
+#educart-catalog-dialog .exp-tile[data-catalog-status="soon"] img,#educart-catalog-dialog .exp-tile[data-catalog-status="active"] img{filter:none}
+#educart-catalog-dialog .exp-tile-body{display:grid;place-items:center;min-height:43px;padding:4px 6px;text-align:center;font:750 clamp(12px,3.35vw,15px)/1.18 system-ui}
+#educart-catalog-dialog .exp-tile-body strong{overflow-wrap:anywhere}
+#educart-catalog-dialog .exp-cover .catalog-soon{position:absolute;z-index:2;inset:5px 5px auto auto;pointer-events:none;white-space:nowrap;font:750 10px/1.15 system-ui;border:1px solid #8895aa;border-radius:999px;padding:3px 6px;background:#101928f5;color:#e5eaf3;box-shadow:0 1px 5px #0009}
+#educart-catalog-dialog .exp-tile[data-catalog-status="active"] .catalog-soon{color:#c0f1c4;border-color:#79b483}
+#educart-catalog-dialog .exp-tile[data-catalog-status="soon"] .catalog-soon{color:#ffe3a6;border-color:#dbaf58}
+#educart-catalog-dialog .exp-tile[data-catalog-status="formulation"] .catalog-soon{color:#dce3ef}
+@media(min-width:680px){
+ #educart-catalog-dialog .exp-index{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+ #educart-catalog-dialog .exp-cover{height:82px}
+ #educart-catalog-dialog .exp-tile-body{min-height:48px;font-size:14px}
+}
 #educart-catalog-dialog .catalog-status{margin:4px 6px;color:#f8f3ec;font:14px system-ui}
 #educart-catalog-dialog .catalog-frame{flex:1;min-height:0;width:100%;border:0;background:#080d17}
 `;
 function build(){
  const style=document.createElement('style');style.textContent=css;document.head.append(style);
  dialog=document.createElement('dialog');dialog.id='educart-catalog-dialog';dialog.setAttribute('aria-label','Catálogo de Formações');dialog.dataset.view='grid';
- dialog.innerHTML='<div class="catalog-toolbar"><button type="button" class="catalog-back" hidden>← Voltar</button><button type="button" class="catalog-close" aria-label="Fechar catálogo">×</button></div><div class="catalog-grid"></div><iframe class="catalog-frame" hidden title="Perfil da formação"></iframe>';
+ dialog.innerHTML='<div class="catalog-toolbar"><button type="button" class="catalog-back" hidden>← Voltar</button><button type="button" class="catalog-close" aria-label="Fechar catálogo"><span aria-hidden="true">×</span></button></div><div class="catalog-grid"></div><iframe class="catalog-frame" hidden title="Perfil da formação"></iframe>';
  document.body.append(dialog);toolbar=dialog.querySelector('.catalog-toolbar');back=toolbar.querySelector('.catalog-back');close=toolbar.querySelector('.catalog-close');grid=dialog.querySelector('.catalog-grid');frame=dialog.querySelector('iframe');
  back.addEventListener('click',()=>showGrid(true));close.addEventListener('click',()=>dialog.close());
  dialog.addEventListener('click',e=>{if(e.target===dialog&&e.offsetX<0)dialog.close();});
@@ -607,9 +615,14 @@ function showDetail(tile){
 async function fill(){
  const response=await fetch(catalogPath,{credentials:'same-origin'});if(!response.ok)throw Error('catálogo indisponível');
  const doc=new DOMParser().parseFromString(await response.text(),'text/html');const nav=doc.querySelector('nav.exp-index');if(!nav?.querySelector('a.exp-tile'))throw Error('grade indisponível');
- nav.querySelectorAll('.exp-tile-body > span:not(.catalog-soon)').forEach(x=>x.remove());
+ nav.querySelectorAll('.exp-tile').forEach(tile=>{
+  const cover=tile.querySelector('.exp-cover'), badge=tile.querySelector('.catalog-soon');
+  if(cover&&badge){badge.removeAttribute('style');cover.append(badge);}
+  tile.querySelectorAll('.exp-tile-body > span').forEach(x=>x.remove());
+ });
  nav.querySelectorAll('img').forEach(img=>{img.removeAttribute('onerror');img.loading='eager';});
- grid.replaceChildren(document.importNode(nav,true));
+ const compact=document.importNode(nav,true);compact.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.hidden=true;},{once:true}));
+ grid.replaceChildren(compact);
 }
 window.educartOpenCatalog=function(button){
  if(!dialog)build();if(dialog.open)return;opener=button;lastCard=null;bodyOverflow=document.body.style.overflow;
