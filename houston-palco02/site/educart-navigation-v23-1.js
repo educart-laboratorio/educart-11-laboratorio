@@ -621,7 +621,7 @@ const showcaseCss=`
 .educart-showcase .showcase-enroll:active{transform:translateY(2px)}
 .educart-showcase .showcase-shelf h3{margin:0 0 6px;color:#fff4e4;font:750 clamp(15px,3vw,18px)/1.2 system-ui}
 .educart-showcase .showcase-shelf .exp-index{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:0}
-.educart-showcase .showcase-shelf .exp-cover{height:auto;aspect-ratio:2 / 1}
+.educart-showcase .showcase-shelf .exp-cover{position:relative;isolation:isolate;overflow:hidden;height:auto;aspect-ratio:2 / 1}
 .educart-showcase .showcase-shelf .exp-cover img{position:absolute;inset:0;height:100%;width:100%;object-fit:cover}
 #educart-catalog-dialog[data-view="grid"]{width:min(1000px,calc(100% - 20px));background:linear-gradient(165deg,#171c27,#080b12 48%)}
 #educart-catalog-dialog[data-view="grid"] .catalog-grid{padding-inline:clamp(9px,2vw,22px)}
