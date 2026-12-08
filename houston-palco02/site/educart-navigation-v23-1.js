@@ -642,7 +642,7 @@ function makeShowcase(nav){
  const tiles=Array.from(nav.querySelectorAll('a.exp-tile'));
  nav.classList.replace('exp-index','educart-showcase');
  const hero=document.createElement('section');hero.className='showcase-hero';hero.setAttribute('aria-labelledby','showcase-formador');
- hero.innerHTML='<div class="showcase-content"><p class="showcase-kicker">Em destaque na EducART</p><h2 id="showcase-formador">Curso Formador de Atores</h2><p class="showcase-meta">2 anos · 4 semestres · Salvador</p><p class="showcase-description">Da sala de aula ao palco: um percurso de formação artística com o corpo docente da EducART.</p><a class="showcase-enroll" href="/escola/curso-formador/">Conhecer o Curso Formador</a></div>';
+ hero.innerHTML='<div class="showcase-content"><p class="showcase-kicker">Em destaque na EducART</p><h2 id="showcase-formador">Curso Formador de Atores</h2><p class="showcase-meta">2 anos · 4 semestres · Salvador · R$ 320/mês</p><p class="showcase-description">Da sala de aula ao palco: um percurso de formação artística com o corpo docente da EducART.</p><a class="showcase-enroll" href="/escola/curso-formador/">Conhecer o Curso Formador</a></div>';
  hero.querySelector('a').addEventListener('click',e=>{
   const signup=document.getElementById('rebornHeroSignup');
   if(!signup||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
@@ -651,14 +651,20 @@ function makeShowcase(nav){
   else signup.click();
  });
  nav.replaceChildren(hero);
- for(const [key,title] of [['active','Formações especiais'],['soon','Em breve'],['formulation','Em formulação']]){
+ for(const [key,title] of [['active','Formações especiais'],['soon','Em breve'],['service','Foto e audiovisual'],['formulation','Em formulação']]){
   const row=tiles.filter(tile=>tile.dataset.catalogStatus===key);
   if(!row.length)continue;
   const shelf=document.createElement('section');shelf.className='showcase-shelf';shelf.dataset.status=key;
   const h=document.createElement('h3');h.textContent=title;
   const track=document.createElement('div');track.className='exp-index';track.append(...row);
-  shelf.append(h,track);nav.append(shelf);
+  if(key==='service'){
+   const info=document.createElement('p');info.className='showcase-meta';info.textContent='Dia de Foto e Audiovisual · Oficina de Atores Salvador';info.style.margin='0 0 8px';shelf.append(h,info,track);
+  }else shelf.append(h,track);
+  nav.append(shelf);
  }
+ const family=document.createElement('p');family.className='showcase-meta';
+ family.textContent='Família EducART paga meia nas sessões de foto e audiovisual e nas formações especiais.';
+ nav.append(family);
  return nav;
 }
 if(/^\/escola\/catalogo(?:\/index\.html|\/)?$/.test(location.pathname))makeShowcase(document.querySelector('nav.exp-index'));

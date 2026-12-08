@@ -15,3 +15,5 @@ node houston-palco02/social-render/formacoes-guias.cjs
 node houston-palco02/social-render/formacoes-guia-compacto.cjs
 node houston-palco02/social-render/formacoes-precos-padrao.cjs
 node houston-palco02/social-render/navegacao-respiro.cjs
+
+node houston-palco02/social-render/expressao-edicao-voz.cjs
