@@ -808,14 +808,15 @@ body {background:radial-gradient(ellipse at 12% 24%,#49333280,transparent 69%),r
  border-color:#ffffff22;box-shadow:inset 0 1px 0 #ffffff12,0 8px 16px #0003
 }
 .radar-grid>.radar-card:nth-child(even of :not([hidden])){
- background:linear-gradient(153deg,#4e4447,#393338 72%,#343034)
+ background:linear-gradient(153deg,#494145,#393338 72%,#343034)
 }
 .radar-card:hover {border-color:#e6c4b14e}
+.board,.radar-panel{--text-muted:#adb8ca}
 .board{background:#393238;border-color:#ffffff24}
 .board-header{background:#29252b}
 .board-row-wrapper{background:#3e363b;border-bottom-color:#ffffff18}
 .board-row-wrapper:nth-child(even):not(.is-today):not(.is-cancelled){background:#484045}
-.board-row-wrapper.is-today{background:linear-gradient(90deg,#705634,#494047)}
+.board-row-wrapper.is-today{background:linear-gradient(90deg,#4b3d32,#494047)}
 .board-row-wrapper.is-cancelled{background:#443038}
 .board-row:hover{background:#51474e}
 #btn-go-today::after {
@@ -2346,7 +2347,7 @@ body {background:radial-gradient(ellipse at 12% 24%,#49333280,transparent 69%),r
       if (deep) {
         state.forcedDeepLinkParam = deep;
       }
-      renderBoard(!deep);
+      renderBoard(false);
       if (deep && state.deepLinkedSessionId) {
         const row = [...sessionBoard.querySelectorAll("[data-toggle-ses]")].find(el => el.dataset.toggleSes === state.deepLinkedSessionId);
         showSession(state.deepLinkedSessionId, row);
