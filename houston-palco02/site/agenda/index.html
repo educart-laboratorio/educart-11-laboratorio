@@ -800,6 +800,31 @@ html.agenda-session-open, html.agenda-session-open body { overflow: hidden; }
 .agenda-copy-status input { max-width: 100%; width: 100%; }
 @media(max-width:620px){.agenda-session-dialog{max-height:calc(100dvh - 24px)}#agenda-session-body{padding:.8rem}}
 </style>
+<style id="educart-radar-smoked-20261208">
+body {background:radial-gradient(ellipse at 12% 24%,#49333280,transparent 69%),radial-gradient(ellipse at 88% 53%,#5633334d,transparent 63%),linear-gradient(155deg,#2e2b2f,#222126 64%,#292326);background-attachment:fixed}
+.topbar {background:#030304;border-bottom-color:#353137;box-shadow:0 8px 24px #0008}
+.radar-card,.radar-intro,.radar-kit,.radar-guide,.radar-watch {
+ background:linear-gradient(153deg,#4a4145,#353137 72%,#302d32);
+ border-color:#ffffff22;box-shadow:inset 0 1px 0 #ffffff12,0 8px 16px #0003
+}
+.radar-grid>.radar-card:nth-child(even of :not([hidden])){
+ background:linear-gradient(153deg,#4e4447,#393338 72%,#343034)
+}
+.radar-card:hover {border-color:#e6c4b14e}
+.board{background:#393238;border-color:#ffffff24}
+.board-header{background:#29252b}
+.board-row-wrapper{background:#3e363b;border-bottom-color:#ffffff18}
+.board-row-wrapper:nth-child(even):not(.is-today):not(.is-cancelled){background:#484045}
+.board-row-wrapper.is-today{background:linear-gradient(90deg,#705634,#494047)}
+.board-row-wrapper.is-cancelled{background:#443038}
+.board-row:hover{background:#51474e}
+#btn-go-today::after {
+ content:'';display:block;width:.44em;height:.44em;border:solid currentColor;border-width:0 2px 2px 0;
+ margin:0 .12em .24em .26em;transform:rotate(45deg);animation:educart-today-nudge 1.2s 1s ease-in-out 3
+}
+@keyframes educart-today-nudge{0%,100%{transform:translateY(0) rotate(45deg);opacity:1}50%{transform:translateY(3px) rotate(45deg);opacity:.55}}
+@media(prefers-reduced-motion:reduce){#btn-go-today::after{animation:none}}
+</style>
 </head>
 <body>
 
