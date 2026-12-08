@@ -266,6 +266,71 @@
     followClip();
   }
 
+
+  function addProfileArrows(hero,tabs,primaryTabs) {
+    const slugOf=pathname=>pathname.match(/^\/artistas\/perfil\/([a-z0-9-]+)(?:\/index\.html|\/)?$/)?.[1];
+    const current=slugOf(location.pathname),portrait=hero.querySelector('.profile-head > .avatar');
+    if(!current||!portrait)return;
+    const keys=['visao-geral','fotos','videos','trabalhos'];
+    const incoming=new URL(location.href);
+    const requested=keys.indexOf(incoming.searchParams.get('aba'));
+    if(requested>=0){
+      primaryTabs[requested].click();
+      const normalized=new URL(location.href);
+      normalized.searchParams.delete('aba');
+      history.replaceState(history.state,'',normalized);
+    }
+    fetch('/artistas/todos/',{credentials:'same-origin'})
+      .then(response=>{if(!response.ok)throw Error('Lista indisponível');return response.text();})
+      .then(html=>{
+        const template=document.createElement('template');
+        template.innerHTML=html;
+        const seen=new Set(),profiles=[];
+        for(const card of template.content.querySelectorAll('[data-profile-ranking] a[data-artist-card][href]')){
+          const url=new URL(card.getAttribute('href'),location.origin);
+          const slug=slugOf(url.pathname);
+          if(url.origin!==location.origin||!slug||seen.has(slug))continue;
+          seen.add(slug);
+          profiles.push({url:'/artistas/perfil/'+slug+'/',slug,name:card.dataset.artistCard.trim()});
+        }
+        const i=profiles.findIndex(p=>p.slug===current);
+        if(i<0)return;
+        const nav=document.createElement('nav');
+        nav.className='profile-neighbor-nav';
+        nav.setAttribute('aria-label','Navegar entre perfis de artistas');
+        const links=[];
+        for(const [profile,direction,label,symbol] of [[profiles[i-1],'prev','Perfil anterior','‹'],[profiles[i+1],'next','Próximo perfil','›']]){
+          if(!profile)continue;
+          const link=document.createElement('a');
+          const title=label+': '+profile.name;
+          link.dataset.direction=direction;
+          link.setAttribute('aria-label',title);
+          link.title=title;
+          const icon=document.createElement('span');
+          icon.setAttribute('aria-hidden','true');
+          icon.textContent=symbol;
+          link.append(icon);
+          links.push({link,profile});
+          nav.append(link);
+        }
+        if(!links.length)return;
+        function sync(){
+          const index=primaryTabs.findIndex(t=>t.getAttribute('aria-selected')==='true');
+          const key=keys[index]||keys[0];
+          for(const {link,profile} of links){
+            const url=new URL(profile.url,location.origin);
+            url.searchParams.set('aba',key);
+            link.href=url.pathname+url.search;
+          }
+        }
+        sync();
+        const state=new MutationObserver(sync);
+        for(const tab of primaryTabs)state.observe(tab,{attributes:true,attributeFilter:['aria-selected']});
+        portrait.append(nav);
+      })
+      .catch(()=>{}); // Os perfis continuam navegáveis pela lista quando ela estiver indisponível.
+  }
+
   function refine() {
     const main=document.querySelector('main.shell'), tabs=main?.querySelector('.u-tabs');
     const overview=main?.querySelector('#u-overview,#u-geral');
@@ -526,6 +591,7 @@
     }
     overview.append(contacts);
     main.dataset.portfolioRefined='true';
+    addProfileArrows(hero,tabs,primaryTabs);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refine,{once:true});else if(document.readyState==='interactive')window.addEventListener('DOMContentLoaded',refine,{once:true});else refine();
 })();
