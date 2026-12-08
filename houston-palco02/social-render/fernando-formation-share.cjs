@@ -6,7 +6,7 @@ const oldRoute='/escola/catalogo/palhaco-para-cena/';
 const route='/escola/catalogo/interpretacao-teatral/';
 const imagePath='/og/escola/interpretacao-teatral-fernando-santana.jpg';
 const title='Interpretação Teatral com Fernando Santana | EducART';
-const desc='Interpretação Teatral com Fernando Santana: domingo, 24 de janeiro de 2027, das 9h às 13h. Aberta a pessoas com ou sem experiência.';
+const desc='Interpretação Teatral com Fernando Santana: domingo, 24 de janeiro de 2027, das 9h às 13h, na Casa Gameleira. Aberta a pessoas com ou sem experiência.';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 (async()=>{
  const photo=(await sharp(path.join(root,'escola/catalogo/media/fernando-santana.webp')).rotate().resize(372,522,{fit:'cover',position:'west'}).jpeg({quality:88}).toBuffer()).toString('base64');

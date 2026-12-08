@@ -11,7 +11,7 @@ const css='<style>.formation-list-public{margin:14px 0 18px;padding:12px;border:
 for(const e of lists){
  const confirmed=e.state==='confirmed',heading=confirmed?'Acompanhamento das inscrições':'Lista de interesse';
  const scheduled=e.state==='scheduled',capacity=e.capacity||10;
- const intro=confirmed?e.count+' de '+capacity+' vagas ocupadas.':scheduled?'Até '+capacity+' vagas. Local a confirmar.':'10 vagas previstas. A data ainda não foi confirmada.';
+ const intro=confirmed?e.count+' de '+capacity+' vagas ocupadas.':scheduled?'Até '+capacity+' vagas. Local: Casa Gameleira.':'10 vagas previstas. A data ainda não foi confirmada.';
  const details=confirmed?'Confirmações informadas pela equipe.':'Use “Tenho interesse” para avisar a equipe pelo WhatsApp. Isso não reserva uma vaga.';
  const items=Array.from({length:capacity},(_,i)=>'<li'+(confirmed&&i<e.count?' data-confirmed':'')+' aria-label="Posição '+(i+1)+': '+(confirmed?(i<e.count?'ocupada':'sem confirmação publicada'):'sem registro público')+'">'+(i+1)+(confirmed&&i<e.count?' <span aria-hidden="true">✓</span>':'')+'</li>').join('');
  const html='<section class="formation-list-public" aria-labelledby="formation-list-title"><h2 id="formation-list-title">'+heading+'</h2><p>'+intro+'</p><ol aria-label="'+capacity+' posições para consulta">'+items+'</ol><small>'+details+'</small></section>';

@@ -27,7 +27,7 @@ const borrowed=(i)=>{
 const panels=[
  slide(0,'','',intro),
  slide(1,'02 · QUANDO E ONDE','Reserve a manhã de domingo.',
-   borrowed(1)+'<div class="guide-fact"><small>DOMINGO</small><strong>24 JAN 2027</strong><span>9h às 13h · 4 horas</span></div><p>Local a confirmar. São até 20 vagas, a partir de 16 anos, com ou sem experiência em teatro.</p>'),
+   borrowed(1)+'<div class="guide-fact"><small>DOMINGO</small><strong>24 JAN 2027</strong><span>9h às 13h · 4 horas</span></div><p>Casa Gameleira. São até 20 vagas, a partir de 16 anos, com ou sem experiência em teatro.</p>'),
  slide(2,'03 · INVESTIMENTO','Escolha o valor que se aplica a você.',
    borrowed(2)+'<div class="guide-price-grid"><article class="guide-price"><small>PÚBLICO GERAL</small><strong>R$ 400</strong><span>Quatro horas de prática de cena.</span></article><article class="guide-price internal"><small>VALOR DA CASA</small><strong>R$ 200</strong><span>Estudantes da Oficina de Atores e Amigos da EducART pagam meia.</span></article></div>'),
  slide(3,'04 · COMO PARTICIPAR','Manifeste seu interesse.',

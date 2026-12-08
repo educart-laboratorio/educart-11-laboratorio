@@ -69,7 +69,7 @@ const rows=[
  {routes:['curso-de-expressao'],title:'Curso de Expressão',name:'Felipe Bispo',photo:'/artistas/perfil/felipe-bispo/galeria/fotos/1aMRLMC8cBjoxookEkCzbElIaOzmQGKW7.webp',
  status:'ENCONTRO INAUGURAL · EM BREVE',lead:'Encontro inaugural que integra corpo, voz, mente e emoção para explorar a expressão e o autoconhecimento.',meta:['2 horas','10 vagas','Data a confirmar'],pricing:'expressao'},
  {routes:['interpretacao-teatral','palhaco-para-cena'],title:'Interpretação Teatral',name:'Fernando Santana',photo:'/escola/catalogo/media/fernando-santana.webp',
- status:'FORMAÇÃO ESPECIAL · ATIVA',lead:'Uma vivência de interpretação teatral a partir da prática de Fernando Santana como ator. Aberta a pessoas com ou sem experiência em teatro.',meta:['Domingo, 24/01/2027','9h às 13h','20 vagas','A partir de 16 anos'],pricing:'fernando'}
+ status:'FORMAÇÃO ESPECIAL · ATIVA',lead:'Uma vivência de interpretação teatral a partir da prática de Fernando Santana como ator. Aberta a pessoas com ou sem experiência em teatro.',meta:['Domingo, 24/01/2027','9h às 13h','Casa Gameleira','20 vagas','A partir de 16 anos'],pricing:'fernando'}
 ];
 for(const o of rows)for(const slug of o.routes){
  const file=path.join(root,'escola/catalogo',slug,'index.html');
