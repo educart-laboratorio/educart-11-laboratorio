@@ -860,3 +860,28 @@ window.educartOpenCatalog=function(button){
  opener.addEventListener('click',()=>{faq.hidden=!faq.hidden;opener.setAttribute('aria-expanded',String(!faq.hidden));if(!faq.hidden){title.focus({preventScroll:true});faq.scrollIntoView({block:'nearest'});}});
 })();
 
+
+/* CorPoético — confirmações informadas pela equipe para a turma de 13/12/2026. */
+(function () {
+  'use strict';
+  const confirmedByCoordination = 5;
+  function syncConfirmationList() {
+    const list = document.querySelector('#formation-guide .formation-list-public');
+    const items = [...(list?.querySelectorAll('ol > li') || [])];
+    const count = list?.querySelector('p');
+    if (!items.length || !count || items.filter(item => item.hasAttribute('data-confirmed')).length >= confirmedByCoordination) return;
+    const total = Math.min(items.length, confirmedByCoordination);
+    for (const [i, item] of items.slice(0, total).entries()) {
+      if (item.hasAttribute('data-confirmed')) continue;
+      item.setAttribute('data-confirmed', '');
+      item.setAttribute('aria-label', 'Posição ' + (i + 1) + ': ocupada');
+      const mark = document.createElement('span');
+      mark.setAttribute('aria-hidden', 'true');
+      mark.textContent = '✓';
+      item.append(' ', mark);
+    }
+    count.textContent = total + ' de ' + items.length + ' vagas ocupadas.';
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncConfirmationList, {once:true});
+  else syncConfirmationList();
+})();
