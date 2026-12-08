@@ -606,6 +606,62 @@ if(school&&welcome){
 'use strict';
 const catalogPath='/escola/catalogo/';
 let dialog,toolbar,back,close,grid,frame,status,opener,lastCard,bodyOverflow,request;
+const showcaseCss=`
+.educart-showcase{display:grid;gap:16px;max-width:1040px;margin:0 auto;padding-bottom:12px;color:#f8f3ec;font-family:system-ui,sans-serif}
+.educart-showcase .showcase-hero{display:grid;align-items:end;position:relative;isolation:isolate;min-height:clamp(230px,30dvh,345px);overflow:hidden;border-radius:14px;border:1px solid #b3925954;background:#11141a}
+.educart-showcase .showcase-hero::before,.educart-showcase .showcase-hero::after{content:'';inset:0;position:absolute;z-index:-1}
+.educart-showcase .showcase-hero::before{background:url('/og/escola/curso-formador.jpg') center 39% / cover no-repeat}
+.educart-showcase .showcase-hero::after{background:linear-gradient(90deg,#090b10fa 0%,#090b10df 30%,#090b1060 68%,#090b100c 100%),linear-gradient(0deg,#090b10dc 0%,transparent 64%)}
+.educart-showcase .showcase-content{padding:clamp(16px,4vw,40px);max-width:545px}
+.educart-showcase .showcase-kicker{margin:0 0 4px;color:#ffdb91;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.13em}
+.educart-showcase .showcase-hero h2{margin:0;color:#fff7e9;font:750 clamp(27px,5.6vw,52px)/1.01 Georgia,serif;text-wrap:balance;text-shadow:0 2px 12px #000}
+.educart-showcase .showcase-meta{margin:9px 0 0;color:#ffe0a2;font-size:clamp(11px,2.5vw,14px);font-weight:750}
+.educart-showcase .showcase-description{margin:6px 0 11px;max-width:37ch;color:#fff8ef;font-size:clamp(12px,2.6vw,15px);line-height:1.4}
+.educart-showcase .showcase-enroll{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:7px 14px;border:1px solid #ffe2a2;border-radius:9px;background:linear-gradient(162deg,#ffdc80,#db9d32);box-shadow:inset 0 1px 1px #fff9,0 3px 0 #86500b,0 8px 14px #0007;color:#281702;text-decoration:none;font:800 13px/1.2 system-ui}
+.educart-showcase .showcase-enroll:active{transform:translateY(2px)}
+.educart-showcase .showcase-shelf h3{margin:0 0 6px;color:#fff4e4;font:750 clamp(15px,3vw,18px)/1.2 system-ui}
+.educart-showcase .showcase-shelf .exp-index{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:0}
+.educart-showcase .showcase-shelf .exp-cover{height:auto;aspect-ratio:2 / 1}
+.educart-showcase .showcase-shelf .exp-cover img{position:absolute;inset:0;height:100%;width:100%;object-fit:cover}
+#educart-catalog-dialog[data-view="grid"]{width:min(1000px,calc(100% - 20px));background:linear-gradient(165deg,#171c27,#080b12 48%)}
+#educart-catalog-dialog[data-view="grid"] .catalog-grid{padding-inline:clamp(9px,2vw,22px)}
+@media(min-width:620px){.educart-showcase .showcase-shelf .exp-index{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:540px){
+ .educart-showcase{gap:13px}
+ .educart-showcase .showcase-hero{min-height:310px}
+ .educart-showcase .showcase-hero::before{background-position:47% top}
+ .educart-showcase .showcase-hero::after{background:linear-gradient(0deg,#090b10 4%,#090b10df 39%,#090b1060 69%,transparent 95%)}
+}
+`;
+function makeShowcase(nav){
+ if(!nav||nav.classList.contains('educart-showcase'))return nav;
+ if(!document.getElementById('educart-showcase-css')){
+  const style=document.createElement('style');style.id='educart-showcase-css';style.textContent=showcaseCss;document.head.append(style);
+ }
+ const tiles=Array.from(nav.querySelectorAll('a.exp-tile'));
+ nav.classList.replace('exp-index','educart-showcase');
+ const hero=document.createElement('section');hero.className='showcase-hero';hero.setAttribute('aria-labelledby','showcase-formador');
+ hero.innerHTML='<div class="showcase-content"><p class="showcase-kicker">Em destaque na EducART</p><h2 id="showcase-formador">Curso Formador de Atores</h2><p class="showcase-meta">2 anos · 4 semestres · Salvador</p><p class="showcase-description">Da sala de aula ao palco: um percurso de formação artística com o corpo docente da EducART.</p><a class="showcase-enroll" href="/escola/curso-formador/">Conhecer o Curso Formador</a></div>';
+ hero.querySelector('a').addEventListener('click',e=>{
+  const signup=document.getElementById('rebornHeroSignup');
+  if(!signup||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();
+  if(dialog?.open){dialog.addEventListener('close',()=>signup.click(),{once:true});dialog.close();}
+  else signup.click();
+ });
+ nav.replaceChildren(hero);
+ for(const [key,title] of [['active','Formações ativas'],['soon','Em breve'],['formulation','Em formulação']]){
+  const row=tiles.filter(tile=>tile.dataset.catalogStatus===key);
+  if(!row.length)continue;
+  const shelf=document.createElement('section');shelf.className='showcase-shelf';
+  const h=document.createElement('h3');h.textContent=title;
+  const track=document.createElement('div');track.className='exp-index';track.append(...row);
+  shelf.append(h,track);nav.append(shelf);
+ }
+ return nav;
+}
+if(/^\/escola\/catalogo(?:\/index\.html|\/)?$/.test(location.pathname))makeShowcase(document.querySelector('nav.exp-index'));
+
 const css=`
 #educart-catalog-dialog{color:#f8f3ec;background:linear-gradient(150deg,#172235,#101827 54%);border:1px solid #485871;border-radius:16px;padding:0;width:min(674px,calc(100vw - 20px));max-width:none;max-height:92dvh;overflow:hidden;box-shadow:0 24px 88px #000c}
 #educart-catalog-dialog::backdrop{background:#050810b8}
@@ -711,7 +767,7 @@ async function fill(){
  });
  nav.querySelectorAll('img').forEach(img=>{img.removeAttribute('onerror');img.loading='eager';});
  const compact=document.importNode(nav,true);compact.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.hidden=true;},{once:true}));
- grid.replaceChildren(compact);
+ grid.replaceChildren(makeShowcase(compact));
 }
 window.educartOpenCatalog=function(button){
  if(!dialog)build();if(dialog.open)return;opener=button;lastCard=null;bodyOverflow=document.body.style.overflow;
