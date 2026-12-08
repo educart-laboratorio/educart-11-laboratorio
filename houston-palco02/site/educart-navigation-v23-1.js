@@ -633,6 +633,14 @@ const showcaseCss=`
  .educart-showcase .showcase-hero::before{background-position:47% top}
  .educart-showcase .showcase-hero::after{background:linear-gradient(0deg,#090b10 4%,#090b10df 39%,#090b1060 69%,transparent 95%)}
 }
+.educart-showcase .showcase-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2.25vw,22px);align-items:start}
+.educart-showcase .showcase-columns .showcase-shelf{min-width:0}
+.educart-showcase .showcase-columns .showcase-shelf h3{margin:0 0 8px;color:#ffdfa1;font:700 clamp(19px,4.5vw,27px)/1.1 Georgia,serif}
+.educart-showcase .showcase-columns .showcase-shelf .exp-index{grid-template-columns:minmax(0,1fr)}
+.educart-showcase .showcase-columns .exp-tile-body{min-width:0}
+.educart-showcase .showcase-columns .exp-tile-body strong{overflow-wrap:anywhere}
+.educart-showcase .showcase-columns .exp-cover{aspect-ratio:2.65 / 1}
+@media(max-width:450px){.educart-showcase .showcase-columns .exp-tile-body{padding-inline:7px}.educart-showcase .showcase-columns .exp-tile-body strong{font-size:clamp(12px,3.45vw,15px)}}
 `;
 function makeShowcase(nav){
  if(!nav||nav.classList.contains('educart-showcase'))return nav;
@@ -650,18 +658,27 @@ function makeShowcase(nav){
   if(dialog?.open){dialog.addEventListener('close',()=>signup.click(),{once:true});dialog.close();}
   else signup.click();
  });
- nav.replaceChildren(hero);
- for(const [key,title] of [['active','Formações especiais'],['soon','Em breve'],['service','Foto e audiovisual'],['formulation','Em formulação']]){
-  const row=tiles.filter(tile=>tile.dataset.catalogStatus===key);
+ const columns=document.createElement('div');columns.className='showcase-columns';
+ const dateOf=tile=>tile.querySelector('time[datetime]')?.dateTime.slice(0,10)||'';
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bahia',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+ const today=['year','month','day'].map(k=>parts.find(p=>p.type===k).value).join('-');
+ const dateRank=d=>!d?1:d>=today?0:2;
+ const byDate=(a,b)=>{
+  const x=dateOf(a),y=dateOf(b),rank=dateRank(x)-dateRank(y);
+  return rank||(dateRank(x)===2?y.localeCompare(x):x.localeCompare(y));
+ };
+ for(const [key,title,pick] of [
+  ['active','Formações',t=>t.dataset.catalogStatus!=='service'],
+  ['service','Serviços',t=>t.dataset.catalogStatus==='service']
+ ]){
+  const row=tiles.filter(pick).sort(byDate);
   if(!row.length)continue;
   const shelf=document.createElement('section');shelf.className='showcase-shelf';shelf.dataset.status=key;
   const h=document.createElement('h3');h.textContent=title;
   const track=document.createElement('div');track.className='exp-index';track.append(...row);
-  if(key==='service'){
-   const info=document.createElement('p');info.className='showcase-meta';info.textContent='Dia de Foto e Audiovisual · Oficina de Atores Salvador';info.style.margin='0 0 8px';shelf.append(h,info,track);
-  }else shelf.append(h,track);
-  nav.append(shelf);
+  shelf.append(h,track);columns.append(shelf);
  }
+ nav.replaceChildren(hero,columns);
  return nav;
 }
 if(/^\/escola\/catalogo(?:\/index\.html|\/)?$/.test(location.pathname))makeShowcase(document.querySelector('nav.exp-index'));
