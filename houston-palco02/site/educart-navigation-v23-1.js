@@ -635,22 +635,23 @@ style.textContent+=`
 #portalView #rebornStage .school-cta-group.school-mosaic .rebornStageCTA::before{content:none!important}
 #portalView #rebornStage .school-cta-group.school-mosaic #rebornHeroSignup{--mosaic-x:23%;--mosaic-y:27%;clip-path:url(#educart-mosaic-red)}
 #portalView #rebornStage .school-cta-group.school-mosaic #educart-school-about{--mosaic-x:76%;--mosaic-y:27%;clip-path:url(#educart-mosaic-blue)}
-#portalView #rebornStage .school-cta-group.school-mosaic .schoolAdditionalCTA{--mosaic-x:50%;--mosaic-y:81%;clip-path:url(#educart-mosaic-yellow)}
+#portalView #rebornStage .school-cta-group.school-mosaic .schoolAdditionalCTA{--mosaic-x:23%;--mosaic-y:81%;clip-path:url(#educart-mosaic-yellow)}
 #portalView #rebornStage .school-cta-group.school-mosaic .rebornStageCTA > .mosaic-label{position:absolute;top:var(--mosaic-y);left:var(--mosaic-x);width:42%;max-width:15em;transform:translate(-50%,-50%);padding:3px 2px;line-height:1.15;pointer-events:none;background:none;box-shadow:none;border:0}
-#portalView #rebornStage .school-cta-group.school-mosaic .schoolAdditionalCTA > .mosaic-label{width:72%;max-width:none}
+#portalView #rebornStage .school-cta-group.school-mosaic #educart-school-services{--mosaic-x:76%;--mosaic-y:81%;--door-top:#fff;--door-mid:#edf1f6;--door-bottom:#d1d9e5;--door-ink:#172033;--door-engrave-shadow:#687382;--door-engrave-light:#fff;clip-path:url(#educart-mosaic-white)}
 #portalView #rebornStage .school-cta-group.school-mosaic .rebornStageCTA:focus-visible > .mosaic-label{outline:2px solid currentColor;outline-offset:1px;border-radius:6px}
 #portalView #rebornStage .school-cta-group.school-mosaic .rebornStageCTA:active{filter:brightness(.88)}
 #portalView #rebornStage .school-cta-group.school-mosaic .mosaic-seams{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
 `;const group=document.createElement('div');group.className='school-cta-group';actions.before(group);group.append(actions,row);
-const pieces=[actions.querySelector('#rebornHeroSignup'),actions.querySelector('#educart-school-about'),btn];
+const service=document.createElement('button');
+service.id='educart-school-services';service.type='button';service.className='rebornStageCTA schoolServicesCTA';
+service.dataset.catalogMode='service';service.textContent='Serviços';service.setAttribute('aria-haspopup','dialog');
+service.addEventListener('click',()=>{if(typeof window.educartOpenCatalog==='function'){window.educartOpenCatalog(service);}else{location.href='/escola/catalogo/?ver=servicos';}});
+row.append(service);
+const pieces=[actions.querySelector('#rebornHeroSignup'),actions.querySelector('#educart-school-about'),btn,service];
 if(pieces.every(Boolean)){
- const colors=['red','blue','yellow'];
- const paths=[
-  'M0 0 H.5 V.145 C.5 .173 .562 .166 .562 .264 C.562 .362 .5 .355 .5 .383 V.59 H.31 C.292 .59 .300 .494 .241 .494 C.182 .494 .190 .59 .172 .59 H0 Z',
-  'M.5 0 H1 V.59 H.837 C.819 .59 .829 .68 .762 .68 C.695 .68 .705 .59 .687 .59 H.5 V.383 C.5 .355 .562 .362 .562 .264 C.562 .166 .5 .173 .5 .145 Z',
-  'M0 .59 H.172 C.190 .59 .182 .494 .241 .494 C.300 .494 .292 .59 .31 .59 H.687 C.705 .59 .695 .68 .762 .68 C.829 .68 .819 .59 .837 .59 H1 V1 H0 Z'
- ];
- const seam='M.5 0 V.145 C.5 .173 .562 .166 .562 .264 C.562 .362 .5 .355 .5 .383 V.59 M0 .59 H.172 C.190 .59 .182 .494 .241 .494 C.300 .494 .292 .59 .31 .59 H.687 C.705 .59 .695 .68 .762 .68 C.829 .68 .819 .59 .837 .59 H1';
+ const colors=['red','blue','yellow','white'];
+ const paths=['M0 0L0.5 0C0.492 0.054 0.512 0.135 0.502 0.181C0.497 0.22 0.509 0.236 0.523 0.222C0.56 0.167 0.574 0.228 0.566 0.27C0.58 0.316 0.554 0.375 0.521 0.323C0.505 0.306 0.495 0.339 0.5 0.37C0.51 0.428 0.497 0.508 0.501 0.55C0.439 0.573 0.37 0.539 0.309 0.551C0.286 0.56 0.27 0.547 0.278 0.522C0.307 0.484 0.289 0.437 0.247 0.45C0.207 0.427 0.18 0.455 0.209 0.518C0.217 0.541 0.202 0.554 0.178 0.548C0.131 0.567 0.064 0.525 0 0.55L0 0Z', 'M0.5 0L1 0L1 0.55C0.943 0.531 0.875 0.555 0.817 0.55C0.795 0.543 0.78 0.558 0.79 0.582C0.82 0.628 0.795 0.669 0.751 0.644C0.716 0.671 0.681 0.639 0.711 0.579C0.719 0.553 0.704 0.536 0.678 0.547C0.62 0.576 0.551 0.522 0.501 0.55C0.497 0.508 0.51 0.428 0.5 0.37C0.495 0.339 0.505 0.306 0.521 0.323C0.554 0.375 0.58 0.316 0.566 0.27C0.574 0.228 0.56 0.167 0.523 0.222C0.509 0.236 0.497 0.22 0.502 0.181C0.512 0.135 0.492 0.054 0.5 0Z', 'M0 0.55C0.064 0.525 0.131 0.567 0.178 0.548C0.202 0.554 0.217 0.541 0.209 0.518C0.18 0.455 0.207 0.427 0.247 0.45C0.289 0.437 0.307 0.484 0.278 0.522C0.27 0.547 0.286 0.56 0.309 0.551C0.37 0.539 0.439 0.573 0.501 0.55C0.512 0.597 0.487 0.657 0.498 0.698C0.503 0.726 0.489 0.749 0.477 0.734C0.447 0.683 0.433 0.736 0.438 0.775C0.425 0.818 0.448 0.872 0.476 0.825C0.488 0.81 0.497 0.829 0.499 0.862C0.492 0.901 0.506 0.961 0.5 1L0 1L0 0.55Z', 'M0.501 0.55C0.551 0.522 0.62 0.576 0.678 0.547C0.704 0.536 0.719 0.553 0.711 0.579C0.681 0.639 0.716 0.671 0.751 0.644C0.795 0.669 0.82 0.628 0.79 0.582C0.78 0.558 0.795 0.543 0.817 0.55C0.875 0.555 0.943 0.531 1 0.55L1 1L0.5 1C0.506 0.961 0.492 0.901 0.499 0.862C0.497 0.829 0.488 0.81 0.476 0.825C0.448 0.872 0.425 0.818 0.438 0.775C0.433 0.736 0.447 0.683 0.477 0.734C0.489 0.749 0.503 0.726 0.498 0.698C0.487 0.657 0.512 0.597 0.501 0.55Z'];
+ const seam='M0.5 0C0.492 0.054 0.512 0.135 0.502 0.181C0.497 0.22 0.509 0.236 0.523 0.222C0.56 0.167 0.574 0.228 0.566 0.27C0.58 0.316 0.554 0.375 0.521 0.323C0.505 0.306 0.495 0.339 0.5 0.37C0.51 0.428 0.497 0.508 0.501 0.55C0.512 0.597 0.487 0.657 0.498 0.698C0.503 0.726 0.489 0.749 0.477 0.734C0.447 0.683 0.433 0.736 0.438 0.775C0.425 0.818 0.448 0.872 0.476 0.825C0.488 0.81 0.497 0.829 0.499 0.862C0.492 0.901 0.506 0.961 0.5 1M0 0.55C0.064 0.525 0.131 0.567 0.178 0.548C0.202 0.554 0.217 0.541 0.209 0.518C0.18 0.455 0.207 0.427 0.247 0.45C0.289 0.437 0.307 0.484 0.278 0.522C0.27 0.547 0.286 0.56 0.309 0.551C0.37 0.539 0.439 0.573 0.501 0.55C0.551 0.522 0.62 0.576 0.678 0.547C0.704 0.536 0.719 0.553 0.711 0.579C0.681 0.639 0.716 0.671 0.751 0.644C0.795 0.669 0.82 0.628 0.79 0.582C0.78 0.558 0.795 0.543 0.817 0.55C0.875 0.555 0.943 0.531 1 0.55';
  group.insertAdjacentHTML('beforeend','<svg class="mosaic-seams" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs>'+paths.map((path,i)=>'<clipPath id="educart-mosaic-'+colors[i]+'" clipPathUnits="objectBoundingBox"><path d="'+path+'"/></clipPath>').join('')+'</defs><path d="'+seam+'" vector-effect="non-scaling-stroke" fill="none" stroke="#12111b" stroke-width="2" stroke-opacity=".84"/><path d="'+seam+'" vector-effect="non-scaling-stroke" fill="none" stroke="#fff5dd" stroke-width=".65" stroke-opacity=".44"/></svg>');
  pieces.forEach(piece=>{
   const label=document.createElement('span');label.className='mosaic-label';
@@ -902,7 +903,7 @@ window.educartOpenCatalog=function(button){
  ['Como vejo as próximas Formações Especiais?','Toque no botão amarelo da Escola. As formações aparecem por data, e as que ainda não foram confirmadas são indicadas na ficha. Confira a data, o local e o horário antes de se organizar.'],
  ['Demonstrar interesse já garante vaga?','Não. No Curso Formador, você responde à ficha e segue para atendimento pelo WhatsApp. Nas Formações Especiais, o botão da ficha orienta o próximo passo. Em ambos os casos, é a equipe que confirma a inscrição e a vaga.'],
  ['O curso garante o registro profissional de ator (DRT)?','O registro não é automático. Ele é concedido pelo Ministério do Trabalho e Emprego, mediante solicitação e análise da documentação. Antes de se matricular com esse objetivo, peça à equipe de Salvador a orientação atual sobre o documento entregue e como solicitar o registro.'],
- ['Onde vejo os serviços de fotos e vídeo para portfólio?','Na área de Artistas, abra Foto e vídeo para portfólio. Lá você encontra as opções, o que está incluído e os valores de cada atendimento.']
+ ['Onde vejo os serviços de fotos e vídeo para portfólio?','Na Escola, toque no botão branco Serviços. Lá você encontra as opções de foto e vídeo para portfólio e o valor de cada atendimento.']
  ];
  faq.replaceChildren();
  const title=document.createElement('h2');title.id='duvidasTitle';title.tabIndex=-1;title.textContent='Dúvidas frequentes';faq.append(title);
@@ -922,22 +923,3 @@ window.educartOpenCatalog=function(button){
  opener.addEventListener('click',()=>{faq.hidden=!faq.hidden;opener.setAttribute('aria-expanded',String(!faq.hidden));if(!faq.hidden){title.focus({preventScroll:true});faq.scrollIntoView({block:'nearest'});}});
 })();
 
-/* Artistas: acesso aos serviços junto ao lugar onde o material vai aparecer. */
-(()=>{
- const route=location.pathname;
- if(!/^\/artistas(?:\/(?:todos|perfil\/[^/]+))?(?:\/index\.html|\/)?$/.test(route))return;
- const isProfile=route.startsWith('/artistas/perfil/');
- const container=isProfile?document.querySelector('main.shell .u-tabs')||document.querySelector('main.shell .profile'):
-   route.startsWith('/artistas/todos')?document.querySelector('main.shell h2'):document.querySelector('#educartCatalogList .artist-social-directory h2')||document.querySelector('#educartCatalogIntro h1');
- if(!container)return;
- const row=document.createElement('div');row.className='artist-services-entry';row.dataset.artistServices='true';
- const link=document.createElement('a');link.href='/escola/catalogo/?ver=servicos';
- link.innerHTML='<span aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h4l2-3h6l2 3h4v14H3z"/><circle cx="12" cy="13" r="3.4"/></svg></span><span>Foto e vídeo para portfólio</span><span aria-hidden="true">↗</span>';
- row.append(link);container.after(row);
- const style=document.createElement('style');style.textContent=`
-.artist-services-entry{margin:10px 0 15px;max-width:100%}
-.artist-services-entry a{display:inline-flex;align-items:center;gap:9px;max-width:100%;box-sizing:border-box;min-height:46px;padding:8px 13px;border:1px solid #fff;border-radius:12px;background:linear-gradient(158deg,#fff,#f0f2f6 50%,#d2d9e4);color:#172033!important;box-shadow:inset 0 1px #fff,0 3px #8e9aaf,0 7px 14px #0007;font:800 14px/1.24 system-ui,sans-serif;text-decoration:none}
-.artist-services-entry a>span:first-child{display:grid;place-items:center}
-.artist-services-entry a:focus-visible{outline:3px solid #ffdc85;outline-offset:4px}
-`;document.head.append(style);
-})();
