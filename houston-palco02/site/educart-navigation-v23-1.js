@@ -651,7 +651,8 @@ const showcaseCss=`
 .educart-showcase .showcase-hero h2{margin:0;color:#fff7e9;font:750 clamp(27px,5.6vw,52px)/1.01 Georgia,serif;text-wrap:balance;text-shadow:0 2px 12px #000}
 .educart-showcase .showcase-meta{margin:9px 0 0;color:#ffe0a2;font-size:clamp(11px,2.5vw,14px);font-weight:750}
 .educart-showcase .showcase-description{margin:6px 0 11px;max-width:37ch;color:#fff8ef;font-size:clamp(12px,2.6vw,15px);line-height:1.4}
-.educart-showcase .showcase-enroll{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:7px 14px;border:1px solid #ffe2a2;border-radius:9px;background:linear-gradient(162deg,#ffdc80,#db9d32);box-shadow:inset 0 1px 1px #fff9,0 3px 0 #86500b,0 8px 14px #0007;color:#281702;text-decoration:none;font:800 13px/1.2 system-ui}
+.educart-showcase .showcase-enroll{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:7px 14px;border:1px solid #e2bb6d80;border-radius:9px;background:linear-gradient(164deg,#ffffff21,transparent 52%),linear-gradient(180deg,#272a30db,#10131bea 60%,#0b0e15f0);box-shadow:inset 0 1px 0 #fff4,inset 0 -2px 2px #0008,0 3px 0 #08090e,0 8px 14px #0007;backdrop-filter:blur(12px);color:#ffda7a;text-shadow:0 -1px 0 #000,0 1px 0 #fff1ba55;text-decoration:none;font:800 13px/1.2 system-ui}
+.educart-showcase .showcase-enroll:focus-visible{outline:2px solid #ffdb72;outline-offset:3px}
 .educart-showcase .showcase-enroll:active{transform:translateY(2px)}
 .educart-showcase .showcase-shelf h3{margin:0 0 6px;color:#fff4e4;font:750 clamp(15px,3vw,18px)/1.2 system-ui}
 .educart-showcase .showcase-shelf[data-status='active'] h3{margin-bottom:8px;color:#ffdfa1;font:700 clamp(21px,4.3vw,27px)/1.1 Georgia,'Times New Roman',serif;letter-spacing:-.015em}
