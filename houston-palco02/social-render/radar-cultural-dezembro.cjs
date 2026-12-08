@@ -40,6 +40,12 @@ modify('educart-navigation-v23-1.js',s=>{
  s=replace(s,'const opportunities=[','const opportunities=[{title:'+JSON.stringify(pan.title)+',label:"Audiovisual · Salvador · até 28/12",cover:"/og/panlab-montagem-2027.png",url:"/oportunidades/panlab-montagem-2027/",deadline:"2026-12-28"},');
  return replace(s,'const archivedOpportunityLinks={','const archivedOpportunityLinks={"panlab-montagem-2027":"/oportunidades/panlab-montagem-2027/",');
 });
+modify('educart-navigation-v23-1.js',s=>{
+ if(s.includes('educart-radar-label-wrap'))return s;
+ return s+`
+(function(){const style=document.createElement('style');style.id='educart-radar-label-wrap';style.textContent='@media(max-width:680px){html body nav.educart-areas-v231 a[data-educart-area="agenda"] .area-label{white-space:normal!important;line-height:1.03;word-break:normal!important;overflow-wrap:normal!important}}';document.head.append(style);})();
+`;
+});
 for(const rel of ['educart-base.html','artistas/index.html','artistas/todos/index.html','espetaculos/index.html','escola/index.html','index.html']){
  if(fs.existsSync(path.join(root,rel)))modify(rel,s=>s.replaceAll('Agenda Cultural','Radar Cultural').replace(/(href="\/agenda\/"[^>]*>)Agenda(?=<)/g,'$1Radar Cultural'));
 }
