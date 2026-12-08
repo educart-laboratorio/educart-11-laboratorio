@@ -319,3 +319,8 @@ html body #u-videos .profile-video-dialog-content :is(.u-video,.poster,.video) i
 #ped-editor-hero .profile-neighbor-nav a[data-direction="next"]{inset-inline-end:9px}
 #ped-editor-hero .profile-neighbor-nav a:hover,#ped-editor-hero .profile-neighbor-nav a:focus-visible{background:#17191dda;color:#fff5db}
 #ped-editor-hero .profile-neighbor-nav a:focus-visible{outline:2px solid #ffdc96;outline-offset:2px}
+
+/* Keep the face in frame on tall original portraits in the wide profile header. */
+html body main[data-portfolio-refined] #ped-editor-hero[data-educart-portrait-focus] .avatar img:not([hidden]){
+ object-position:50% var(--educart-portrait-y)!important;
+}

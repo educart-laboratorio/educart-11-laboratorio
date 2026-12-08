@@ -131,6 +131,16 @@
   // Uniform artist header. A release survives only in its own section.
   if (!institutional && /^\/artistas\/perfil\/[^/]+/.test(location.pathname)) {
     profile.dataset.educartArtistHeader = 'compact';
+    const slug=location.pathname.split('/')[3];
+    const portraitY={
+      'laura-assis':'1%', 'mateus-de-jesus':'4%', 'gabriel-da-matta':'2%',
+      'vani-bia':'3%', 'liliana-falcao':'0%', 'wlamir-mattos':'13%'
+    };
+    if(Object.prototype.hasOwnProperty.call(portraitY,slug)){
+      profile.style.setProperty('--educart-portrait-y',portraitY[slug]);
+      profile.dataset.educartPortraitFocus='adjusted';
+    }
+
     names.querySelectorAll(':scope > .u-intro,:scope > .ped-editor-summary').forEach(p => {
       const bio=norm(p.textContent), rest=norm(overview.textContent+' '+(main.querySelector('#u-release')?.textContent||''));
       if(bio && !placeholder.test(bio) && !rest.includes(bio) && !overview.querySelector('.cast-overview-bio,.ped-archival-intro')){
