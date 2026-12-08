@@ -608,15 +608,15 @@ style.textContent+=`
  display:flex!important;width:100%!important;min-width:0;min-height:58px!important;
  margin:0!important;padding:10px 8px!important;border-radius:13px!important;
  border:1px solid var(--door-edge)!important;background:linear-gradient(167deg,var(--door-top) 0%,var(--door-mid) 42%,var(--door-bottom) 100%)!important;
- color:var(--door-ink)!important;text-shadow:none!important;text-transform:none!important;letter-spacing:0!important;
- font:800 clamp(13px,3.1vw,17px)/1.13 system-ui,sans-serif!important;white-space:normal;text-wrap:balance;text-align:center;
+ color:var(--door-ink)!important;text-shadow:0 -1px 0 var(--door-engrave-shadow,#241820),0 1px 0 var(--door-engrave-light,#ffffff46)!important;text-transform:none!important;letter-spacing:.005em!important;
+ font:800 clamp(14px,3.85vw,19px)/1.13 system-ui,sans-serif!important;white-space:normal;text-wrap:balance;text-align:center;
  align-self:stretch;justify-content:center;align-items:center;animation:none!important;
  box-shadow:inset 0 1px 1px #fffc,inset 0 -2px 3px #0002,0 4px 0 var(--door-foot),0 8px 18px #0007!important;
  transition:transform .15s,filter .15s;
 }
 #portalView #rebornStage .school-cta-group #rebornHeroSignup{--door-top:#cf3446;--door-mid:#b51d31;--door-bottom:#9e1528;--door-edge:#f47480;--door-foot:#65101d;--door-ink:#fffdf9}
 #portalView #rebornStage .school-cta-group #educart-school-about{--door-top:#246db4;--door-mid:#164e92;--door-bottom:#123670;--door-edge:#609fe0;--door-foot:#09274e;--door-ink:#fffdf9}
-#portalView #rebornStage .school-cta-group .schoolAdditionalCTA{--door-top:#ffe69a;--door-mid:#f3c765;--door-bottom:#dba742;--door-edge:#ffe7a3;--door-foot:#986813;--door-ink:#172033}
+#portalView #rebornStage .school-cta-group .schoolAdditionalCTA{--door-top:#ffe69a;--door-mid:#f3c765;--door-bottom:#dba742;--door-edge:#ffe7a3;--door-foot:#986813;--door-ink:#312309;--door-engrave-shadow:#7d501c;--door-engrave-light:#fff1bb}
 #portalView #rebornStage .school-cta-group .rebornStageCTA::before{
  content:"";position:absolute;inset:2px 4px auto;height:44%;z-index:-1;pointer-events:none;
  border-radius:10px 10px 55% 55%;background:linear-gradient(166deg,#fff3,transparent 75%);
