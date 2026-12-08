@@ -885,3 +885,27 @@ window.educartOpenCatalog=function(button){
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncConfirmationList, {once:true});
   else syncConfirmationList();
 })();
+
+/* Interpretação Teatral — primeira confirmação informada pela equipe. */
+(function () {
+  'use strict';
+  const direct = /^\/escola\/catalogo\/(?:interpretacao-teatral|palhaco-para-cena)(?:\/index\.html|\/)?$/.test(location.pathname);
+  function syncFernandoConfirmation() {
+    const lists = document.querySelectorAll('#fernando-guide .formation-list-public' +
+      (direct ? ', .formation-list-public[aria-labelledby="formation-list-title"]' : ''));
+    for (const list of lists) {
+      const slots = [...list.querySelectorAll('ol > li')];
+      const text = list.querySelector('p');
+      if (slots.length !== 20 || !text || slots.some(item => item.hasAttribute('data-confirmed'))) continue;
+      const first = slots[0], mark = document.createElement('span');
+      first.setAttribute('data-confirmed', '');
+      first.setAttribute('aria-label', 'Posição 1: ocupada');
+      mark.setAttribute('aria-hidden', 'true');
+      mark.textContent = '✓';
+      first.append(' ', mark);
+      text.textContent = '1 de 20 vagas ocupadas. Local: Casa Gameleira.';
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncFernandoConfirmation, {once:true});
+  else syncFernandoConfirmation();
+})();
