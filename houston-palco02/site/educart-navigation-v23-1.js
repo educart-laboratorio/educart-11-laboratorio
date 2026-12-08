@@ -685,6 +685,8 @@ const css=`
 #educart-catalog-dialog .exp-tile[data-catalog-status="soon"] img,#educart-catalog-dialog .exp-tile[data-catalog-status="active"] img{filter:none}
 #educart-catalog-dialog .exp-tile-body{display:grid;place-items:center;min-height:43px;padding:4px 6px;text-align:center;font:750 clamp(12px,3.35vw,15px)/1.18 system-ui}
 #educart-catalog-dialog .exp-tile-body strong{overflow-wrap:anywhere}
+#educart-catalog-dialog .exp-tile-meta{display:grid;gap:2px;margin:2px 0 0;color:#ffe0a2;font:650 clamp(11px,2.7vw,13px)/1.3 system-ui}
+#educart-catalog-dialog .exp-tile[data-catalog-status="active"] .exp-tile-body{align-content:start;gap:4px;padding:7px 6px}
 #educart-catalog-dialog .exp-cover .catalog-soon{position:absolute;z-index:2;inset:5px 5px auto auto;pointer-events:none;white-space:nowrap;font:750 10px/1.15 system-ui;border:1px solid #8895aa;border-radius:999px;padding:3px 6px;background:#101928f5;color:#e5eaf3;box-shadow:0 1px 5px #0009}
 #educart-catalog-dialog .exp-tile[data-catalog-status="active"] .catalog-soon{color:#c0f1c4;border-color:#79b483}
 #educart-catalog-dialog .exp-tile[data-catalog-status="soon"] .catalog-soon{color:#ffe3a6;border-color:#dbaf58}
@@ -764,7 +766,7 @@ async function fill(){
  nav.querySelectorAll('.exp-tile').forEach(tile=>{
   const cover=tile.querySelector('.exp-cover'), badge=tile.querySelector('.catalog-soon');
   if(cover&&badge){badge.removeAttribute('style');cover.append(badge);}
-  tile.querySelectorAll('.exp-tile-body > span').forEach(x=>x.remove());
+  if(tile.dataset.catalogStatus!=='active')tile.querySelectorAll('.exp-tile-body > span').forEach(x=>x.remove());
  });
  nav.querySelectorAll('img').forEach(img=>{img.removeAttribute('onerror');img.loading='eager';});
  const compact=document.importNode(nav,true);compact.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.hidden=true;},{once:true}));
