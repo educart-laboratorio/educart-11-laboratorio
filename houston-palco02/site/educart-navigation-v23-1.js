@@ -600,7 +600,7 @@ if(school&&welcome){
 row.append(btn);
 style.textContent+=`
 #portalView #rebornStage .school-cta-group{display:grid!important;grid-auto-rows:1fr;width:min(100%,610px);gap:clamp(7px,2vw,12px)}
-#portalView #rebornStage .school-cta-group .school-catalog-entry .schoolAdditionalCTA{grid-column:1/-1}
+#portalView #rebornStage .school-cta-group .school-catalog-entry .schoolAdditionalCTA{grid-column:1/-1;justify-self:center;width:calc((100% - clamp(7px,2vw,12px)) * .575)!important}
 #portalView #rebornStage .school-cta-group .rebornStageActions,#portalView #rebornStage .school-cta-group .school-catalog-entry{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(7px,2vw,12px);width:100%;align-items:stretch!important}
 #portalView #rebornStage .school-cta-group .rebornStageCTA{
  --door-top:#fff;--door-mid:#f3f4f6;--door-bottom:#d2d9e4;--door-edge:#fbfcff;--door-foot:#8997ab;--door-ink:#172033;
