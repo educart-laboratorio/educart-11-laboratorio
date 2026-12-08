@@ -6,7 +6,7 @@ const profiles = {
   'ainda-somos': ['Fotos em destaque', 'Crislan Valente'],
   'isopor': ['Fotos em destaque', 'Crislan Valente'],
   'o-rico-avarento': ['Fotografias do espetáculo', 'Adson Almeida'],
-  'mesmo-que-a-chama-se-apague': ['Acervo e registros', 'Tarcísio Ivo', '/artistas/perfil/tarciso-ivo/'],
+  'mesmo-que-a-chama-se-apague': ['Acervo e registros', 'Tarciso Ivo', '/artistas/perfil/tarciso-ivo/'],
   'reuniao-de-condominio': ['Acervo e registros', 'Danilo Barreto']
 };
 const result = [];
