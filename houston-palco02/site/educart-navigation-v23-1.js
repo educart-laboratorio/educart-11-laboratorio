@@ -662,9 +662,6 @@ function makeShowcase(nav){
   }else shelf.append(h,track);
   nav.append(shelf);
  }
- const family=document.createElement('p');family.className='showcase-meta';
- family.textContent='Família EducART paga meia nas sessões de foto e audiovisual e nas formações especiais.';
- nav.append(family);
  return nav;
 }
 if(/^\/escola\/catalogo(?:\/index\.html|\/)?$/.test(location.pathname))makeShowcase(document.querySelector('nav.exp-index'));
