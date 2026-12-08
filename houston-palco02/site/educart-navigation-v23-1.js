@@ -596,7 +596,16 @@ if(school&&welcome){
 
 
 /* Escola · destaque do Curso Formador e acesso ao catálogo. */
-(function(){'use strict';const portal=document.getElementById('portalView');if(!portal)return;const legacy=portal.querySelector('.catalogLanding');if(legacy){legacy.hidden=true;legacy.style.setProperty('display','none','important');}document.getElementById('educart-experiencias-formativas')?.remove();const stage=portal.querySelector('#rebornStage'),photo=stage?.querySelector('#rebornStagePhoto'),actions=stage?.querySelector('.rebornStageActions');if(stage&&photo&&actions){const coursePic=portal.querySelector('.schoolCourseCard .catBg')?.style.getPropertyValue('--pic');if(coursePic)photo.style.setProperty('background-image',coursePic,'important');else if(photo.style.backgroundImage.includes('corpoetico'))photo.style.removeProperty('background-image');photo.setAttribute('aria-label','Registro fotográfico da formação de atores EducART');stage.setAttribute('aria-label','Curso Formador de Atores — dois anos');stage.querySelector('h1').innerHTML='Formação de <em>Atores</em>';stage.querySelector('.rebornStageKicker').textContent='EDUCART · CURSO FORMADOR';stage.querySelector('.rebornStageContent>p').textContent='Dois anos de formação artística · quatro semestres · corpo docente EducART.';for(const b of actions.querySelectorAll('[data-school-original-cta]')){b.removeAttribute('data-school-original-cta');b.hidden=false;}actions.querySelector('.schoolAdditionalCTA')?.remove();const style=document.createElement('style');style.id='educart-school-catalog-cta';style.textContent="#portalView #rebornStage .school-cta-group{display:contents}\n@media(min-width:921px){#portalView #rebornStage .school-cta-group{display:block;width:max-content;max-width:100%}#portalView #rebornStage .school-cta-group .school-catalog-entry .schoolAdditionalCTA{width:100%}}\n#portalView #rebornStage .schoolAdditionalCTA{position:relative;isolation:isolate;overflow:hidden;display:inline-flex!important;align-items:center;justify-content:center;align-self:center;box-sizing:border-box;width:min(100%,340px);min-height:65px!important;padding:16px 26px!important;margin:12px auto 5px!important;border:1px solid #d99513!important;border-radius:999px!important;background:radial-gradient(ellipse at 28% 80%,#ffe575 0%,#ffd04a 24%,transparent 64%),linear-gradient(112deg,#ffbc32 0%,#de930a 50%,#8b4c04 100%)!important;color:#fff!important;font-size:clamp(16px,4.4vw,19px)!important;font-weight:850!important;letter-spacing:.015em;text-transform:none;text-shadow:0 1px 3px #583003,0 1px 1px #583003;box-shadow:inset 0 2px 4px #fff0c4b0,inset 0 -5px 7px #9d5d0595,0 5px 0 #8f5006,0 10px 23px #0007;animation:schoolCtaGlow 3.2s ease-in-out infinite;transition:filter .2s,transform .2s;cursor:pointer}\n#portalView #rebornStage .schoolAdditionalCTA::before{content:\"\";position:absolute;z-index:-1;pointer-events:none;top:2px;left:2px;right:2px;height:58%;border-radius:999px 999px 54% 45% / 999px 999px 34% 30%;background:linear-gradient(167deg,#fff2c265 0%,#ffd95b60 36%,#c4810960 67%,#67360665 100%);transform:rotate(2deg)}\n#portalView #rebornStage .schoolAdditionalCTA::after{content:\"\";position:absolute;z-index:-1;pointer-events:none;inset:3px 6px auto;height:2px;border-radius:50%;background:linear-gradient(90deg,transparent,#ffefbf9c 26%,#ffdc7290 60%,transparent)}\n#portalView #rebornStage .schoolAdditionalCTA:active{transform:translateY(3px);box-shadow:inset 0 2px 6px #78450480,0 2px 0 #8f5006,0 4px 10px #0006}\n#portalView #rebornStage .schoolAdditionalCTA:focus-visible{outline:3px solid #fff4db;outline-offset:5px}\n@keyframes schoolCtaGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12) drop-shadow(0 0 9px #ffc63c65)}}\n@media(hover:hover){#portalView #rebornStage .schoolAdditionalCTA:hover{animation:none;filter:brightness(1.13)}}\n#portalView #rebornStage .school-catalog-entry{display:flex;justify-content:center;width:100%}#portalView #rebornStage .school-catalog-entry .schoolAdditionalCTA{margin:12px auto 5px!important} @media(prefers-reduced-motion:reduce){#portalView #rebornStage .schoolAdditionalCTA{animation:none;transition:none}}";document.head.append(style);const row=document.createElement('div');row.className='school-catalog-entry';const btn=document.createElement('button');btn.type='button';btn.className='rebornStageCTA schoolAdditionalCTA';btn.textContent='Formações e Serviços';btn.addEventListener('click',()=>window.educartOpenCatalog(btn));row.append(btn);const group=document.createElement('div');group.className='school-cta-group';actions.before(group);group.append(actions,row);}})();
+(function(){'use strict';const portal=document.getElementById('portalView');if(!portal)return;const legacy=portal.querySelector('.catalogLanding');if(legacy){legacy.hidden=true;legacy.style.setProperty('display','none','important');}document.getElementById('educart-experiencias-formativas')?.remove();const stage=portal.querySelector('#rebornStage'),photo=stage?.querySelector('#rebornStagePhoto'),actions=stage?.querySelector('.rebornStageActions');if(stage&&photo&&actions){const coursePic=portal.querySelector('.schoolCourseCard .catBg')?.style.getPropertyValue('--pic');if(coursePic)photo.style.setProperty('background-image',coursePic,'important');else if(photo.style.backgroundImage.includes('corpoetico'))photo.style.removeProperty('background-image');photo.setAttribute('aria-label','Registro fotográfico da formação de atores EducART');stage.setAttribute('aria-label','Curso Formador de Atores — dois anos');stage.querySelector('h1').innerHTML='Formação de <em>Atores</em>';stage.querySelector('.rebornStageKicker').textContent='EDUCART · CURSO FORMADOR';stage.querySelector('.rebornStageContent>p').textContent='Dois anos de formação artística · quatro semestres · corpo docente EducART.';for(const b of actions.querySelectorAll('[data-school-original-cta]')){b.removeAttribute('data-school-original-cta');b.hidden=false;}actions.querySelector('.schoolAdditionalCTA')?.remove();const style=document.createElement('style');style.id='educart-school-catalog-cta';style.textContent="#portalView #rebornStage .school-cta-group{display:contents}\n@media(min-width:921px){#portalView #rebornStage .school-cta-group{display:block;width:max-content;max-width:100%}#portalView #rebornStage .school-cta-group .school-catalog-entry .schoolAdditionalCTA{width:100%}}\n#portalView #rebornStage .schoolAdditionalCTA{position:relative;isolation:isolate;overflow:hidden;display:inline-flex!important;align-items:center;justify-content:center;align-self:center;box-sizing:border-box;width:min(100%,340px);min-height:65px!important;padding:16px 26px!important;margin:12px auto 5px!important;border:1px solid #d99513!important;border-radius:999px!important;background:radial-gradient(ellipse at 28% 80%,#ffe575 0%,#ffd04a 24%,transparent 64%),linear-gradient(112deg,#ffbc32 0%,#de930a 50%,#8b4c04 100%)!important;color:#fff!important;font-size:clamp(16px,4.4vw,19px)!important;font-weight:850!important;letter-spacing:.015em;text-transform:none;text-shadow:0 1px 3px #583003,0 1px 1px #583003;box-shadow:inset 0 2px 4px #fff0c4b0,inset 0 -5px 7px #9d5d0595,0 5px 0 #8f5006,0 10px 23px #0007;animation:schoolCtaGlow 3.2s ease-in-out infinite;transition:filter .2s,transform .2s;cursor:pointer}\n#portalView #rebornStage .schoolAdditionalCTA::before{content:\"\";position:absolute;z-index:-1;pointer-events:none;top:2px;left:2px;right:2px;height:58%;border-radius:999px 999px 54% 45% / 999px 999px 34% 30%;background:linear-gradient(167deg,#fff2c265 0%,#ffd95b60 36%,#c4810960 67%,#67360665 100%);transform:rotate(2deg)}\n#portalView #rebornStage .schoolAdditionalCTA::after{content:\"\";position:absolute;z-index:-1;pointer-events:none;inset:3px 6px auto;height:2px;border-radius:50%;background:linear-gradient(90deg,transparent,#ffefbf9c 26%,#ffdc7290 60%,transparent)}\n#portalView #rebornStage .schoolAdditionalCTA:active{transform:translateY(3px);box-shadow:inset 0 2px 6px #78450480,0 2px 0 #8f5006,0 4px 10px #0006}\n#portalView #rebornStage .schoolAdditionalCTA:focus-visible{outline:3px solid #fff4db;outline-offset:5px}\n@keyframes schoolCtaGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12) drop-shadow(0 0 9px #ffc63c65)}}\n@media(hover:hover){#portalView #rebornStage .schoolAdditionalCTA:hover{animation:none;filter:brightness(1.13)}}\n#portalView #rebornStage .school-catalog-entry{display:flex;justify-content:center;width:100%}#portalView #rebornStage .school-catalog-entry .schoolAdditionalCTA{margin:12px auto 5px!important} @media(prefers-reduced-motion:reduce){#portalView #rebornStage .schoolAdditionalCTA{animation:none;transition:none}}";document.head.append(style);const row=document.createElement('div');row.className='school-catalog-entry';const btn=document.createElement('button');btn.type='button';btn.className='rebornStageCTA schoolAdditionalCTA';btn.textContent='Formações';btn.dataset.catalogMode='formations';btn.setAttribute('aria-haspopup','dialog');btn.addEventListener('click',()=>window.educartOpenCatalog(btn));
+const services=document.createElement('button');services.type='button';services.className='rebornStageCTA schoolServicesCTA';services.textContent='Serviços';services.dataset.catalogMode='service';services.setAttribute('aria-haspopup','dialog');services.addEventListener('click',()=>window.educartOpenCatalog(services));row.append(btn,services);
+style.textContent+=`
+#portalView #rebornStage .school-cta-group{display:grid!important;width:min(100%,610px);gap:clamp(7px,2vw,12px)}
+#portalView #rebornStage .school-cta-group .rebornStageActions,#portalView #rebornStage .school-cta-group .school-catalog-entry{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(7px,2vw,12px);width:100%;align-items:stretch!important}
+#portalView #rebornStage .school-cta-group .rebornStageCTA{box-sizing:border-box;width:100%!important;min-width:0;min-height:54px!important;margin:0!important;padding:10px 6px!important;white-space:normal;text-wrap:balance;line-height:1.12;text-align:center;font-size:clamp(12px,3.1vw,17px)!important;align-self:stretch;justify-content:center;align-items:center}
+#portalView #rebornStage .schoolServicesCTA{isolation:isolate;position:relative;overflow:hidden;border:1px solid #fff!important;background:linear-gradient(158deg,#fff 5%,#f3f4f6 42%,#d2d9e4 100%)!important;color:#172033!important;text-shadow:none!important;text-transform:none;box-shadow:inset 0 2px 3px #fff,0 4px 0 #8e9aaf,0 7px 15px #0007}
+#portalView #rebornStage .schoolServicesCTA::before{content:"";position:absolute;z-index:-1;inset:3px 6px auto;height:48%;border-radius:inherit;background:linear-gradient(160deg,#fff 0%,transparent 85%);pointer-events:none}
+#portalView #rebornStage .schoolServicesCTA:active{transform:translateY(2px);box-shadow:inset 0 2px 3px #bcc5d6,0 2px 0 #8e9aaf}
+`;const group=document.createElement('div');group.className='school-cta-group';actions.before(group);group.append(actions,row);}})();
 
 /* EducART · rota canônica de catálogo, mantendo os antigos links do acervo. */
 (function(){'use strict';if(/^\/escola\/experiencias-formativas(?:\/index\.html|\/)?$/.test(location.pathname)){location.replace('/escola/catalogo/'+location.search+location.hash);return;}if(!document.getElementById('portalView'))return;document.addEventListener('click',function(e){const a=e.target.closest('a[data-conheca-catalogo]');if(!a)return;e.preventDefault();e.stopImmediatePropagation();window.educartOpenCatalog(a);},true);})();
@@ -605,7 +614,9 @@ if(school&&welcome){
 (function(){
 'use strict';
 const catalogPath='/escola/catalogo/';
-let dialog,toolbar,back,close,grid,frame,status,opener,lastCard,bodyOverflow,request;
+let dialog,toolbar,back,close,grid,frame,status,opener,lastCard,bodyOverflow,request,displayedMode,requestedMode='formations',generation=0;
+const pathFor=mode=>mode==='service'?catalogPath+'?ver=servicos':catalogPath;
+const labelFor=mode=>mode==='service'?'Serviços':'Formações';
 const showcaseCss=`
 .educart-showcase{display:grid;gap:16px;max-width:1040px;margin:0 auto;padding-bottom:12px;color:#f8f3ec;font-family:system-ui,sans-serif}
 .educart-showcase .showcase-hero{display:grid;align-items:end;position:relative;isolation:isolate;min-height:clamp(230px,30dvh,345px);overflow:hidden;border-radius:14px;border:1px solid #b3925954;background:#11141a}
@@ -633,16 +644,12 @@ const showcaseCss=`
  .educart-showcase .showcase-hero::before{background-position:47% top}
  .educart-showcase .showcase-hero::after{background:linear-gradient(0deg,#090b10 4%,#090b10df 39%,#090b1060 69%,transparent 95%)}
 }
-.educart-showcase .showcase-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2.25vw,22px);align-items:start}
-.educart-showcase .showcase-columns .showcase-shelf{min-width:0}
-.educart-showcase .showcase-columns .showcase-shelf h3{margin:0 0 8px;color:#ffdfa1;font:700 clamp(19px,4.5vw,27px)/1.1 Georgia,serif}
-.educart-showcase .showcase-columns .showcase-shelf .exp-index{grid-template-columns:minmax(0,1fr)}
-.educart-showcase .showcase-columns .exp-tile-body{min-width:0}
-.educart-showcase .showcase-columns .exp-tile-body strong{overflow-wrap:anywhere}
-.educart-showcase .showcase-columns .exp-cover{aspect-ratio:2.65 / 1}
-@media(max-width:450px){.educart-showcase .showcase-columns .exp-tile-body{padding-inline:7px}.educart-showcase .showcase-columns .exp-tile-body strong{font-size:clamp(12px,3.45vw,15px)}}
+.educart-showcase .showcase-shelf[data-status='service'] h3{margin-bottom:8px;color:#ffdfa1;font:700 clamp(21px,4.3vw,27px)/1.1 Georgia,serif}
+.educart-showcase .showcase-shelf[data-status='service'] .exp-index{grid-template-columns:repeat(2,minmax(0,1fr))}
+.educart-showcase .showcase-shelf .exp-tile-body strong{overflow-wrap:anywhere}
+
 `;
-function makeShowcase(nav){
+function makeShowcase(nav,mode='formations'){
  if(!nav||nav.classList.contains('educart-showcase'))return nav;
  if(!document.getElementById('educart-showcase-css')){
   const style=document.createElement('style');style.id='educart-showcase-css';style.textContent=showcaseCss;document.head.append(style);
@@ -658,7 +665,6 @@ function makeShowcase(nav){
   if(dialog?.open){dialog.addEventListener('close',()=>signup.click(),{once:true});dialog.close();}
   else signup.click();
  });
- const columns=document.createElement('div');columns.className='showcase-columns';
  const dateOf=tile=>tile.querySelector('time[datetime]')?.dateTime.slice(0,10)||'';
  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bahia',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
  const today=['year','month','day'].map(k=>parts.find(p=>p.type===k).value).join('-');
@@ -667,21 +673,20 @@ function makeShowcase(nav){
   const x=dateOf(a),y=dateOf(b),rank=dateRank(x)-dateRank(y);
   return rank||(dateRank(x)===2?y.localeCompare(x):x.localeCompare(y));
  };
- for(const [key,title,pick] of [
-  ['active','Formações',t=>t.dataset.catalogStatus!=='service'],
-  ['service','Serviços',t=>t.dataset.catalogStatus==='service']
- ]){
-  const row=tiles.filter(pick).sort(byDate);
-  if(!row.length)continue;
-  const shelf=document.createElement('section');shelf.className='showcase-shelf';shelf.dataset.status=key;
-  const h=document.createElement('h3');h.textContent=title;
-  const track=document.createElement('div');track.className='exp-index';track.append(...row);
-  shelf.append(h,track);columns.append(shelf);
+ const showServices=mode==='service',key=showServices?'service':'active';
+ const row=tiles.filter(t=>(t.dataset.catalogStatus==='service')===showServices).sort(byDate);
+ const shelf=document.createElement('section');shelf.className='showcase-shelf';shelf.dataset.status=key;
+ const h=document.createElement('h3');h.textContent=labelFor(mode);
+ const track=document.createElement('div');track.className='exp-index';track.append(...row);
+ shelf.append(h,track);
+ if(showServices){
+  const intro=document.createElement('p');intro.className='showcase-meta';intro.style.margin='0 0 8px';intro.textContent='Dia de Foto e Audiovisual · Oficina de Atores Salvador';h.after(intro);
  }
- nav.replaceChildren(hero,columns);
+ const content=showServices?[shelf]:[hero,shelf];
+ nav.setAttribute('aria-label',labelFor(mode));nav.replaceChildren(...content);
  return nav;
 }
-if(/^\/escola\/catalogo(?:\/index\.html|\/)?$/.test(location.pathname))makeShowcase(document.querySelector('nav.exp-index'));
+if(/^\/escola\/catalogo(?:\/index\.html|\/)?$/.test(location.pathname))makeShowcase(document.querySelector('nav.exp-index'),new URLSearchParams(location.search).get('ver')==='servicos'?'service':'formations');
 
 const css=`
 #educart-catalog-dialog{color:#f8f3ec;background:linear-gradient(150deg,#172235,#101827 54%);border:1px solid #485871;border-radius:16px;padding:0;width:min(674px,calc(100vw - 20px));max-width:none;max-height:92dvh;overflow:hidden;box-shadow:0 24px 88px #000c}
@@ -780,7 +785,7 @@ function showDetail(tile){
  }
  lastCard=tile;dialog.dataset.view='detail';grid.hidden=true;back.hidden=false;status.hidden=false;frame.hidden=false;frame.style.visibility='hidden';frame.title=tile.querySelector('strong')?.textContent||'Detalhes';frame.src=url.pathname+url.search+url.hash;back.focus({preventScroll:true});
 }
-async function fill(){
+async function fill(mode,token){
  const response=await fetch(catalogPath,{credentials:'same-origin'});if(!response.ok)throw Error('catálogo indisponível');
  const doc=new DOMParser().parseFromString(await response.text(),'text/html');const nav=doc.querySelector('nav.exp-index');if(!nav?.querySelector('a.exp-tile'))throw Error('grade indisponível');
  nav.querySelectorAll('.exp-tile').forEach(tile=>{
@@ -790,15 +795,19 @@ async function fill(){
  });
  nav.querySelectorAll('img').forEach(img=>{img.removeAttribute('onerror');img.loading='eager';});
  const compact=document.importNode(nav,true);compact.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.hidden=true;},{once:true}));
- grid.replaceChildren(makeShowcase(compact));
+ if(token!==generation)return;grid.replaceChildren(makeShowcase(compact,mode));displayedMode=mode;
 }
 window.educartOpenCatalog=function(button){
  if(!dialog)build();if(dialog.open)return;opener=button;lastCard=null;bodyOverflow=document.body.style.overflow;
+ const mode=button?.dataset?.catalogMode==='service'?'service':'formations';requestedMode=mode;
+ dialog.setAttribute('aria-label',labelFor(mode));close.setAttribute('aria-label','Fechar '+labelFor(mode).toLowerCase());
  document.body.style.overflow='hidden';dialog.showModal();close.focus({preventScroll:true});
- if(!grid.querySelector('a.exp-tile')&&!request){
-  grid.innerHTML='<p class="catalog-status" role="status">Carregando…</p>';
-  request=fill().catch(()=>{grid.innerHTML='<p class="catalog-status">Não foi possível carregar. <a href="/escola/catalogo/">Abrir formações e serviços</a></p>';}).finally(()=>{request=null;});
- }
+ if(displayedMode===mode&&grid.querySelector('a.exp-tile'))return;
+ const token=++generation;displayedMode=null;
+ grid.innerHTML='<p class="catalog-status" role="status">Carregando…</p>';
+ request=fill(mode,token).catch(()=>{
+  if(token===generation)grid.innerHTML='<p class="catalog-status">Não foi possível carregar. <a href="'+pathFor(mode)+'">Abrir '+labelFor(mode).toLowerCase()+'</a></p>';
+ }).finally(()=>{if(token===generation)request=null;});
 };
 })();
 
