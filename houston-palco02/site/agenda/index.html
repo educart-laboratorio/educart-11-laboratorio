@@ -826,6 +826,11 @@ body {background:radial-gradient(ellipse at 12% 24%,#49333280,transparent 69%),r
 @keyframes educart-today-nudge{0%,100%{transform:translateY(0) rotate(45deg);opacity:1}50%{transform:translateY(3px) rotate(45deg);opacity:.55}}
 @media(prefers-reduced-motion:reduce){#btn-go-today::after{animation:none}}
 </style>
+<style id="educart-radar-titulo-v1">
+.topbar .brand-title{gap:.7rem}
+.topbar .brand-title h1{font:700 clamp(1.9rem,6.8vw,3.25rem)/1.04 Georgia,"Times New Roman",serif;letter-spacing:-.035em;color:#fff2da;text-shadow:0 2px 8px #d6924130}
+.topbar .brand-accent{height:clamp(1.65rem,5.8vw,2.5rem)}
+</style>
 </head>
 <body>
 
@@ -835,8 +840,8 @@ body {background:radial-gradient(ellipse at 12% 24%,#49333280,transparent 69%),r
         <div class="brand-title">
           <span class="brand-accent" aria-hidden="true"></span>
           <div>
-            <h1>Agenda Cultural EducART · Salvador</h1>
-            <div class="subtitle" id="header-subtitle">Guia cultural teatral · Salvador, BA</div>
+            <h1>Radar Cultural</h1>
+            <div class="subtitle" id="header-subtitle" hidden></div>
           </div>
         </div>
         <div>
