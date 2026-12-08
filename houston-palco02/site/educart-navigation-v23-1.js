@@ -658,6 +658,9 @@ const showcaseCss=`
 .educart-showcase .showcase-shelf .exp-index{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:0}
 .educart-showcase .showcase-shelf .exp-cover{position:relative;isolation:isolate;overflow:hidden;height:auto;aspect-ratio:2 / 1}
 .educart-showcase .showcase-shelf .exp-cover img{position:absolute;inset:0;height:100%;width:100%;object-fit:cover}
+#educart-catalog-dialog .educart-showcase .showcase-shelf:not([data-status="service"]) .exp-cover{display:block;width:100%;min-width:0;height:auto;aspect-ratio:16 / 10}
+#educart-catalog-dialog .educart-showcase .showcase-shelf:not([data-status="service"]) .exp-cover img{position:absolute;display:block;inset:0;width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;margin:0!important;padding:0!important;border:0;object-fit:cover!important;object-position:50% var(--catalog-focus,50%)!important}
+
 #educart-catalog-dialog[data-view="grid"]{width:min(1000px,calc(100% - 20px));background:linear-gradient(165deg,#171c27,#080b12 48%)}
 #educart-catalog-dialog[data-view="grid"] .catalog-grid{padding-inline:clamp(9px,2vw,22px)}
 @media(min-width:620px){.educart-showcase .showcase-shelf .exp-index{grid-template-columns:repeat(3,minmax(0,1fr))}}
