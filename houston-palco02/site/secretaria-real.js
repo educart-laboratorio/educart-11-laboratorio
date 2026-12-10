@@ -113,7 +113,7 @@ function paymentHint(){
  $('payment-hint').textContent=status==='partial'?'Informe o valor devido e o total recebido até agora.':status==='unknown'?'Retira o lançamento da visão mensal, preservando o histórico de auditoria.':status==='paid'?'Informe o valor total recebido para esta competência.':'Não será registrado recebimento neste status.';
 }
 function clearPaymentPNG(){
- $('payment-png').hidden=true;$('payment-png-download').removeAttribute('href');$('payment-png-image').removeAttribute('src');$('payment-png-preview').open=false;
+ $('payment-png').hidden=true;$('payment-png').open=false;$('payment-png-download').removeAttribute('href');$('payment-png-image').removeAttribute('src');$('payment-png-preview').open=false;$('payment-print-image').removeAttribute('src');$('payment-png-facts').textContent='';document.body.classList.remove('printing-payment');
 }
 function showPaymentPNG(s,term,data){
  clearPaymentPNG();
@@ -137,9 +137,11 @@ function showPaymentPNG(s,term,data){
   rows.forEach(([label,value],i)=>{const y=428+i*121;write(label,102,y+44,23,muted,650);write(value,102,y+91,33,ink,750,'left',756);if(i<4){ctx.strokeStyle='#ffffff30';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(102,y+120);ctx.lineTo(858,y+120);ctx.stroke()}});
   write('Emitido a partir do registro da Secretaria EducART.',480,1100,24,muted,500,'center');
   const src=canvas.toDataURL('image/png');if(!src.startsWith('data:image/png;base64,'))throw Error('PNG indisponível');
-  const link=$('payment-png-download');link.href=src;link.download='comprovante-educart-'+s.id+'-'+term+'.png';$('payment-png-image').src=src;$('payment-png').hidden=false;
+  const link=$('payment-png-download');link.href=src;link.download='comprovante-educart-'+s.id+'-'+term+'.png';$('payment-png-image').src=src;$('payment-print-image').src=src;$('payment-png-facts').textContent=(data.status==='paid'?'Pago':'Parcial')+' · '+money(Number(data.received))+' · '+date;$('payment-png').hidden=false;
  }catch{message.textContent='Não foi possível gerar o PNG deste registro.'}
 }
+$('payment-png-print').addEventListener('click',()=>{if(!dialog.open||!$('payment-png-download').hasAttribute('href'))return;document.body.classList.add('printing-payment');try{window.print()}catch{document.body.classList.remove('printing-payment');message.textContent='Para imprimir, baixe o PNG e abra o arquivo.'}});
+window.addEventListener('afterprint',()=>document.body.classList.remove('printing-payment'));
 statusInput.addEventListener('change',paymentHint);
 async function openPayment(id,i){
  if(!token||!yearLoaded||!editablePayment(comp(i))||savingPayment||dialog.open)return;
