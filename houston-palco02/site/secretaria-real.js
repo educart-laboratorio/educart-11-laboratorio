@@ -112,12 +112,40 @@ function paymentHint(){
  receivedInput.required=hasReceipt;
  $('payment-hint').textContent=status==='partial'?'Informe o valor devido e o total recebido até agora.':status==='unknown'?'Retira o lançamento da visão mensal, preservando o histórico de auditoria.':status==='paid'?'Informe o valor total recebido para esta competência.':'Não será registrado recebimento neste status.';
 }
+function clearPaymentPNG(){
+ $('payment-png').hidden=true;$('payment-png-download').removeAttribute('href');$('payment-png-image').removeAttribute('src');$('payment-png-preview').open=false;
+}
+function showPaymentPNG(s,term,data){
+ clearPaymentPNG();
+ if(!['paid','partial'].includes(data.status)||data.received==null||!Number.isFinite(Number(data.received))||Number(data.received)<=0)return;
+ try {
+  const canvas=document.createElement('canvas'), W=960,H=1175;canvas.width=W;canvas.height=H;
+  const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas indisponível');
+  const defaultFont='system-ui,sans-serif', ink='#f9fbff', gold='#ffbc32', muted='#c4d4e7';
+  const gradient=ctx.createLinearGradient(0,0,W,H);gradient.addColorStop(0,'#173965');gradient.addColorStop(1,'#050a14');ctx.fillStyle=gradient;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle=gold;ctx.lineWidth=3;ctx.strokeRect(28,28,W-56,H-56);
+  const write=(v,x,y,size,color,weight=500,align='left',max=W-156)=>{ctx.fillStyle=color;ctx.font=weight+' '+size+'px '+defaultFont;ctx.textAlign=align;ctx.fillText(v,x,y,max)};
+  ['#084498',gold,'#fa2b35'].forEach((color,i)=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(444+i*36,90,12,0,Math.PI*2);ctx.fill()});
+  write('EDUCART · SECRETARIA',480,158,28,gold,800,'center');
+  write('Comprovante de mensalidade',480,230,46,ink,800,'center');
+  write(money(Number(data.received)),480,333,76,'#a9f9c5',850,'center');
+  write(data.status==='paid'?'Pagamento registrado':'Pagamento parcial registrado',480,387,26,muted,600,'center');
+  const [year,month]=term.split('-');const date=typeof data.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(data.date)?data.date.split('-').reverse().join('/'):'Sem data registrada';
+  const full=typeof s.nome_completo_conciliado==='string'&&s.nome_completo_conciliado.trim()?s.nome_completo_conciliado:s.nome_exibicao;
+  const rows=[['Estudante',String(full)],['Turma',String(s.turma_codigo)],['Referência',month+'/'+year],['Data do pagamento',date],['Referência interna',s.id+' · '+term]];
+  ctx.fillStyle='#0b1629';ctx.fillRect(72,428,816,605);
+  rows.forEach(([label,value],i)=>{const y=428+i*121;write(label,102,y+44,23,muted,650);write(value,102,y+91,33,ink,750,'left',756);if(i<4){ctx.strokeStyle='#ffffff30';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(102,y+120);ctx.lineTo(858,y+120);ctx.stroke()}});
+  write('Emitido a partir do registro da Secretaria EducART.',480,1100,24,muted,500,'center');
+  const src=canvas.toDataURL('image/png');if(!src.startsWith('data:image/png;base64,'))throw Error('PNG indisponível');
+  const link=$('payment-png-download');link.href=src;link.download='comprovante-educart-'+s.id+'-'+term+'.png';$('payment-png-image').src=src;$('payment-png').hidden=false;
+ }catch{message.textContent='Não foi possível gerar o PNG deste registro.'}
+}
 statusInput.addEventListener('change',paymentHint);
 async function openPayment(id,i){
  if(!token||!yearLoaded||!editablePayment(comp(i))||savingPayment||dialog.open)return;
  const s=student.find(x=>x.id===id);if(!s||!Number.isInteger(i)||i<0||i>11)return;
  const seq=++paymentSeq,term=comp(i);
- payment=null;fields.disabled=true;message.textContent='Carregando lançamento…';$('payment-person').textContent=s.nome_exibicao+' · '+s.turma_codigo+' · '+months[i]+'/'+$('year').value;
+ payment=null;clearPaymentPNG();fields.disabled=true;message.textContent='Carregando lançamento…';$('payment-person').textContent=s.nome_exibicao+' · '+s.turma_codigo+' · '+months[i]+'/'+$('year').value;
  dialog.showModal();
  try{
    const data=await req('/api/secretaria',{method:'POST',body:JSON.stringify({action:'payment_read',student:id,competencia:term})});
@@ -126,13 +154,13 @@ async function openPayment(id,i){
    payment={id,term,version:data.version,previous:data.status};
    statusInput.value=data.status;dueInput.value=data.due??'';receivedInput.value=data.received??'';dateInput.value=data.date??'';
    dateInput.max=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'America/Bahia'}).format(new Date());
-   message.textContent='';fields.disabled=false;paymentHint();statusInput.focus();
+   message.textContent='';fields.disabled=false;paymentHint();showPaymentPNG(s,term,data);statusInput.focus();
  }catch(e){if(seq!==paymentSeq)return;if(e.status===401||e.status===403){reset(fail(e));return;}message.textContent='Não foi possível abrir este lançamento. Feche e tente novamente.'}
 }
 $('paytable').addEventListener('click',e=>{const b=e.target.closest('button[data-payment-student]');if(b)openPayment(b.dataset.paymentStudent,Number(b.dataset.paymentMonth))});
 $('payment-close').addEventListener('click',()=>{if(!savingPayment)dialog.close()});
 dialog.addEventListener('cancel',e=>{if(savingPayment)e.preventDefault()});
-dialog.addEventListener('close',()=>{++paymentSeq;payment=null;fields.disabled=true});
+dialog.addEventListener('close',()=>{++paymentSeq;payment=null;clearPaymentPNG();fields.disabled=true});
 $('payment-form').addEventListener('submit',async e=>{
  e.preventDefault();if(!token||!payment||savingPayment)return;
  const p=payment,status=statusInput.value,due=amount(dueInput),isReceipt=status==='paid'||status==='partial',received=isReceipt?amount(receivedInput):0,date=isReceipt?(dateInput.value||null):null;
