@@ -58,12 +58,34 @@ function tab(id){
 function reset(message=''){
  ++loadSeq;++paymentSeq;++artistSeq;++lessonSeq;lessons=[];lessonsLoaded=false;lessonEdit=null;if($('lesson-dialog').open)$('lesson-dialog').close();$('lesson-state').textContent='';artistProfiles=[];artistLinks=[];artistsLoaded=false;artistStudent=null;artistChoice=null;if($('artist-dialog').open)$('artist-dialog').close();$('artist-options').replaceChildren();$('artist-list-state').textContent='';payment=null;yearLoaded=false;if($('payment-dialog').open)$('payment-dialog').close();token='';clearTimeout(authTimer);student=[];teachers=[];monthly=[];hours=[];
  for(const id of ['summary','paytable','studentlist','teacherlist','reportdate','reportbody','load-state'])$(id).replaceChildren();
+ $('student-search').value='';$('clear-student-search').hidden=true;$('student-search-status').textContent='';
  $('app').hidden=true;$('lock').hidden=true;$('login').hidden=false;$('err').textContent=message;
 }
 const comp=(i)=>$('year').value+'-'+String(i+1).padStart(2,'0');
 const lessonTotal=items=>Math.round(items.reduce((n,x)=>n+Number(x.horas),0)*100)/100;
 const classHours=(id,term)=>lessonTotal(lessons.filter(x=>x.estudantes_ids.includes(id)&&(!term||x.data_aula.startsWith(term))));
 const showLessonDate=s=>s.split('-').reverse().join('/');
+
+const normalizeStudentName=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+function renderStudents(){
+ if(!token)return;
+ const query=$('student-search').value;
+ const normalized=normalizeStudentName(query), terms=normalized?normalized.split(' '):[];
+ const group=$('studentfilter').value;
+ const matches=student.filter(s=>{
+  if(s.turma_codigo!==group)return false;
+  const name=normalizeStudentName(s.nome_exibicao);
+  return terms.every(term=>name.includes(term));
+ });
+ $('clear-student-search').hidden=!query;
+ const term=comp(Number($('month').value)), year2027=$('year').value==='2027';
+ $('student-search-status').textContent=!terms.length?'':matches.length===0?(yearLoaded?'Nenhum aluno encontrado nesta turma.':'Carregando alunos…'):matches.length===1?'1 aluno encontrado':matches.length+' alunos encontrados';
+ $('studentlist').innerHTML=matches.map(s=>{
+   const link=artistLinks.find(v=>v.student===s.id),p=artistProfiles.find(v=>v.slug===link?.slug);
+   const detail=link?.slug?'<small class="artist-linked">✓ Perfil vinculado</small><br><a href="/artistas/perfil/'+esc(link.slug)+'/" target="_blank" rel="noopener noreferrer">'+esc(p?.name||link.slug)+' ↗</a>':'<small>'+esc(s.turma_codigo)+' · Sem vínculo</small>';
+   return '<div class="person student-artist"><div><strong>'+esc(s.nome_exibicao)+'</strong>'+detail+(year2027&&lessonsLoaded?'<br><small class="lesson-hours">'+classHours(s.id,term)+' h neste mês · '+classHours(s.id,null)+' h em 2027</small>':'')+'</div><button type="button" class="gold" data-artist-student="'+esc(s.id)+'"'+(yearLoaded&&artistsLoaded?'':' disabled')+'>'+ (link?.slug?'Alterar vínculo':'Vincular perfil')+'</button></div>';
+ }).join('')||(yearLoaded&&!terms.length?'<p class="muted">Nenhum aluno nesta turma.</p>':'');
+}
 
 function render(){
  if(!token)return;
@@ -81,11 +103,7 @@ function render(){
    const title=esc(s.nome_exibicao+' · '+m+'/'+$('year').value+' · '+label);
    return editablePayment(comp(i))?'<td><button type="button" class="mark '+status+'" data-payment-student="'+esc(s.id)+'" data-payment-month="'+i+'" aria-label="'+title+'" title="'+title+'"'+(yearLoaded?'':' disabled')+'>'+mark+'</button></td>':'<td><span title="'+title+'" aria-label="'+title+'">'+mark+'</span></td>';
  }).join('')+'</tr>').join('')+'</tbody>';
- $('studentlist').innerHTML=student.filter(s=>s.turma_codigo===$('studentfilter').value).map(s=>{
-   const link=artistLinks.find(v=>v.student===s.id),p=artistProfiles.find(v=>v.slug===link?.slug);
-   const detail=link?.slug?'<small class="artist-linked">✓ Perfil vinculado</small><br><a href="/artistas/perfil/'+esc(link.slug)+'/" target="_blank" rel="noopener noreferrer">'+esc(p?.name||link.slug)+' ↗</a>':'<small>'+esc(s.turma_codigo)+' · Sem vínculo</small>';
-   return '<div class="person student-artist"><div><strong>'+esc(s.nome_exibicao)+'</strong>'+detail+(year2027&&lessonsLoaded?'<br><small class="lesson-hours">'+classHours(s.id,term)+' h neste mês · '+classHours(s.id,null)+' h em 2027</small>':'')+'</div><button type="button" class="gold" data-artist-student="'+esc(s.id)+'"'+(yearLoaded&&artistsLoaded?'':' disabled')+'>'+ (link?.slug?'Alterar vínculo':'Vincular perfil')+'</button></div>';
- }).join('')||'<p class="muted">Nenhum aluno nesta turma.</p>';
+ renderStudents();
  const hoursBy=new Map(h.map(x=>[x.docente_codigo,x]));
  $('teacherlist').innerHTML=teachers.map(t=>{
    const entry=hoursBy.get(t.codigo),items=monthLessons.filter(x=>x.docente_codigo===t.codigo),total=lessonTotal(year2027?items:items.filter(l=>Array.isArray(l.chamada))),oldHours=Number(entry?.horas||0),oldCost=Number(entry?.valor_calculado||0);
@@ -118,7 +136,14 @@ $('access').addEventListener('submit',async e=>{
 });
 $('lock').addEventListener('click',()=>{reset();req('/api/secretaria',{method:'POST',body:JSON.stringify({action:'logout'})}).catch(()=>{});});
 $('year').addEventListener('change',()=>{syncMonth($('year').value==='2026'?11:yearNow===2027?monthNow-1:0);loadYear()});
-for(const id of ['month','paygroup','studentfilter'])$(id).addEventListener('change',render);
+for(const id of ['month','paygroup'])$(id).addEventListener('change',render);
+$('studentfilter').addEventListener('change',renderStudents);
+$('student-search').addEventListener('input',renderStudents);
+$('clear-student-search').addEventListener('click',()=>{
+ $('student-search').value='';
+ $('student-search').focus();
+ renderStudents();
+});
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
 
 const dialog=$('payment-dialog'),fields=$('payment-fields'),message=$('payment-message'),statusInput=$('payment-status'),dueInput=$('payment-due'),receivedInput=$('payment-received'),dateInput=$('payment-date');
