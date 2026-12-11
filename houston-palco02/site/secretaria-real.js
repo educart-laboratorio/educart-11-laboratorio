@@ -189,7 +189,7 @@ async function openPayment(id,i){
  if(!token||!yearLoaded||!editablePayment(comp(i))||savingPayment||dialog.open)return;
  const s=student.find(x=>x.id===id);if(!s||!Number.isInteger(i)||i<0||i>11)return;
  const seq=++paymentSeq,term=comp(i);
- payment=null;clearPaymentPNG();fields.disabled=true;message.textContent='Carregando lançamento…';$('payment-person').textContent=s.nome_exibicao+' · '+s.turma_codigo+' · '+months[i]+'/'+$('year').value;
+ payment=null;clearPaymentPNG();$('payment-form').hidden=false;$('payment-heading').textContent='Registrar mensalidade';fields.disabled=true;message.textContent='Carregando lançamento…';$('payment-person').textContent=s.nome_exibicao+' · '+s.turma_codigo+' · '+months[i]+'/'+$('year').value;
  dialog.showModal();
  try{
    const data=await req('/api/secretaria',{method:'POST',body:JSON.stringify({action:'payment_read',student:id,competencia:term})});
@@ -207,7 +207,7 @@ dialog.addEventListener('cancel',e=>{if(savingPayment)e.preventDefault()});
 dialog.addEventListener('close',()=>{++paymentSeq;payment=null;clearPaymentPNG();fields.disabled=true});
 $('payment-form').addEventListener('submit',async e=>{
  e.preventDefault();if(!token||!payment||savingPayment)return;
- const p=payment,status=statusInput.value,due=amount(dueInput),isReceipt=status==='paid'||status==='partial',received=isReceipt?amount(receivedInput):0,date=isReceipt?(dateInput.value||null):null;
+ const p=payment,s=student.find(x=>x.id===p.id),status=statusInput.value,due=amount(dueInput),isReceipt=status==='paid'||status==='partial',received=isReceipt?amount(receivedInput):0,date=isReceipt?(dateInput.value||null):null;
  if(status==='partial'&&(due===null||received===null||received<=0||received>=due)){message.textContent='Pagamento parcial exige um valor recebido maior que zero e menor que o devido.';return}
  if(status==='paid'&&(received===null||received<=0||(due!==null&&received<due))){message.textContent='Informe o total recebido; se for menor que o devido, selecione Parcial.';return}
  if(status==='unknown'&&p.previous!=='unknown'&&!confirm('Retirar o registro desta competência? O histórico de alterações será preservado.'))return;
@@ -215,12 +215,44 @@ $('payment-form').addEventListener('submit',async e=>{
  try{
    const result=await req('/api/secretaria',{method:'POST',body:JSON.stringify({action:'payment_save',student:p.id,competencia:p.term,version:p.version,status,due,received,date})});
    if(result.ok!==true)throw Error('Invalid response');
-   dialog.close();
-   if(token){await loadYear();if(yearLoaded)$('load-state').textContent='Lançamento salvo na base.';else $('load-state').textContent='Lançamento salvo. Atualize a consulta para conferir.'}
  }catch(error){
+   savingPayment=false;$('payment-close').disabled=false;
    if(error.status===401||error.status===403){reset(fail(error));return}
    if(dialog.open)message.textContent=error.status===409?'Este lançamento foi alterado. Feche e abra novamente antes de salvar.':error.status===422?'Confira os valores, situação e data.':'Não consegui confirmar a gravação. Feche e consulte o registro antes de tentar novamente.';
- }finally{savingPayment=false;$('payment-close').disabled=false;if(dialog.open&&payment)fields.disabled=false}
+   if(dialog.open&&payment)fields.disabled=false;
+   return;
+ }
+ savingPayment=false;$('payment-close').disabled=false;
+ if(!token||!dialog.open)return;
+ const receiptSeq=paymentSeq;
+ payment=null;
+ const gridRefresh=loadYear();
+ if(!isReceipt){dialog.close()}
+ else{
+   $('payment-form').hidden=true;
+   $('payment-heading').textContent='Pagamento salvo';
+   clearPaymentPNG();
+   message.textContent='Preparando o comprovante…';
+   try{
+     const data=await req('/api/secretaria',{method:'POST',body:JSON.stringify({action:'payment_read',student:p.id,competencia:p.term})});
+     if(token&&dialog.open&&receiptSeq===paymentSeq){
+     if(!s||!Number.isSafeInteger(data.version)||data.status!==status||Number(data.received)!==received)throw Error('Registro indisponível ou atualizado');
+     message.textContent='';
+     showPaymentPNG(s,p.term,data);
+     if($('payment-png-download').hasAttribute('href')){
+       $('payment-png').open=true;
+       $('payment-png-download').focus();
+     }else message.textContent='Pagamento salvo. Reabra o lançamento para tentar gerar o comprovante.';
+     }
+   }catch(error){
+     if(token&&dialog.open&&receiptSeq===paymentSeq){
+     if(error.status===401||error.status===403){reset('Pagamento salvo. Entre novamente para baixar o comprovante.');return}
+     message.textContent='Pagamento salvo. Reabra o lançamento para baixar o comprovante.';
+     }
+   }
+ }
+ await gridRefresh;
+ if(token)$('load-state').textContent=yearLoaded?'Lançamento salvo na base.':'Lançamento salvo. Atualize a consulta para conferir.';
 });
 
 
