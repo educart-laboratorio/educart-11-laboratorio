@@ -3,6 +3,23 @@
 const host = location.hostname;
 const $=id=>document.getElementById(id);
 if (host!=='educart.pro' && host!=='educart-houston-v95-staging.vercel.app' && !(host.startsWith('educart-houston-v95-staging-')&&host.endsWith('.vercel.app'))) { $('access').hidden=true; $('err').textContent='Disponível apenas na Candidata Oficial.'; return; }
+const password=$('pass'), passwordToggle=$('toggle-password');
+if(password&&passwordToggle){
+ const slash=passwordToggle.querySelector('[data-eye-slash]');
+ function setPasswordVisible(visible){
+  password.type=visible?'text':'password';
+  const label=visible?'Ocultar senha':'Mostrar senha';
+  passwordToggle.setAttribute('aria-label',label);
+  passwordToggle.title=label;
+  passwordToggle.dataset.visible=String(visible);
+  if(slash)slash.toggleAttribute('hidden',!visible);
+ }
+ passwordToggle.addEventListener('click',()=>setPasswordVisible(password.type==='password'));
+ $('access').addEventListener('submit',()=>setPasswordVisible(false),{capture:true});
+ window.addEventListener('pagehide',()=>setPasswordVisible(false));
+ setPasswordVisible(false);
+ passwordToggle.hidden=false;
+}
 const months=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 const groups=['T1','T2','T3','T4','T5'];
 const money=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(v);
